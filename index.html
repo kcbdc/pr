@@ -710,28 +710,34 @@ function keepOnLand(x,z){var r=Math.hypot(x/43,z/26);if(!Number.isFinite(r))retu
 function landPosition(g){var p=keepOnLand(g.position.x,g.position.z);g.position.x=p.x;g.position.z=p.z}
 var actor=character('#2f8d46','#4e9f59',true,0);actor.g.position.set(-.6,.58,-2.8);scene.add(actor.g);actor.g.visible=false;
 var heroImage=document.getElementById('hero-avatar-image');
-if(heroImage){var heroTex=new T.TextureLoader().load(heroImage.src,function(){heroTex.needsUpdate=true});heroTex.encoding=T.sRGBEncoding;window.__v43HeroTex=heroTex;var heroBillboard=new T.Sprite(new T.SpriteMaterial({map:heroTex,transparent:true,alphaTest:.12,depthTest:false,depthWrite:false}));heroBillboard.position.set(0,.94,0);heroBillboard.scale.set(.97,1.39,1);window.__v48HeroBillboard=heroBillboard;actor.g.children.forEach(function(c){c.visible=false});heroBillboard.renderOrder=120;heroBillboard.material.color.set(0xffffff);heroBillboard.material.opacity=1;heroBillboard.material.fog=false;heroBillboard.material.toneMapped=false;heroBillboard.material.depthTest=true;heroBillboard.material.depthWrite=true;heroBillboard.material.alphaTest=.5;heroBillboard.material.userData.v19Character=true;actor.g.add(heroBillboard);
- // Skateboard is physically attached to the main character and follows its position and rotation.
- var v44Board=new T.Group();var v44Deck=new T.Mesh(new T.BoxGeometry(.64,.075,1.16),new T.MeshStandardMaterial({color:0x263b67,roughness:.4}));v44Deck.position.y=.105;v44Board.add(v44Deck);
- var v44Grip=new T.Mesh(new T.BoxGeometry(.58,.014,1.05),new T.MeshStandardMaterial({color:0x161c29,roughness:.95}));v44Grip.position.y=.152;v44Board.add(v44Grip);
- var v44Wheels=[];for(var zz of [-.39,.39])for(var xx of [-.31,.31]){var wheel=new T.Mesh(new T.CylinderGeometry(.105,.105,.095,12),new T.MeshStandardMaterial({color:0x23252c,roughness:.65}));wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.06,zz);v44Board.add(wheel);v44Wheels.push(wheel)}
- v44Board.position.y=.06;v44Board.visible=false;actor.g.add(v44Board);heroBillboard.position.y=1.10;
- window.__v44SetHero=function(src){
- window.__v44HeroRequested=src;
- var img=new Image();img.onload=function(){
-  if(window.__v44HeroRequested!==src)return;
-  heroTex.image=img;heroTex.needsUpdate=true;   var naturalRatio=(img.naturalWidth||img.width)/(img.naturalHeight||img.height);heroBillboard.scale.set(1.52*naturalRatio,1.52,1);heroBillboard.position.y=.76;
-  heroBillboard.material.map=heroTex;heroBillboard.material.needsUpdate=true;
-  heroBillboard.material.color.set(0xffffff);heroBillboard.material.opacity=1;heroBillboard.material.fog=false;heroBillboard.material.toneMapped=false;heroBillboard.material.depthTest=true;heroBillboard.material.depthWrite=true;heroBillboard.material.alphaTest=.5;
-  heroBillboard.visible=true;actor.g.visible=(mode==='walk'||mode==='tour');
- };img.onerror=function(){console.warn('캐릭터 이미지 로딩 실패')};img.src=src;
-};
-window.__v47RefreshHero=window.__v44SetHero;
-if(window.__v47SelectedHero)window.__v44SetHero(window.__v47SelectedHero);
- window.__v44Board={board:v44Board,wheels:v44Wheels};
- }
-
-
+// Stage 9: volumetric seasonal avatar, with curved illustrated face and garment decals.
+var hybrid=new T.Group(); actor.g.children.forEach(function(c){c.visible=false});actor.g.add(hybrid);
+var rig=new T.Group();hybrid.add(rig);rig.position.y=.23;
+var skin9=new T.MeshStandardMaterial({color:0xffd9b5,roughness:.78}),hair9=new T.MeshStandardMaterial({color:0x49291d,roughness:.8}),coat9=new T.MeshStandardMaterial({color:0xe77b19,roughness:.7}),trim9=new T.MeshStandardMaterial({color:0xffd48a,roughness:.65}),pants9=new T.MeshStandardMaterial({color:0x463b35}),shoe9=new T.MeshStandardMaterial({color:0x633322});
+function part9(parent,geo,mat,x,y,z,sx,sy,sz){var m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx||1,sy||1,sz||1);parent.add(m);return m;}
+var ball9=new T.SphereGeometry(1,20,14),box9=new T.BoxGeometry(1,1,1);
+var head9=new T.Group();head9.position.y=1.12;rig.add(head9);
+part9(head9,ball9,skin9,0,0,0,.38,.35,.33);part9(head9,ball9,hair9,0,.09,-.11,.39,.32,.29);
+for(var sign9 of [-1,1])part9(head9,ball9,skin9,sign9*.37,-.045,0,.085,.11,.085);
+var cap9=part9(head9,ball9,coat9,0,.24,-.015,.42,.23,.36);
+part9(head9,ball9,trim9,0,.15,.025,.43,.055,.37);
+for(var sign9 of [-1,1])part9(head9,ball9,coat9,sign9*.22,.44,-.025,.13,.13,.13);
+var torso9=part9(rig,ball9,coat9,0,.57,0,.29,.36,.22);
+part9(rig,box9,trim9,0,.40,.02,.49,.07,.38);
+part9(rig,ball9,coat9,0,.62,-.24,.23,.27,.13);
+var arms9=[],legs9=[];
+for(var sign9 of [-1,1]){var a9=new T.Group();a9.position.set(sign9*.29,.77,0);rig.add(a9);part9(a9,ball9,coat9,0,-.15,0,.105,.21,.105);part9(a9,ball9,skin9,0,-.33,.015,.09,.09,.09);arms9.push(a9);var l9=new T.Group();l9.position.set(sign9*.13,.32,0);rig.add(l9);part9(l9,ball9,pants9,0,-.11,0,.115,.19,.115);part9(l9,ball9,shoe9,0,-.27,.055,.13,.065,.18);legs9.push(l9);}
+var board9=new T.Group();hybrid.add(board9);part9(board9,ball9,new T.MeshStandardMaterial({color:0xd94b0b}),0,.16,0,.34,.045,.64);part9(board9,ball9,new T.MeshStandardMaterial({color:0x333638}),0,.192,0,.29,.018,.56);
+var wheels9=[];for(var z9 of [-.39,.39])for(var x9 of [-.27,.27]){var w9=part9(board9,new T.CylinderGeometry(.085,.085,.09,12),new T.MeshStandardMaterial({color:0xf5bd32}),x9,.085,z9);w9.rotation.z=Math.PI/2;wheels9.push(w9);}
+// A curved patch follows the underlying ellipsoid, rather than a camera-facing sprite.
+function decal9(parent,rx,ry,rz,y,spanX,spanY){var pos=[],uv=[],idx=[],n=16;for(var j=0;j<=n;j++)for(var i=0;i<=n;i++){var u=i/n,v=j/n,x=(u-.5)*2*spanX,yy=(v-.5)*2*spanY;pos.push(rx*x,y+ry*yy,rz*Math.sqrt(Math.max(.025,1-x*x-yy*yy))+.009);uv.push(u,v);}for(var j=0;j<n;j++)for(var i=0;i<n;i++){var a=j*(n+1)+i;idx.push(a,a+1,a+n+1,a+1,a+n+2,a+n+1);}var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();var m=new T.MeshBasicMaterial({transparent:true,alphaTest:.08,depthWrite:true,side:T.DoubleSide,toneMapped:false});var mesh=new T.Mesh(g,m);mesh.visible=false;parent.add(mesh);return mesh;}
+var face9=decal9(head9,.38,.35,.33,0,.77,.70),garment9=decal9(rig,.29,.36,.22,.57,.67,.67);
+var request9=0;
+window.__v44SetHero=function(src){var token=++request9,img=new Image();img.onload=function(){if(token!==request9)return;var key=document.getElementById('v42-outfit')?.value||'default';var cfg={default:[0x69a51b,0xe3f18b,0x465b26,[.29,.27,.75,.52],[.32,.54,.69,.75]],blue:[0x167ab7,0xf1c76a,0x234d75,[.28,.25,.74,.49],[.32,.52,.69,.75]],autumn:[0xe66b12,0xffc052,0x633322,[.27,.27,.74,.51],[.32,.54,.69,.75]],purple:[0x234d9d,0xf1f5ff,0x263c70,[.29,.27,.74,.51],[.32,.54,.69,.75]]}[key]||[0xe66b12,0xffc052,0x633322,[.27,.27,.74,.51],[.32,.54,.69,.75]];coat9.color.setHex(cfg[0]);trim9.color.setHex(cfg[1]);pants9.color.setHex(cfg[2]);shoe9.color.setHex(cfg[2]);
+function apply(mesh,b){var c=document.createElement('canvas');c.width=c.height=256;var ctx=c.getContext('2d');ctx.save();ctx.beginPath();ctx.ellipse(128,128,126,126,0,0,Math.PI*2);ctx.clip();ctx.drawImage(img,b[0]*img.width,b[1]*img.height,(b[2]-b[0])*img.width,(b[3]-b[1])*img.height,0,0,256,256);ctx.restore();var t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;if(mesh.material.map)mesh.material.map.dispose();mesh.material.map=t;mesh.material.needsUpdate=true;mesh.visible=true;}
+apply(face9,cfg[3]);apply(garment9,cfg[4]);};img.src=src;};
+window.__v47RefreshHero=window.__v44SetHero;if(heroImage)window.__v44SetHero(window.__v47SelectedHero||heroImage.src);
+window.__v48HeroBillboard=null;window.__v44Board=null;
 // V16: Three independent, genuinely volumetric GLB characters, replacing flat
 // boards when Three.js/WebGL is available. The original images remain for 2D fallback.
 var v16Hero3D=null; // original green mascot image restored
@@ -985,6 +991,9 @@ if(window.__v48HeroBillboard){var bb=window.__v48HeroBillboard;bb.material.opaci
 var traveled=Math.hypot(actor.g.position.x-lastActorX,actor.g.position.z-lastActorZ);lastActorX=actor.g.position.x;lastActorZ=actor.g.position.z;
 var motion=Math.min(1,traveled/Math.max(.001,dt*4));gait+=dt*(2+motion*10);
 if(window.__v48HeroBillboard){var hero=window.__v48HeroBillboard;hero.center.set(.5,0);hero.position.y=.13+Math.abs(Math.sin(gait))*.025*motion;hero.material.rotation=Math.sin(gait*.5)*.035*motion;hero.material.depthTest=true;}
+// Keep wheels on the ground; animate only the articulated rider.
+actor.g.position.y=.60;rig.position.y=.23;rig.rotation.x=-.10*motion;rig.rotation.z=Math.sin(gait*.5)*.075*motion;head9.rotation.y=Math.sin(gait*.22)*.08*(1-motion);head9.rotation.z=Math.sin(gait*.4)*.035;
+for(var j9=0;j9<2;j9++){arms9[j9].rotation.x=Math.sin(gait+j9*Math.PI)*.22*motion;arms9[j9].rotation.z=(j9?1:-1)*(.18+.12*motion);legs9[j9].rotation.x=0;}wheels9.forEach(function(w){w.rotateY(traveled/.085);});
 if(mode==='walk'&&cinematic>=0){var booth=S[cinematic],dx=1.35-booth.x,dz=-1.45-booth.z,len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;desiredPos.set(booth.x+dx*12+dz*1.5,6.5,booth.z+dz*12-dx*1.5);desiredLook.set((booth.x+actor.g.position.x)*.5,1.75,(booth.z+actor.g.position.z)*.5);}
 cinematicBlend+=( (mode==='walk'&&cinematic>=0?1:0)-cinematicBlend)*(1-Math.exp(-dt*3));var baseFov=viewW<680?58:51,newFov=baseFov-5*cinematicBlend;if(Math.abs(cam.fov-newFov)>.05){cam.fov=newFov;cam.updateProjectionMatrix();}
 
