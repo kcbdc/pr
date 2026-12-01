@@ -1,5 +1,5 @@
 async function handle(req,env){
- const origin=env.ALLOWED_ORIGIN||'https://hyuk-village.pages.dev';
+ const origin=new URL(req.url).origin;
  const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','Vary':'Origin'};
  const out=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
  if(new URL(req.url).pathname!='/guestbook')return out({error:'Not found'},404);
