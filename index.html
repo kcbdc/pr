@@ -768,8 +768,8 @@ function buildResident23(i,o){
  ell(head,hair,0,.045,-.035,.31,.31,.25);ell(head,skin,0,-.07,.025,.285,.245,.24);
  for(const sign of [-1,1])ell(head,skin,sign*.275,-.07,0,.065,.085,.06);
  if(i===10||(!residentFemale[i]&&i!==6)){ell(head,hair,0,.22,-.02,.32,.16,.25);ell(head,hair,0,.36,-.025,.13,.13,.13);}else{ell(head,hair,0,.23,-.08,.26,.18,.20);}
- const data=residentHeads[i],w=.72,h=w/data[1],geo=new T.PlaneGeometry(w,h,24,24),pos=geo.attributes.position;
- for(let k=0;k<pos.count;k++){let x=pos.getX(k),y=pos.getY(k)+.09;let z=.27-.18*(x/.36)**2-.10*((y-.09)/(h/2))**2;for(const q of head.children){let dx=(x-q.position.x)/q.scale.x,dy=(y-q.position.y)/q.scale.y,v=1-dx*dx-dy*dy;if(v>0)z=Math.max(z,q.position.z+q.scale.z*Math.sqrt(v)+.005);}pos.setXYZ(k,x,y,z);}geo.computeVertexNormals();
+ const data=residentHeads[i],w=1.02,h=w/data[1],geo=new T.PlaneGeometry(w,h,24,24),pos=geo.attributes.position;
+ for(let k=0;k<pos.count;k++){let x=pos.getX(k),y=pos.getY(k)+.13;let z=.29-.18*(x/(w/2))**2-.10*((y-.13)/(h/2))**2;for(const q of head.children){let dx=(x-q.position.x)/q.scale.x,dy=(y-q.position.y)/q.scale.y,v=1-dx*dx-dy*dy;if(v>0)z=Math.max(z,q.position.z+q.scale.z*Math.sqrt(v)+.005);}pos.setXYZ(k,x,y,z);}geo.computeVertexNormals();
  const tex=new T.TextureLoader().load(data[0]);tex.encoding=T.sRGBEncoding;const mask=new T.Mesh(geo,new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.25,depthTest:true,depthWrite:true,toneMapped:false}));head.add(mask);
 }
 npc.forEach((o,i)=>buildResident23(i,o));npc[6].route=guideRoutes[0];npc[6].offset=.075;npc[10].route=guideRoutes[2];npc[10].offset=.43;
