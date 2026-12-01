@@ -341,7 +341,7 @@ T.TextureLoader.prototype.load=function(url,onLoad,onProgress,onError){
 
 var stage4Low=mobile&&((navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4),stage4Cap=stage4Low?1:mobile?1.5:2,stage4Ratio=Math.min(devicePixelRatio||1,stage4Cap),stage4FPS=mobile?30:60,stage4Last=0,stage4Sample=0,stage4Count=0,stage4Slow=0,stage4InView=true;
 var renderer=new T.WebGLRenderer({canvas:cv,antialias:!stage4Low,alpha:false,powerPreference:mobile?'default':'high-performance',preserveDrawingBuffer:false});
-renderer.setPixelRatio(stage4Ratio);renderer.outputEncoding=T.sRGBEncoding;r.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.89;
+renderer.setPixelRatio(stage4Ratio);renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.89;
 renderer.shadowMap.enabled=false;renderer.shadowMap.type=T.PCFSoftShadowMap;
 var scene=new T.Scene(), sky=new T.Color('#4e9da7');scene.background=sky;scene.fog=new T.FogExp2('#4e9da7',.0009);
 var cam=new T.PerspectiveCamera(43,1,.1,180),clock=new T.Clock();
@@ -1172,9 +1172,9 @@ var observer=new IntersectionObserver(items=>{visible=items[0].isIntersecting;if
 <script>
 (function(){
 var urls=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','https://unpkg.com/three@0.128.0/build/three.min.js'];var i=0;
-function start(){if(!window.THREE)return next();try{var s=document.createElement('script');s.textContent=document.getElementById('scene-code').textContent;document.body.appendChild(s);if(document.getElementById('world').dataset.view==='three')document.getElementById('walk').click()}catch(e){failure(e.message)}}
+function start(){if(!window.THREE)return next();try{var code=document.getElementById('scene-code').textContent; (new Function(code))();if(document.getElementById('world').dataset.view==='three')document.getElementById('walk').click()}catch(e){failure(e.message)}}
 function failure(m){console.warn('Three.js unavailable, switching to built-in perspective village:',m);if(window.bootVillageFallback){window.bootVillageFallback();if(document.getElementById('world').dataset.view==='three')document.getElementById('walk').click()}else document.getElementById('loading-world').textContent='3D 마을 렌더러를 사용할 수 없습니다.'}
-function next(){if(i>=urls.length)return failure('3D library unavailable');var s=document.createElement('script'),done=false;s.src=urls[i++];s.async=true;var tm=setTimeout(fail,1400);function fail(){if(done)return;done=true;clearTimeout(tm);s.remove();next()}s.onerror=fail;s.onload=function(){if(done)return;done=true;clearTimeout(tm);start()};document.head.appendChild(s)}if(document.documentElement.dataset.deferVillage==='1')window.startVillage3D=next;else next();
+function next(){if(i>=urls.length)return failure('3D library unavailable');var s=document.createElement('script'),done=false;s.src=urls[i++];s.async=true;var tm=setTimeout(fail,8000);function fail(){if(done)return;done=true;clearTimeout(tm);s.remove();next()}s.onerror=fail;s.onload=function(){if(done)return;done=true;clearTimeout(tm);start()};document.head.appendChild(s)}if(document.documentElement.dataset.deferVillage==='1')window.startVillage3D=next;else next();
 })();
 </script><div id="journey-layer" aria-label="지구에서 한반도와 세종을 거쳐 가상마을까지 이동하는 인트로">
  <iframe id="journey-frame" title="지구에서 세종으로 우주 인트로" allow="autoplay" loading="eager"></iframe>
