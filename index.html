@@ -565,22 +565,16 @@ function campusBuilding(group,idx){
 }
 var V10_PROJECT_MODELS=["project_01","project_02","project_03","project_04","project_05","project_06","project_07","project_08","project_09","project_10","project_11","project_12","project_13","project_14","project_15"];
 S.forEach(function(s,i){s.x=POS[i][0];s.z=POS[i][1];var group=new T.Group();group.position.set(s.x,.56,s.z);group.userData.i=i;scene.add(group);
- var color=i<7?'#397fc5':i<11?'#168e83':'#dc8a37';
- var accent=M(color,false),cream=M('#fff5df',false),metal=M('#536b72',false);
- var height=3.1,w=4.6,d=3.5;
  group.rotation.y=Math.atan2(1.35-s.x,-1.45-s.z);
- box(group,w+.65,.18,d+.9,M('#d6d0bd',false),0,.09,0);
- box(group,w,.18,d,cream,0,.27,0);
- for(var xx of [-2.12,2.12])for(var zz of [-1.52,1.52])box(group,.16,2.35,.16,metal,xx,1.45,zz);
- box(group,w,.18,.12,accent,0,2.58,1.65);
- box(group,w,.18,.12,accent,0,2.58,-1.65);
- var roof=new T.Mesh(new T.CylinderGeometry(0,3.1,1.15,4),accent);roof.rotation.y=Math.PI/4;roof.scale.z=.79;roof.position.y=3.2;group.add(roof);
- for(var k=0;k<9;k++)box(group,.49,.10,.65,k%2?cream:accent,(k-4)*.49,2.38,1.86).rotation.x=.16;
- box(group,4.15,1.65,.12,cream,0,1.23,-1.48);
- box(group,3.4,.85,.09,glassDark,0,1.63,-1.39);
- box(group,2.65,.65,.72,accent,0,.64,.55);
- box(group,2.85,.11,.87,cream,0,1.02,.55);
- var sign=logoSprite(group,String(i+1).padStart(2,'0')+' '+s.n);sign.position.set(0,2.57,2.23);sign.scale.set(4.5,1.05,1);sign.material.depthTest=true;
+ var height=3.7;
+ var el=document.getElementById('v12-b'+i);
+ var fallback=new T.Group();group.add(fallback);campusBuilding(fallback,i);
+ if(el){var tex=new T.TextureLoader().load(el.src,function(t){
+   var im=t.image, ratio=im.width/im.height;
+   var material=new T.MeshBasicMaterial({map:t,transparent:true,alphaTest:.12,depthTest:true,depthWrite:true,side:T.FrontSide,toneMapped:false});
+   var facade=new T.Mesh(new T.PlaneGeometry(height*ratio,height),material);
+   facade.position.set(0,height/2,0);facade.userData.project=i;group.add(facade);fallback.visible=false;
+ });tex.encoding=T.sRGBEncoding;}
  var englishBuildingNames=["HUMAN AI", "CBDC LAB", "FIFA LAB", "CBDC WAR ROOM", "K WALLET", "WALLET ADMIN", "SAFE PASS", "CONTRACT AI", "QUALITY LAB", "DOC AI", "KOIN OTP", "JOPAMS RUN", "JOPAMS NAVI", "JOPAMS GO", "JOPAMS GARDEN"];// V52: roof floating project title removed; English signs remain painted on facades.
  // V39: English signage is painted into each of the 15 original facade textures.
  group.traverse(function(o){o.userData.project=i});targets.push(group);
@@ -600,7 +594,6 @@ else {
 }
 // Central plaza concentric paving and three district wayfinding signs.
 for(var rr of [3.1,4.65]){var band=new T.Mesh(new T.RingGeometry(rr-.09,rr+.09,64),new T.MeshBasicMaterial({color:'#ffffff',side:T.DoubleSide}));band.rotation.x=-Math.PI/2;band.position.y=.065;campusPlaza.add(band);}
-[['미래기술 연구관','#397fc5',0,-4],['스마트 업무관','#168e83',-4,2],['조팸스 체험관','#dc8a37',4,2]].forEach(function(d){var g=new T.Group();g.position.set(d[2],0,d[3]);campusPlaza.add(g);box(g,.12,1.5,.12,M(d[1]),0,.75,0);var sp=logoSprite(g,d[0]);sp.position.y=1.65;sp.scale.set(3.1,.72,1);});
 // watercourse and two pedestrian bridges to echo the overview
 var canal=add(scene,new T.PlaneGeometry(8.8,.94),M('#48bfd0',false),5.85,.62,1.4);canal.rotation.x=-Math.PI/2;
 for(var b=0;b<2;b++){
@@ -676,7 +669,7 @@ for(var b=0;b<34;b++){var ang=b*2.399963,x=Math.sin(ang)*(11+6*rng(b+500)),z=Mat
 var shadeGeo=new T.CircleGeometry(1,20),shadeMat=new T.MeshBasicMaterial({color:'#274e38',transparent:true,opacity:.12,depthWrite:false});
 POS.forEach(function(p){var sh=new T.Mesh(shadeGeo,shadeMat);sh.rotation.x=-Math.PI/2;sh.position.set(p[0],.595,p[1]);sh.scale.set(2.1,1.7,1);scene.add(sh)});
 // Festival bunting at the entrance
-function entrance(){var en=new T.Group();en.position.set(-17,.55,2);scene.add(en);for(var q of [-1,1]){cyl(en,.14,.17,2.8,7,mat.wood,q*2.2,1.4,0)}box(en,4.8,.35,.3,M('#9c7b58'),0,2.8,0);var banner=logoSprite(en,'박찬혁의 현대 연구마을');banner.scale.set(4.7,1.18,1);banner.position.set(0,3.18,.18)}entrance();
+function entrance(){var en=new T.Group();en.position.set(-17,.55,2);scene.add(en);for(var q of [-1,1]){cyl(en,.14,.17,2.8,7,mat.wood,q*2.2,1.4,0)}box(en,4.8,.35,.3,M('#9c7b58'),0,2.8,0);}entrance();
 // Animated mascots with limbs
 function character(primary,secondary,hero,kind){
 var g=new T.Group(),skin=M(kind===2?'#f1dccd':kind===1?'#f0e6d4':'#edf1d4'),hat=M(primary),cloth=M(primary),cloth2=M(secondary||'#6bb06a'),dark=M('#243126'),black=M('#1b1d1b'),white=M('#f7f4e7'),pack=M('#31463b'),hair=M(kind===2?'#5a3f2e':kind===1?'#6b5038':'#27462e');
@@ -1092,7 +1085,7 @@ function drawHouse(i){
  overlayDrawn=v12DrawImage(v12Buildings[i],x,z,3.28+(i%3)*.12,true)||false;
  // digital brand signage hangs above entrance; legible without an extreme close-up
  let label=P(x,.95+h+.45,z),fz=Math.max(9,Math.min(15,C.F/Math.max(label.d,1)*.67));if(overlayDrawn){fz*=1.03;}
- if((mode!=='overview'&&((i===selected)||Math.hypot(x-ax,z-az)<13))||(mode==='overview'&&!m&&i%2===0)){
+ if(!overlayDrawn&&((mode!=='overview'&&((i===selected)||Math.hypot(x-ax,z-az)<13))||(mode==='overview'&&!m&&i%2===0))){
   ct.font='bold '+fz+'px system-ui,sans-serif';let title=s.n.length>17?s.n.slice(0,15)+'…':s.n,tw=ct.measureText(title).width;
   ct.fillStyle='#153e63ef';round(label.x-tw/2-10,label.y-fz-7,tw+20,fz+13,7);ct.fill();ct.strokeStyle='#eafaff';ct.lineWidth=1.2;ct.stroke();
   ct.fillStyle='#f3faff';ct.textAlign='center';ct.fillText(title,label.x,label.y);ct.textAlign='start';
@@ -1483,11 +1476,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </style><script id="plaza-upgrade">(function(){
 const world=document.getElementById('world'), data=window.PJ;if(!world||!Array.isArray(data))return;
 const groups={R:'연구 플랫폼',T:'업무 도구',J:'조팸스'}, colors={R:'#30765c',T:'#97621d',J:'#a45b52'};
-const launch=document.createElement('button');launch.id='plaza-launch';launch.type='button';launch.textContent='▦ 업무별 둘러보기';world.append(launch);
+const launch=document.createElement('button');launch.id='plaza-launch';launch.type='button';launch.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>업무별 둘러보기</span>' ;world.append(launch);
 const panel=document.createElement('section');panel.id='plaza-directory';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','연구 광장 도구실');panel.innerHTML='<header><div><small>SMART RESEARCH PLAZA</small><h2>연구 광장 · 도구실</h2></div><button type="button" id="plaza-close">3D 광장으로 ✕</button></header><p>업무에 필요한 연구 플랫폼을 찾아 바로 실행하세요.</p><input id="plaza-search" type="search" placeholder="플랫폼 이름 또는 업무 검색" aria-label="플랫폼 검색"><div id="plaza-filters"></div><p id="plaza-count" aria-live="polite"></p><div id="plaza-grid"></div>';world.append(panel);
 const search=panel.querySelector('input'),grid=panel.querySelector('#plaza-grid'),filters=panel.querySelector('#plaza-filters');let group='all';
 function close(){panel.classList.remove('open');launch.focus()}function open(){panel.classList.add('open');render();panel.querySelector('#plaza-close').focus()}
-launch.onclick=open;panel.querySelector('#plaza-close').onclick=close;panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
+launch.onclick=()=>{if(document.body.classList.contains('immersive'))open()};new MutationObserver(()=>{if(!document.body.classList.contains('immersive'))panel.classList.remove('open')}).observe(document.body,{attributes:true,attributeFilter:['class']});panel.querySelector('#plaza-close').onclick=close;panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
 Object.entries({all:'전체',...groups}).forEach(([k,v])=>{let b=document.createElement('button');b.type='button';b.dataset.group=k;b.textContent=v+' '+data.filter(x=>k==='all'||x.G===k).length;b.onclick=()=>{group=k;render()};filters.append(b)});
 function render(){const q=search.value.trim().toLowerCase();grid.replaceChildren();let count=0;for(const [i,p] of data.entries()){if(group!=='all'&&p.G!==group)continue;if(q&&!(p.n+' '+p.d+' '+groups[p.G]).toLowerCase().includes(q))continue;count++;const a=document.createElement('article');a.style.setProperty('--accent',colors[p.G]);const tag=document.createElement('small'),h=document.createElement('h3'),d=document.createElement('p'),f=document.createElement('footer'),b=document.createElement('button'),link=document.createElement('a');tag.textContent=String(i+1).padStart(2,'0')+' · '+groups[p.G];h.textContent=p.n;d.textContent=p.d;b.type='button';b.textContent='3D 위치 보기';b.onclick=()=>{const target=document.querySelectorAll('#map-locations button')[i];if(target){close();target.click()}else{close();document.getElementById('map-start').click()}};link.textContent='서비스 실행 ↗';link.href=p.u;link.target='_blank';link.rel='noopener noreferrer';f.append(b,link);a.append(tag,h,d,f);grid.append(a)}panel.querySelector('#plaza-count').textContent=count+'개 플랫폼'+(count?'':' · 다른 검색어를 입력하세요.');for(const b of filters.children)b.setAttribute('aria-pressed',String(b.dataset.group===group))}search.oninput=render;render();
-})();</script><style>#stage3-tour{display:none;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:80;background:#fffdf3;padding:8px 12px;border-radius:18px;box-shadow:0 4px 18px #0002;gap:8px;align-items:center;font-size:13px}body:has(#world.tour) #stage3-tour{display:flex}body:has(#map-panel.open) #stage3-tour{display:none}#stage3-tour button{border:0;border-radius:12px;padding:9px;background:#17684c;color:white}#map-pins .stage3-visited circle{fill:#16834b!important;stroke:#ffe18a!important}#map-locations .stage3-visited{background:#e3f4df!important}#map-locations .stage3-visited:after{content:' ✓';color:#16834b}</style><div id="stage3-tour"><span id="stage3-status" aria-live="polite">자동탐색</span><button id="stage3-pause">일시정지</button></div><script>document.getElementById('stage3-pause').onclick=function(){window.stage3Paused=!window.stage3Paused;this.textContent=window.stage3Paused?'계속 탐색':'일시정지'};document.getElementById('map-toggle').addEventListener('click',()=>setTimeout(window.stage3Paint,0));</script></body></html>
+})();</script><style>#stage3-tour{display:none;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:80;background:#fffdf3;padding:8px 12px;border-radius:18px;box-shadow:0 4px 18px #0002;gap:8px;align-items:center;font-size:13px}body:has(#world.tour) #stage3-tour{display:flex}body:has(#map-panel.open) #stage3-tour{display:none}#stage3-tour button{border:0;border-radius:12px;padding:9px;background:#17684c;color:white}#map-pins .stage3-visited circle{fill:#16834b!important;stroke:#ffe18a!important}#map-locations .stage3-visited{background:#e3f4df!important}#map-locations .stage3-visited:after{content:' ✓';color:#16834b}</style><div id="stage3-tour"><span id="stage3-status" aria-live="polite">자동탐색</span><button id="stage3-pause">일시정지</button></div><script>document.getElementById('stage3-pause').onclick=function(){window.stage3Paused=!window.stage3Paused;this.textContent=window.stage3Paused?'계속 탐색':'일시정지'};document.getElementById('map-toggle').addEventListener('click',()=>setTimeout(window.stage3Paint,0));</script><style>#plaza-launch{display:none!important}body.immersive #world.walk #plaza-launch,body.immersive #world.tour #plaza-launch{display:inline-flex!important;align-items:center;gap:8px;bottom:calc(82px + env(safe-area-inset-bottom,0px));left:12px;font-size:13px}body.immersive #world:has(#map-panel.open) #plaza-launch,body.immersive #world:has(#plaza-directory.open) #plaza-launch{display:none!important}#plaza-launch svg{flex:none}</style></body></html>
