@@ -480,7 +480,7 @@ var V63_autumn=['#b84a11','#da6b15','#f2a42a'].map(function(c){return new T.Mesh
 function V63_pad(parent,mat,x,y,z,sx,sy,sz,ry){var m=new T.Mesh(V63_padGeo,mat);m.position.set(x,y,z);m.rotation.y=ry||0;m.scale.set(sx,sy,sz);m.castShadow=!mobile;parent.add(m);return m}
 function tree(x,z,size,id,type){
  var g=new T.Group();g.position.set(x,.555,z);scene.add(g);
- var isPine=type===0,isAutumn=!isPine&&(id%4===0||id%9===0),palette=isPine?V63_pine:(isAutumn?V63_autumn:V63_green);
+ var isPine=type===0,isAutumn=!isPine&&(id%3===0||id%5===0),palette=isPine?V63_pine:(isAutumn?V63_autumn:V63_green);
  var turf=new T.Mesh(V63_groundGeo,V63_groundMat);turf.position.y=.035;turf.scale.set(.72*size,1,.72*size);g.add(turf);
  var trunk=new T.Mesh(new T.CylinderGeometry(.12*size,.22*size,1.35*size,10),V63_trunkMat);trunk.position.y=.68*size;trunk.castShadow=!mobile;g.add(trunk);
  if(isPine){
@@ -518,42 +518,65 @@ var v60RoadSamples=guideRoutes.map(function(c){return {p:c.getSpacedPoints(Math.
 // V60: dense planting in interior and perimeter, with shared instanced geometry.
 var v60Trees=[],v60Limit=stage4Low?125:mobile?175:220;
 for(var j=0;j<4200&&v60Trees.length<v60Limit;j++){
- var x=(rng(j+17001)*2-1)*49,z=(rng(j+26003)*2-1)*31,sz=.72+rng(j+34001)*.68;
+ var x=(rng(j+17001)*2-1)*49,z=(rng(j+26003)*2-1)*31,sz=.58+rng(j+34001)*.92+((j%11===0)?(.10+rng(j+777)*.16):0);
  if(x*x/2500+z*z/1024>.94||POS.some(function(p){return Math.hypot(p[0]-x,p[1]-z)<5.7;})||Math.hypot(x-1.35,z+1.45)<6.5||Math.hypot((x+4)/4.7,(z-8)/3.8)<1||Math.hypot(x-18,z-3)<3.5||Math.hypot(x-5,z+4)<2.5||stage2RoadClear(x,z,sz*1.2+.45)||v60Trees.some(function(t){return Math.hypot(t.x-x,t.z-z)<(t.sz+sz)*1.18;}))continue;
  v60Trees.push({x:x,z:z,sz:sz,id:j});
 }
-// V63: instanced stylized trees matching the requested reference style.
-var v63Kinds=v60Trees.map(function(t){return t.id%7===0?2:(t.id%3===0?1:0)}); // 0 broadleaf, 1 pine, 2 autumn broadleaf
-var v63Broad=v63Kinds.filter(function(k){return k===0}).length,v63Pine=v63Kinds.filter(function(k){return k===1}).length,v63Aut=v63Kinds.filter(function(k){return k===2}).length;
-var v63Shape=new T.Shape();for(var v63s=0;v63s<18;v63s++){var v63a=v63s*Math.PI*2/18,v63r=v63s%2?0.84:1.0,v63x=Math.cos(v63a)*v63r,v63z=Math.sin(v63a)*v63r;if(v63s===0)v63Shape.moveTo(v63x,v63z);else v63Shape.lineTo(v63x,v63z);}v63Shape.closePath();
-var v63PadGeo=new T.ExtrudeGeometry(v63Shape,{depth:.16,bevelEnabled:true,bevelSize:.05,bevelThickness:.045,bevelSegments:2,steps:1});v63PadGeo.rotateX(-Math.PI/2);v63PadGeo.translate(0,.08,0);
-var v63TrunkGeo=new T.CylinderGeometry(.085,.19,1,9),v63GroundGeo=new T.CylinderGeometry(1,1,.07,24),v63ConeGeo=new T.ConeGeometry(1,1,14);
-var v63TrunkMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.9});v63TrunkMat.userData.v61Keep=true;
-var v63GroundMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.96});v63GroundMat.userData.v61Keep=true;
-var v63LeafMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.82});v63LeafMat.userData.v61Keep=true;
-var v63NeedleMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.84});v63NeedleMat.userData.v61Keep=true;
-var v63Trunks=new T.InstancedMesh(v63TrunkGeo,v63TrunkMat,v60Trees.length*4);
-var v63Ground=new T.InstancedMesh(v63GroundGeo,v63GroundMat,v60Trees.length);
-var v63Pads=new T.InstancedMesh(v63PadGeo,v63LeafMat,v63Broad*18+v63Aut*21+v63Pine*3);
-var v63Cones=new T.InstancedMesh(v63ConeGeo,v63NeedleMat,v63Pine*3);
-var v63O=new T.Object3D(),v63Up=new T.Vector3(0,1,0),v63TI=0,v63GI=0,v63PI=0,v63CI=0;
-function v63Set(mesh,idx,pos,scale,color,rotY,quat){v63O.position.copy(pos);if(quat)v63O.quaternion.copy(quat);else{v63O.rotation.set(0,rotY||0,0);v63O.quaternion.setFromEuler(v63O.rotation);}v63O.scale.copy(scale);v63O.updateMatrix();mesh.setMatrixAt(idx,v63O.matrix);if(color)mesh.setColorAt(idx,new T.Color(color));}
-function v63Branch(a,b,thick,color){var d=b.clone().sub(a),q=new T.Quaternion().setFromUnitVectors(v63Up,d.clone().normalize()),m=a.clone().add(b).multiplyScalar(.5);v63Set(v63Trunks,v63TI++,m,new T.Vector3(thick,d.length(),thick),color,0,q)}
-v60Trees.forEach(function(t,i){var q=t.sz,x=t.x,z=t.z,y=.57,kind=v63Kinds[i],root=new T.Vector3(x,y,z);v63Set(v63Ground,v63GI++,new T.Vector3(x,y+.02,z),new T.Vector3(.55*q,.8,.55*q),'#75c83a',0);
- if(kind===1){
-   v63Branch(root,new T.Vector3(x,y+1.62*q,z),.20*q,'#89522b');
-   [[0,1.02,.95,1.10,'#149234','#36b34f'],[0,1.42,.74,.86,'#1c8c30','#45bf58'],[0,1.80,.54,.66,'#58c768','#7ad97a']].forEach(function(c,ci){
-      v63Set(v63Cones,v63CI++,new T.Vector3(x,y+c[1]*q,z),new T.Vector3(c[2]*q,c[3]*q,c[2]*q),c[4],i*.15+ci*.12);
-      v63Set(v63Pads,v63PI++,new T.Vector3(x,y+(c[1]-.2)*q,z),new T.Vector3((c[2]*1.07)*q,.20*q,(c[2]*1.07)*q),c[5],i*.18+ci*.21);
-   });
- }else{
-   var autumn=kind===2,pal=autumn?['#be4f15','#df751d','#f6ad32']:['#24962f','#51bc39','#b8de45'],trunkColor=autumn?'#754226':'#8a522a';
-   var fork=new T.Vector3(x,y+1.02*q,z);v63Branch(root,new T.Vector3(x,y+1.82*q,z),.22*q,trunkColor);v63Branch(fork,new T.Vector3(x-.45*q,y+1.54*q,z-.05*q),.11*q,trunkColor);v63Branch(fork,new T.Vector3(x+.42*q,y+1.56*q,z+.02*q),.11*q,trunkColor);v63Branch(fork,new T.Vector3(x+.02*q,y+1.76*q,z+.26*q),.09*q,trunkColor);
-   var cl=autumn?[[0,1.56,0,.78],[.48,1.48,.16,.72],[-.5,1.43,.08,.7],[.38,1.31,-.34,.6],[-.38,1.30,-.26,.58],[.02,1.9,.05,.6],[.08,1.7,.38,.5]]:[[0,1.56,0,.82],[.5,1.48,.18,.74],[-.5,1.43,.1,.72],[.38,1.31,-.34,.62],[-.38,1.30,-.28,.6],[0,1.88,.05,.62]];
-   cl.forEach(function(c,ci){v63Set(v63Pads,v63PI++,new T.Vector3(x+c[0]*q,y+(c[1]-.08)*q,z+c[2]*q),new T.Vector3(c[3]*q,.22*q,c[3]*q),pal[0],i*.17+ci*.23);v63Set(v63Pads,v63PI++,new T.Vector3(x+c[0]*q,y+c[1]*q,z+c[2]*q),new T.Vector3(c[3]*.88*q,.26*q,c[3]*.88*q),pal[1],i*.13+ci*.17);v63Set(v63Pads,v63PI++,new T.Vector3(x+c[0]*q,y+(c[1]+.12)*q,z+c[2]*q),new T.Vector3(c[3]*.58*q,.21*q,c[3]*.58*q),pal[2],i*.11+ci*.13);});
- }
+// V64: optimized stylized trees. More autumn trees, broader size variation,
+// and premium detailed trees only around buildings / central plaza.
+var v64Meta=v60Trees.map(function(t){
+  var nearBuilding=POS.some(function(p){return Math.hypot(p[0]-t.x,p[1]-t.z)<13.2;})||Math.hypot(t.x-1.35,t.z+1.45)<16;
+  var r=t.id%12,kind=r<4?2:(r<7?1:0); // 0 broadleaf, 1 pine, 2 autumn broadleaf
+  return {detail:nearBuilding,kind:kind};
 });
-v63Trunks.count=v63TI;v63Ground.count=v63GI;v63Pads.count=v63PI;v63Cones.count=v63CI;scene.add(v63Ground,v63Trunks,v63Pads,v63Cones);
+var v64Shape=new T.Shape();for(var v64s=0;v64s<18;v64s++){var v64a=v64s*Math.PI*2/18,v64r=v64s%2?0.84:1.0,v64x=Math.cos(v64a)*v64r,v64z=Math.sin(v64a)*v64r;if(v64s===0)v64Shape.moveTo(v64x,v64z);else v64Shape.lineTo(v64x,v64z);}v64Shape.closePath();
+var v64PadGeo=new T.ExtrudeGeometry(v64Shape,{depth:.16,bevelEnabled:true,bevelSize:.05,bevelThickness:.045,bevelSegments:2,steps:1});v64PadGeo.rotateX(-Math.PI/2);v64PadGeo.translate(0,.08,0);
+var v64TrunkGeo=new T.CylinderGeometry(.085,.19,1,9),v64GroundGeo=new T.CylinderGeometry(1,1,.07,24),v64ConeGeo=new T.ConeGeometry(1,1,14);
+var v64TrunkMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.9});v64TrunkMat.userData.v61Keep=true;
+var v64GroundMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.96});v64GroundMat.userData.v61Keep=true;
+var v64LeafMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.82});v64LeafMat.userData.v61Keep=true;
+var v64NeedleMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.84});v64NeedleMat.userData.v61Keep=true;
+var v64Trunks=new T.InstancedMesh(v64TrunkGeo,v64TrunkMat,v60Trees.length*5);
+var v64Ground=new T.InstancedMesh(v64GroundGeo,v64GroundMat,v60Trees.length);
+var v64Pads=new T.InstancedMesh(v64PadGeo,v64LeafMat,v60Trees.length*24);
+var v64Cones=new T.InstancedMesh(v64ConeGeo,v64NeedleMat,v60Trees.length*3);
+var v64O=new T.Object3D(),v64Up=new T.Vector3(0,1,0),v64TI=0,v64GI=0,v64PI=0,v64CI=0;
+function v64Set(mesh,idx,pos,scale,color,rotY,quat){v64O.position.copy(pos);if(quat)v64O.quaternion.copy(quat);else{v64O.rotation.set(0,rotY||0,0);v64O.quaternion.setFromEuler(v64O.rotation);}v64O.scale.copy(scale);v64O.updateMatrix();mesh.setMatrixAt(idx,v64O.matrix);if(color)mesh.setColorAt(idx,new T.Color(color));}
+function v64Branch(a,b,thick,color){var d=b.clone().sub(a),q=new T.Quaternion().setFromUnitVectors(v64Up,d.clone().normalize()),m=a.clone().add(b).multiplyScalar(.5);v64Set(v64Trunks,v64TI++,m,new T.Vector3(thick,d.length(),thick),color,0,q)}
+v60Trees.forEach(function(t,i){
+  var meta=v64Meta[i],q=t.sz*(meta.detail?1.02:0.94),x=t.x,z=t.z,y=.57,kind=meta.kind,detail=meta.detail;
+  v64Set(v64Ground,v64GI++,new T.Vector3(x,y+.02,z),new T.Vector3((detail?.60:.52)*q,.8,(detail?.60:.52)*q),'#75c83a',0);
+  if(kind===1){
+    var trunkColor='#89522b';
+    v64Branch(new T.Vector3(x,y,z),new T.Vector3(x,y+(detail?1.68:1.46)*q,z),(detail?.20:.18)*q,trunkColor);
+    var pineLayers=detail?
+      [[0,1.02,.98,1.14,'#149234','#36b34f'],[0,1.45,.76,.90,'#1c8c30','#45bf58'],[0,1.86,.56,.70,'#58c768','#7ad97a']]:
+      [[0,1.00,.84,.96,'#1a8d32','#3fb650'],[0,1.42,.60,.72,'#55c666','#7ddd84']];
+    pineLayers.forEach(function(c,ci){
+      v64Set(v64Cones,v64CI++,new T.Vector3(x,y+c[1]*q,z),new T.Vector3(c[2]*q,c[3]*q,c[2]*q),c[4],i*.15+ci*.12);
+      v64Set(v64Pads,v64PI++,new T.Vector3(x,y+(c[1]-.2)*q,z),new T.Vector3((c[2]*1.07)*q,(detail?.20:.18)*q,(c[2]*1.07)*q),c[5],i*.18+ci*.21);
+    });
+  }else{
+    var autumn=kind===2,pal=autumn?['#be4f15','#df751d','#f6ad32']:['#24962f','#51bc39','#b8de45'],trunkColor=autumn?'#754226':'#8a522a';
+    var fork=new T.Vector3(x,y+1.02*q,z);v64Branch(new T.Vector3(x,y,z),new T.Vector3(x,y+(detail?1.84:1.68)*q,z),(detail?.22:.20)*q,trunkColor);
+    v64Branch(fork,new T.Vector3(x-.45*q,y+1.54*q,z-.05*q),(detail?.11:.095)*q,trunkColor);
+    v64Branch(fork,new T.Vector3(x+.42*q,y+1.56*q,z+.02*q),(detail?.11:.095)*q,trunkColor);
+    if(detail)v64Branch(fork,new T.Vector3(x+.02*q,y+1.76*q,z+.26*q),.09*q,trunkColor);
+    var cl=detail
+      ?(autumn?[[0,1.56,0,.82],[.52,1.5,.16,.76],[-.52,1.45,.10,.74],[.40,1.31,-.34,.64],[-.40,1.30,-.28,.62],[0,1.92,.05,.66],[.08,1.72,.38,.56]]
+               :[[0,1.58,0,.86],[.52,1.50,.18,.78],[-.52,1.45,.10,.76],[.40,1.31,-.34,.66],[-.40,1.30,-.28,.64],[0,1.92,.05,.68]])
+      :(autumn?[[0,1.46,0,.72],[.44,1.38,.12,.62],[-.42,1.34,.08,.60],[0,1.72,.05,.50]]
+               :[[0,1.48,0,.75],[.46,1.38,.14,.64],[-.44,1.34,.09,.62],[0,1.74,.05,.52]]);
+    cl.forEach(function(c,ci){
+      v64Set(v64Pads,v64PI++,new T.Vector3(x+c[0]*q,y+(c[1]-.08)*q,z+c[2]*q),new T.Vector3(c[3]*q,(detail?.22:.18)*q,c[3]*q),pal[0],i*.17+ci*.23);
+      v64Set(v64Pads,v64PI++,new T.Vector3(x+c[0]*q,y+c[1]*q,z+c[2]*q),new T.Vector3(c[3]*(detail?.88:.82)*q,(detail?.26:.21)*q,c[3]*(detail?.88:.82)*q),pal[1],i*.13+ci*.17);
+      if(detail || ci<3){
+        v64Set(v64Pads,v64PI++,new T.Vector3(x+c[0]*q,y+(c[1]+.12)*q,z+c[2]*q),new T.Vector3(c[3]*(detail?.58:.46)*q,(detail?.21:.16)*q,c[3]*(detail?.58:.46)*q),pal[2],i*.11+ci*.13);
+      }
+    });
+  }
+});
+v64Trunks.count=v64TI;v64Ground.count=v64GI;v64Pads.count=v64PI;v64Cones.count=v64CI;scene.add(v64Ground,v64Trunks,v64Pads,v64Cones);
 var V15_woodBench=new T.MeshStandardMaterial({color:'#c36b0c',roughness:.49,metalness:.02});
 var V15_metal=new T.MeshStandardMaterial({color:'#07536a',metalness:.15,roughness:.46});
 var V15_lampGlass=new T.MeshStandardMaterial({color:'#ebd49d',emissive:'#d6a755',emissiveIntensity:night?.7:.20,roughness:.18,metalness:0});
