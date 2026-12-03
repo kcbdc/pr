@@ -470,27 +470,36 @@ var boats=[];for(var j=0;j<3;j++){var a=1+j*2.14;var b=new T.Group();scene.add(b
 var roofColors=['#5a8fe0','#30b1ba','#ff9c49','#7c8fe8','#4f7fca'];
 var leaves=['#4c9861','#74b56c','#3da5ad','#f0a44a','#5fb6cc','#9dca59'];
 var matsLeaf=leaves.map(function(c){return M(c)}),trunk=M('#805131');
-// V15 physically shaded trees: dark layered crowns, rounded volume and varied silhouettes.
-var V15_leaves=['#30a44c','#6cc15f','#de7d2e','#f0ad3f','#2c9f79','#98c94e'].map(function(c){return new T.MeshStandardMaterial({color:c,roughness:.78,metalness:0,flatShading:false})});
-var V15_wood=new T.MeshStandardMaterial({color:'#815438',roughness:.88});
+// V63 stylized trees: layered clover-canopy broadleaf trees, scalloped pines, and orange autumn trees.
+var V63_shape=new T.Shape();for(var v63i=0;v63i<18;v63i++){var v63a=v63i*Math.PI*2/18,v63r=v63i%2?0.84:1.0,v63x=Math.cos(v63a)*v63r,v63z=Math.sin(v63a)*v63r;if(v63i===0)V63_shape.moveTo(v63x,v63z);else V63_shape.lineTo(v63x,v63z);}V63_shape.closePath();
+var V63_padGeo=new T.ExtrudeGeometry(V63_shape,{depth:.16,bevelEnabled:true,bevelSize:.05,bevelThickness:.045,bevelSegments:2,steps:1});V63_padGeo.rotateX(-Math.PI/2);V63_padGeo.translate(0,.08,0);
+var V63_groundGeo=new T.CylinderGeometry(1,1,.07,24),V63_coneGeo=new T.ConeGeometry(1,1,14),V63_trunkMat=new T.MeshStandardMaterial({color:'#8c5428',roughness:.9}),V63_groundMat=new T.MeshStandardMaterial({color:'#6bbf31',roughness:.95});
+var V63_green=['#1c8e2f','#42b434','#a7db39'].map(function(c){return new T.MeshStandardMaterial({color:c,roughness:.82,metalness:0})});
+var V63_pine=['#10722c','#199339','#4ac155'].map(function(c){return new T.MeshStandardMaterial({color:c,roughness:.84,metalness:0})});
+var V63_autumn=['#b84a11','#da6b15','#f2a42a'].map(function(c){return new T.MeshStandardMaterial({color:c,roughness:.84,metalness:0})});
+function V63_pad(parent,mat,x,y,z,sx,sy,sz,ry){var m=new T.Mesh(V63_padGeo,mat);m.position.set(x,y,z);m.rotation.y=ry||0;m.scale.set(sx,sy,sz);m.castShadow=!mobile;parent.add(m);return m}
 function tree(x,z,size,id,type){
  var g=new T.Group();g.position.set(x,.555,z);scene.add(g);
- var isPine=type===0,autumn=(id%4===0||id%9===0),mat0=V15_leaves[autumn?2:(id%V15_leaves.length)];
- var base=new T.Mesh(new T.CylinderGeometry(.135*size,.205*size,1.24*size,11),V15_wood);base.position.y=.62*size;base.castShadow=!mobile;g.add(base);
+ var isPine=type===0,isAutumn=!isPine&&(id%4===0||id%9===0),palette=isPine?V63_pine:(isAutumn?V63_autumn:V63_green);
+ var turf=new T.Mesh(V63_groundGeo,V63_groundMat);turf.position.y=.035;turf.scale.set(.72*size,1,.72*size);g.add(turf);
+ var trunk=new T.Mesh(new T.CylinderGeometry(.12*size,.22*size,1.35*size,10),V63_trunkMat);trunk.position.y=.68*size;trunk.castShadow=!mobile;g.add(trunk);
  if(isPine){
    for(var j=0;j<3;j++){
-     var layer=new T.Mesh(new T.ConeGeometry((.77-j*.11)*size,(1.23-j*.10)*size,14),V15_leaves[j%2?4:0]);
-     layer.position.y=(1.31+j*.45)*size;layer.rotation.y=id*.18+j*.3;layer.castShadow=!mobile;g.add(layer);
+     var cone=new T.Mesh(V63_coneGeo,palette[j]);cone.position.y=(1.1+j*.42)*size;cone.scale.set((.92-j*.16)*size,(1.02-j*.08)*size,(.92-j*.16)*size);cone.castShadow=!mobile;g.add(cone);
+     V63_pad(g,palette[Math.min(2,j+1)],0,(.88+j*.42)*size,0,(1.02-j*.14)*size,.22*size,(1.02-j*.14)*size,id*.21+j*.22);
    }
  }else{
-   for(var j=0;j<7;j++){
-     var angle=j*Math.PI*2/7,rad=j<5?.50:.22;
-     var ball=new T.Mesh(new T.SphereGeometry((.48+(j%3)*.06)*size,14,11),V15_leaves[autumn?2+(j%2):(id+j)%V15_leaves.length]);
-     ball.position.set(Math.cos(angle)*rad*size,(1.69+(j%3)*.21)*size,Math.sin(angle)*rad*size*.73);
-     ball.scale.y=.88;ball.castShadow=!mobile;g.add(ball);
-   }
+   var forkL=new T.Mesh(new T.CylinderGeometry(.05*size,.1*size,.72*size,8),V63_trunkMat);forkL.position.set(-.22*size,1.25*size,-.04*size);forkL.rotation.z=.72;forkL.rotation.x=.2;forkL.castShadow=!mobile;g.add(forkL);
+   var forkR=new T.Mesh(new T.CylinderGeometry(.05*size,.1*size,.78*size,8),V63_trunkMat);forkR.position.set(.23*size,1.28*size,.02*size);forkR.rotation.z=-.7;forkR.rotation.x=-.16;forkR.castShadow=!mobile;g.add(forkR);
+   var clumps=[[0,1.52,0,.88],[.46,1.46,.18,.78],[-.48,1.42,.1,.76],[.38,1.28,-.36,.68],[-.4,1.26,-.28,.66],[0,1.86,.04,.66]];
+   if(isAutumn)clumps.push([.05,1.68,.42,.6]);
+   clumps.forEach(function(c,ci){
+     V63_pad(g,palette[0],c[0]*size,(c[1]-.08)*size,c[2]*size,c[3]*size,.25*size,c[3]*size,id*.17+ci*.25);
+     V63_pad(g,palette[1],c[0]*size,c[1]*size,c[2]*size,c[3]*.88*size,.29*size,c[3]*.88*size,id*.13+ci*.18);
+     V63_pad(g,palette[2],c[0]*size,(c[1]+.12)*size,c[2]*size,c[3]*.58*size,.23*size,c[3]*.58*size,id*.11+ci*.16);
+   });
  }
- var shade=new T.Mesh(new T.CircleGeometry(.62*size,20),new T.MeshBasicMaterial({color:'#235b35',transparent:true,opacity:.14,depthWrite:false,side:T.DoubleSide}));
+ var shade=new T.Mesh(new T.CircleGeometry(.68*size,20),new T.MeshBasicMaterial({color:'#235b35',transparent:true,opacity:.14,depthWrite:false,side:T.DoubleSide}));
  shade.rotation.x=-Math.PI/2;shade.position.y=.037;g.add(shade);
  return g;
 }
@@ -513,17 +522,38 @@ for(var j=0;j<4200&&v60Trees.length<v60Limit;j++){
  if(x*x/2500+z*z/1024>.94||POS.some(function(p){return Math.hypot(p[0]-x,p[1]-z)<5.7;})||Math.hypot(x-1.35,z+1.45)<6.5||Math.hypot((x+4)/4.7,(z-8)/3.8)<1||Math.hypot(x-18,z-3)<3.5||Math.hypot(x-5,z+4)<2.5||stage2RoadClear(x,z,sz*1.2+.45)||v60Trees.some(function(t){return Math.hypot(t.x-x,t.z-z)<(t.sz+sz)*1.18;}))continue;
  v60Trees.push({x:x,z:z,sz:sz,id:j});
 }
-// V61: branching trunks and layered, individual rounded leaves.
-var v61N=v60Trees.length,v61Leaves=stage4Low?36:mobile?48:60;
-var v61Wood=new T.MeshStandardMaterial({color:'#75401e',roughness:.87});
-var v61Bark=new T.InstancedMesh(new T.CylinderGeometry(.085,.19,1,9),v61Wood,v61N*6);
-var v61LeafMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.76});v61LeafMat.userData.v61Keep=true;
-var v61Leaf=new T.InstancedMesh(new T.SphereGeometry(1,8,6),v61LeafMat,v61N*v61Leaves);
-var v61MapleShape=new T.Shape();for(var mi=0;mi<20;mi++){var ma=mi*Math.PI/10,rad=mi%2===0?(mi%4===0?1:.82):.43;var mx=Math.cos(ma)*rad,mz=Math.sin(ma)*rad;if(mi===0)v61MapleShape.moveTo(mx,mz);else v61MapleShape.lineTo(mx,mz);}v61MapleShape.closePath();var v61MapleGeo=new T.ExtrudeGeometry(v61MapleShape,{depth:.12,bevelEnabled:true,bevelSize:.045,bevelThickness:.04,bevelSegments:1,steps:1});v61MapleGeo.rotateX(-Math.PI/2);var v61Maple=new T.InstancedMesh(v61MapleGeo,v61LeafMat,v61N*v61Leaves);var v61M=0;
-var v61Core=new T.InstancedMesh(new T.SphereGeometry(1,10,8),v61LeafMat,v61N*7);
-var v61D=new T.Object3D(),v61Up=new T.Vector3(0,1,0),v61B=0,v61L=0,v61C=0;
-function v61Branch(a,b,q,w){var d=b.clone().sub(a);v61D.position.copy(a).add(b).multiplyScalar(.5);v61D.quaternion.setFromUnitVectors(v61Up,d.clone().normalize());v61D.scale.set(q*w,d.length(),q*w);v61D.updateMatrix();v61Bark.setMatrixAt(v61B++,v61D.matrix);}
-v60Trees.forEach(function(t,i){var q=t.sz,x=t.x,z=t.z,y=.57,aut=t.id%4===0||t.id%9===0,colors=aut?['#982314','#bf3218','#e64d18','#f77e21','#ffc34a']:['#155c23','#23852b','#3ba52d','#73c831','#a8df42'];var root=new T.Vector3(x,y,z),fork=new T.Vector3(x,y+1.03*q,z);v61Branch(root,new T.Vector3(x,y+1.85*q,z),q,1.4);var clusters=[];for(var j=0;j<7;j++){var a=j*2.399+t.id,rr=j===6?0:.59*q,cy=y+(j===6?2.38:1.8+.19*(j%3))*q,cx=x+Math.cos(a)*rr,cz=z+Math.sin(a)*rr;clusters.push([cx,cy,cz]);if(j<5)v61Branch(fork,new T.Vector3(cx,cy,cz),q,.72);v61D.position.set(cx,cy,cz);v61D.rotation.set(0,a,0);v61D.scale.set(.56*q,.47*q,.54*q);v61D.updateMatrix();v61Core.setMatrixAt(v61C,v61D.matrix);v61Core.setColorAt(v61C++,new T.Color(colors[j%2]));}for(var k=0;k<v61Leaves;k++){var c=clusters[k%7],a=k*2.39996+i*.71,ph=.28+rng(i*101+k+331)*1.65,rr=.48*q;v61D.position.set(c[0]+Math.cos(a)*Math.sin(ph)*rr,c[1]+Math.cos(ph)*rr,c[2]+Math.sin(a)*Math.sin(ph)*rr);v61D.rotation.set(0,a,0);v61D.quaternion.setFromUnitVectors(v61Up,new T.Vector3(Math.cos(a)*Math.sin(ph),Math.cos(ph),Math.sin(a)*Math.sin(ph)).normalize());var sz=q*(.24+rng(i*83+k+812)*.10);v61D.scale.set(sz,sz*.30,sz*(aut?1.13:1.26));v61D.updateMatrix();var lm=aut?v61Maple:v61Leaf,li=aut?v61M++:v61L++;lm.setMatrixAt(li,v61D.matrix);lm.setColorAt(li,new T.Color(colors[Math.min(4,Math.floor((1-Math.min(1,ph/2))*3+rng(k+i*31)*2))]));}});v61Leaf.count=v61L;v61Maple.count=v61M;scene.add(v61Bark,v61Core,v61Leaf,v61Maple);
+// V63: instanced stylized trees matching the requested reference style.
+var v63Kinds=v60Trees.map(function(t){return t.id%7===0?2:(t.id%3===0?1:0)}); // 0 broadleaf, 1 pine, 2 autumn broadleaf
+var v63Broad=v63Kinds.filter(function(k){return k===0}).length,v63Pine=v63Kinds.filter(function(k){return k===1}).length,v63Aut=v63Kinds.filter(function(k){return k===2}).length;
+var v63Shape=new T.Shape();for(var v63s=0;v63s<18;v63s++){var v63a=v63s*Math.PI*2/18,v63r=v63s%2?0.84:1.0,v63x=Math.cos(v63a)*v63r,v63z=Math.sin(v63a)*v63r;if(v63s===0)v63Shape.moveTo(v63x,v63z);else v63Shape.lineTo(v63x,v63z);}v63Shape.closePath();
+var v63PadGeo=new T.ExtrudeGeometry(v63Shape,{depth:.16,bevelEnabled:true,bevelSize:.05,bevelThickness:.045,bevelSegments:2,steps:1});v63PadGeo.rotateX(-Math.PI/2);v63PadGeo.translate(0,.08,0);
+var v63TrunkGeo=new T.CylinderGeometry(.085,.19,1,9),v63GroundGeo=new T.CylinderGeometry(1,1,.07,24),v63ConeGeo=new T.ConeGeometry(1,1,14);
+var v63TrunkMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.9});v63TrunkMat.userData.v61Keep=true;
+var v63GroundMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.96});v63GroundMat.userData.v61Keep=true;
+var v63LeafMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.82});v63LeafMat.userData.v61Keep=true;
+var v63NeedleMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.84});v63NeedleMat.userData.v61Keep=true;
+var v63Trunks=new T.InstancedMesh(v63TrunkGeo,v63TrunkMat,v60Trees.length*4);
+var v63Ground=new T.InstancedMesh(v63GroundGeo,v63GroundMat,v60Trees.length);
+var v63Pads=new T.InstancedMesh(v63PadGeo,v63LeafMat,v63Broad*18+v63Aut*21+v63Pine*3);
+var v63Cones=new T.InstancedMesh(v63ConeGeo,v63NeedleMat,v63Pine*3);
+var v63O=new T.Object3D(),v63Up=new T.Vector3(0,1,0),v63TI=0,v63GI=0,v63PI=0,v63CI=0;
+function v63Set(mesh,idx,pos,scale,color,rotY,quat){v63O.position.copy(pos);if(quat)v63O.quaternion.copy(quat);else{v63O.rotation.set(0,rotY||0,0);v63O.quaternion.setFromEuler(v63O.rotation);}v63O.scale.copy(scale);v63O.updateMatrix();mesh.setMatrixAt(idx,v63O.matrix);if(color)mesh.setColorAt(idx,new T.Color(color));}
+function v63Branch(a,b,thick,color){var d=b.clone().sub(a),q=new T.Quaternion().setFromUnitVectors(v63Up,d.clone().normalize()),m=a.clone().add(b).multiplyScalar(.5);v63Set(v63Trunks,v63TI++,m,new T.Vector3(thick,d.length(),thick),color,0,q)}
+v60Trees.forEach(function(t,i){var q=t.sz,x=t.x,z=t.z,y=.57,kind=v63Kinds[i],root=new T.Vector3(x,y,z);v63Set(v63Ground,v63GI++,new T.Vector3(x,y+.02,z),new T.Vector3(.55*q,.8,.55*q),'#75c83a',0);
+ if(kind===1){
+   v63Branch(root,new T.Vector3(x,y+1.62*q,z),.20*q,'#89522b');
+   [[0,1.02,.95,1.10,'#149234','#36b34f'],[0,1.42,.74,.86,'#1c8c30','#45bf58'],[0,1.80,.54,.66,'#58c768','#7ad97a']].forEach(function(c,ci){
+      v63Set(v63Cones,v63CI++,new T.Vector3(x,y+c[1]*q,z),new T.Vector3(c[2]*q,c[3]*q,c[2]*q),c[4],i*.15+ci*.12);
+      v63Set(v63Pads,v63PI++,new T.Vector3(x,y+(c[1]-.2)*q,z),new T.Vector3((c[2]*1.07)*q,.20*q,(c[2]*1.07)*q),c[5],i*.18+ci*.21);
+   });
+ }else{
+   var autumn=kind===2,pal=autumn?['#be4f15','#df751d','#f6ad32']:['#24962f','#51bc39','#b8de45'],trunkColor=autumn?'#754226':'#8a522a';
+   var fork=new T.Vector3(x,y+1.02*q,z);v63Branch(root,new T.Vector3(x,y+1.82*q,z),.22*q,trunkColor);v63Branch(fork,new T.Vector3(x-.45*q,y+1.54*q,z-.05*q),.11*q,trunkColor);v63Branch(fork,new T.Vector3(x+.42*q,y+1.56*q,z+.02*q),.11*q,trunkColor);v63Branch(fork,new T.Vector3(x+.02*q,y+1.76*q,z+.26*q),.09*q,trunkColor);
+   var cl=autumn?[[0,1.56,0,.78],[.48,1.48,.16,.72],[-.5,1.43,.08,.7],[.38,1.31,-.34,.6],[-.38,1.30,-.26,.58],[.02,1.9,.05,.6],[.08,1.7,.38,.5]]:[[0,1.56,0,.82],[.5,1.48,.18,.74],[-.5,1.43,.1,.72],[.38,1.31,-.34,.62],[-.38,1.30,-.28,.6],[0,1.88,.05,.62]];
+   cl.forEach(function(c,ci){v63Set(v63Pads,v63PI++,new T.Vector3(x+c[0]*q,y+(c[1]-.08)*q,z+c[2]*q),new T.Vector3(c[3]*q,.22*q,c[3]*q),pal[0],i*.17+ci*.23);v63Set(v63Pads,v63PI++,new T.Vector3(x+c[0]*q,y+c[1]*q,z+c[2]*q),new T.Vector3(c[3]*.88*q,.26*q,c[3]*.88*q),pal[1],i*.13+ci*.17);v63Set(v63Pads,v63PI++,new T.Vector3(x+c[0]*q,y+(c[1]+.12)*q,z+c[2]*q),new T.Vector3(c[3]*.58*q,.21*q,c[3]*.58*q),pal[2],i*.11+ci*.13);});
+ }
+});
+v63Trunks.count=v63TI;v63Ground.count=v63GI;v63Pads.count=v63PI;v63Cones.count=v63CI;scene.add(v63Ground,v63Trunks,v63Pads,v63Cones);
 var V15_woodBench=new T.MeshStandardMaterial({color:'#c36b0c',roughness:.49,metalness:.02});
 var V15_metal=new T.MeshStandardMaterial({color:'#07536a',metalness:.15,roughness:.46});
 var V15_lampGlass=new T.MeshStandardMaterial({color:'#ebd49d',emissive:'#d6a755',emissiveIntensity:night?.7:.20,roughness:.18,metalness:0});
