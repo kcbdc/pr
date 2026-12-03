@@ -1,0 +1,6 @@
+
+#world{isolation:isolate;overflow:hidden;background:#b6e4df!important}
+#world::before,#world::after{content:none!important;display:none!important}
+#scene{filter:none!important;opacity:1!important;mix-blend-mode:normal!important;transition:none!important;animation:none!important;backface-visibility:visible!important;transform:none!important;touch-action:none!important;background:#b6e4df!important}
+#world .bubble,#world .counter,#world button,#world .top-actions{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#world.walk,#world.tour,#world.focus{overscroll-behavior:contain}

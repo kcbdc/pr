@@ -1,0 +1,57 @@
+
+#toTopChar{
+  position:fixed;
+  right:max(14px,env(safe-area-inset-right,0px));
+  bottom:max(14px,env(safe-area-inset-bottom,0px));
+  z-index:900;
+  display:flex;flex-direction:column;align-items:center;
+  margin:0;padding:0;border:0;background:none;
+  font-family:'Noto Sans KR',system-ui,-apple-system,'Segoe UI',sans-serif;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  /* 처음엔 보이지 않음 */
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translateY(30px) scale(.9);transform-origin:50% 100%;
+  transition:opacity .45s ease,transform .6s cubic-bezier(.22,1.25,.36,1),visibility 0s linear .6s;
+}
+/* 스크롤을 내리면 자연스럽게 등장 */
+#toTopChar.show{
+  opacity:1;visibility:visible;pointer-events:auto;transform:none;
+  transition-delay:0s;
+}
+#toTopChar img{
+  display:block;width:clamp(54px,15vw,83px);height:auto;
+  -webkit-user-drag:none;user-select:none;-webkit-user-select:none;
+  filter:drop-shadow(0 8px 10px rgba(20,40,70,.28));
+  animation:ttcBob 3.4s ease-in-out infinite;
+  transition:transform .25s ease,filter .25s ease;
+}
+@keyframes ttcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#toTopChar:focus{outline:none}
+#toTopChar:focus-visible img{outline:3px solid #66d7ee;outline-offset:4px;border-radius:14px}
+
+/* 안내 문구 (아이콘 위) */
+#toTopChar .ttc-tip{
+  position:absolute;right:-2px;bottom:calc(100% + 8px);
+  display:block;white-space:nowrap;pointer-events:none;
+  padding:8px 14px;border-radius:999px;
+  background:#0f1b30;color:#fff;
+  font-size:12px;font-weight:800;line-height:1.2;letter-spacing:-.01em;
+  box-shadow:0 6px 18px rgba(8,18,40,.32);
+  opacity:0;transform:translateY(6px);
+  transition:opacity .2s ease,transform .2s ease;
+}
+#toTopChar:focus-visible .ttc-tip{opacity:1;transform:none}
+@media (hover:hover){
+  #toTopChar:hover .ttc-tip{opacity:1;transform:none}
+  #toTopChar:hover img{animation:none;transform:translateY(-6px) scale(1.05);filter:drop-shadow(0 12px 14px rgba(20,40,70,.34))}
+}
+#toTopChar:active img{animation:none;transform:translateY(-2px) scale(.98)}
+
+/* 인트로(스크롤 잠금) · 3D 몰입 모드 · 인쇄에서는 숨김 */
+html.journey-active #toTopChar,
+body.immersive #toTopChar{display:none!important}
+@media print{#toTopChar{display:none!important}}
+@media (max-width:670px){
+  #toTopChar{right:max(8px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px))}
+  #toTopChar .ttc-tip{font-size:11px;padding:7px 12px}
+}

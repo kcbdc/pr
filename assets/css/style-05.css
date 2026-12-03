@@ -1,0 +1,10 @@
+
+html:has(body.immersive),body.immersive{overscroll-behavior:none!important}
+body.immersive{overflow:hidden!important}
+body.immersive #world{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;min-height:0!important;margin:0!important;z-index:9999!important;overflow:hidden!important;touch-action:none!important}
+body.immersive #scene{width:100%!important;height:100%!important;display:block!important;touch-action:none!important;user-select:none!important}
+#joystick,.walk #joystick,.tour #joystick{display:none!important;pointer-events:none!important}
+body.immersive #project-card{bottom:max(16px,env(safe-area-inset-bottom))!important}
+body.immersive .walktip{bottom:max(16px,env(safe-area-inset-bottom))!important;left:14px!important;right:auto!important}
+body.immersive #world::after{pointer-events:none}
+@media(max-width:670px){body.immersive #world{height:100dvh!important}body.immersive #project-card{max-height:42dvh!important;overflow-y:auto!important}}

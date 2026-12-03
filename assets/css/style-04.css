@@ -1,0 +1,5 @@
+
+#map-toggle{display:inline-flex;align-items:center;justify-content:center}
+#map-toggle svg{display:block;flex:none}
+#world.walk #scene,#world.tour #scene,#world.focus #scene{filter:saturate(1.18) contrast(1.16) brightness(.92)}
+@media(max-width:670px){#world.walk .top-actions,#world.tour .top-actions{isolation:isolate}}

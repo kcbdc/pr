@@ -1,1 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우주에서 세종까지</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#050b16;overflow:hidden;font-family:"Noto Sans KR",system-ui,sans-serif;color:#fff}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#veil{position:fixed;inset:0;pointer-events:none;opacity:1;transition:opacity .55s ease;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.96),rgba(186,214,236,.97))}
+#veil.off{opacity:0}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#050b16;color:#cfe3f5;font-size:15px;transition:opacity .6s}
+#load.off{opacity:0;pointer-events:none}
+#hud{position:fixed;left:18px;top:calc(env(safe-area-inset-top,0px) + 16px);max-width:min(78vw,420px);text-shadow:0 2px 12px rgba(0,0,0,.55);animation:in .9s ease both}
+#hud small{display:block;font-size:13px;opacity:.85}#hud b{display:block;font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(30px,8vw,46px);line-height:1.15;margin:2px 0}
+#hud span{font-size:14.5px;opacity:.92}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.btn{position:fixed;border:0;border-radius:99px;padding:10px 18px;font:inherit;font-size:14px;font-weight:500;color:#10202e;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer}
+#skip{right:16px;top:calc(env(safe-area-inset-top,0px) + 16px)}#again{right:16px;top:calc(env(safe-area-inset-top,0px) + 16px);display:none}
+#dots{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;gap:8px}
+#dots i{width:26px;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}#dots i.on{background:#fff}
+#chips{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 46px);display:none;gap:8px;overflow-x:auto;padding:0 14px;scrollbar-width:none}
+#chips button{flex:none;border:0;border-radius:99px;padding:9px 16px;font:inherit;font-size:14px;font-weight:500;background:rgba(255,255,255,.92);color:#10202e;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
+#note{position:fixed;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);font-size:12px;opacity:0;transition:opacity .6s;text-shadow:0 1px 6px rgba(0,0,0,.6);max-width:70vw}
+:focus-visible{outline:3px solid #ffb04a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#hud{animation:none}#veil{transition:none}}
+#skip,#again{display:none!important}#hud{max-width:min(66vw,370px)}@media(max-width:680px){#hud{left:17px;top:calc(env(safe-area-inset-top,0px) + 15px)}#hud span{font-size:13px;line-height:1.45}}
+</style></head><body>
+<canvas id="c" aria-label="우주에서 대한민국, 세종특별자치시로 내려가는 3D 지도"></canvas>
+<div id="hud"></div>
+<button class="btn" id="skip">건너뛰기 ›</button><button class="btn" id="again">↺ 처음부터</button>
+<div id="note">지형과 건물 배치는 개략적인 일러스트예요.</div>
+<div id="chips"></div><div id="dots"><i></i><i></i><i></i></div>
+<div id="veil"></div><div id="load">지구를 불러오는 중…</div>
 
+<script>window.DATA={"earth":"./images/intro-622098277de5.jpeg","bump":"./images/intro-2202560d2a10.jpeg","spec":"./images/intro-9303fef705a8.jpeg","kor":"./images/intro-033cc118085a.jpeg","korH":"./images/intro-346cecf2bef6.png","labels":[["제주특별자치도",126.573,33.383],["경상남도",128.322,35.3],["경상북도",128.657,36.245],["전라남도",126.912,34.865],["전라북도",127.098,35.71],["충청남도",126.834,36.537],["충청북도",127.869,36.716],["강원도",128.173,37.695],["경기도",127.093,37.575],["세종특별자치시",127.268,36.568],["울산광역시",129.236,35.546],["대전광역시",127.4,36.336],["광주광역시",126.829,35.16],["인천광역시",126.456,37.687],["대구광역시",128.538,35.8],["부산광역시",129.04,35.174],["서울특별시",126.985,37.552]],"K":{"L0":123.5,"L1":131.5,"T":39.0,"B":33.0},"city":{"lon":127.275,"lat":36.5,"rx":0.056,"ry":0.032,"rot":-18}};</script>
+<script id="scene-code" type="text/plain">
+(function(){
+var T=THREE,D=window.DATA,$=function(i){return document.getElementById(i)};
+var cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+function img(s){return new Promise(function(ok){var i=new Image();i.onload=function(){ok(i)};i.src=s})}
+function tex(i,srgb,mip){var t=new T.Texture(i);t.needsUpdate=true;if(srgb)t.encoding=T.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();if(!mip){t.minFilter=T.LinearFilter;t.generateMipmaps=false}return t}
+function pix(i){var c=document.createElement('canvas');c.width=i.width;c.height=i.height;var x=c.getContext('2d');x.drawImage(i,0,0);var d=x.getImageData(0,0,i.width,i.height).data,a=new Float32Array(i.width*i.height);for(var k=0;k<a.length;k++)a[k]=d[k*4]/255;return{w:i.width,h:i.height,a:a}}
+function hAt(m,u,v){u=Math.max(0,Math.min(.9999,u))*(m.w-1);v=Math.max(0,Math.min(.9999,v))*(m.h-1);var x=u|0,y=v|0,fx=u-x,fy=v-y,a=m.a,w=m.w;return(a[y*w+x]*(1-fx)+a[y*w+x+1]*fx)*(1-fy)+(a[(y+1)*w+x]*(1-fx)+a[(y+1)*w+x+1]*fx)*fy}
+function terrain(w,h,sx,sz,m,sc,mat){var g=new T.PlaneGeometry(w,h,sx,sz);g.rotateX(-Math.PI/2);var p=g.attributes.position;for(var i=0;i<p.count;i++)p.setY(i,hAt(m,p.getX(i)/w+.5,p.getZ(i)/h+.5)*sc);g.computeVertexNormals();var me=new T.Mesh(g,mat);me.receiveShadow=true;return me}
+function lerp(a,b,t){return a+(b-a)*t}function ease(t){t=Math.max(0,Math.min(1,t));return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+function cloudCanvas(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d'),d=x.createImageData(w,h);
+function hs(a,b){var n=Math.sin(a*127.1+b*311.7)*43758.5453;return n-Math.floor(n)}
+function vn(px,py,P){var ix=Math.floor(px),iy=Math.floor(py),fx=px-ix,fy=py-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);var i0=((ix%P)+P)%P,i1=((ix+1)%P+P)%P,a=hs(i0,iy),b=hs(i1,iy),c2=hs(i0,iy+1),d2=hs(i1,iy+1);return a+(b-a)*fx+(c2-a)*fy+(a-b-c2+d2)*fx*fy}
+for(var y=0;y<h;y++)for(var xx=0;xx<w;xx++){var n=0,am=.5,f=4;for(var o=0;o<5;o++){n+=am*vn(xx/w*f,y/h*f*.5,f);am*=.5;f*=2}var a=Math.max(0,Math.min(1,(n-.42)*3.4))*255,k=(y*w+xx)*4;d.data[k]=d.data[k+1]=d.data[k+2]=a;d.data[k+3]=255}
+x.putImageData(d,0,0);return c}
+function lab(txt,fs,col,bold){var c=document.createElement('canvas'),x=c.getContext('2d'),f=(bold?'700 ':'500 ')+fs+'px "Noto Sans KR",sans-serif';x.font=f;c.width=Math.ceil(x.measureText(txt).width)+18;c.height=fs+16;x.font=f;x.textBaseline='middle';x.lineJoin='round';x.lineWidth=6;x.strokeStyle='rgba(6,18,28,.75)';x.fillStyle=col||'#fff';x.strokeText(txt,9,c.height/2);x.fillText(txt,9,c.height/2);var s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthTest:false}));s.userData.a=c.width/c.height;s.renderOrder=10;return s}
+function sz(s,h){s.scale.set(h*s.userData.a,h,1)}
+Promise.all([img(D.earth),img(D.bump),img(D.spec),img(D.kor),img(D.korH),Promise.race([document.fonts.load('700 24px "Noto Sans KR"'),new Promise(function(r){setTimeout(r,1800)})])]).then(function(I){
+var tE=tex(I[0],true,true),tB=tex(I[1],false,true),tS=tex(I[2],false,true),tK=tex(I[3],true),mK=pix(I[4]);
+var cc=cloudCanvas(1024,512),tC=new T.CanvasTexture(cc),tC2=new T.CanvasTexture(cc);tC2.wrapS=tC2.wrapT=T.RepeatWrapping;tC2.repeat.set(1.3,1.3);
+var K=D.K,Sj=D.Sj,d2r=Math.PI/180;
+/* ---------- A: Earth ---------- */
+var sA=new T.Scene(),cA=new T.PerspectiveCamera(40,1,.01,200);sA.background=new T.Color(0x02050c);
+var sp=[];for(var i=0;i<3200;i++){var u=Math.random()*2-1,a=Math.random()*6.283,r=Math.sqrt(1-u*u),q=60+Math.random()*30;sp.push(r*Math.cos(a)*q,u*q,r*Math.sin(a)*q)}
+var sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(sp,3));sA.add(new T.Points(sg,new T.PointsMaterial({color:0xffffff,size:1.5,sizeAttenuation:false,transparent:true,opacity:.85})));
+var earth=new T.Mesh(new T.SphereGeometry(1,128,96),new T.MeshPhongMaterial({map:tE,bumpMap:tB,bumpScale:.012,specularMap:tS,specular:new T.Color(0x446688),shininess:16}));sA.add(earth);
+var cloud=new T.Mesh(new T.SphereGeometry(1.012,96,72),new T.MeshLambertMaterial({color:0xffffff,alphaMap:tC,transparent:true,opacity:.72,depthWrite:false}));sA.add(cloud);
+sA.add(new T.Mesh(new T.SphereGeometry(1.17,64,48),new T.ShaderMaterial({side:T.BackSide,blending:T.AdditiveBlending,transparent:true,depthWrite:false,vertexShader:'varying vec3 n;void main(){n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 n;void main(){float i=pow(max(.68-dot(n,vec3(0.,0.,1.)),0.),3.);gl_FragColor=vec4(.32,.62,1.,1.)*i*1.5;}'})));
+var sunA=new T.DirectionalLight(0xffffff,1.35);sA.add(sunA,new T.AmbientLight(0x5f7fa8,.4));
+function dir(lon,lat){var a=lon*d2r,b=lat*d2r;return new T.Vector3(Math.cos(b)*Math.cos(a),Math.sin(b),-Math.cos(b)*Math.sin(a))}
+function upA(t,dt){var e=ease(t);cA.position.copy(dir(lerp(35,127.3,e),lerp(8,36.4,e),1)).multiplyScalar(lerp(7.5,1.4,ease(t*.9+.05)));cA.up.set(0,1,0);cA.lookAt(0,0,0);sunA.position.copy(cA.position).multiplyScalar(4).add(new T.Vector3(5,4,2));cloud.rotation.y+=dt*.012}
+/* ---------- B: Korea ---------- */
+var sB=new T.Scene(),cB=new T.PerspectiveCamera(40,1,.02,90),BG=0x103e68;sB.background=new T.Color(BG);sB.fog=new T.Fog(BG,9,28);
+var bw=(K.L1-K.L0)*Math.cos(36*d2r),bh=K.T-K.B,KH=.3;
+var terB=terrain(bw,bh,300,278,mK,KH,new T.MeshStandardMaterial({map:tK,roughness:1,metalness:0}));sB.add(terB);
+var seaB=new T.Mesh(new T.PlaneGeometry(120,120).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:BG}));seaB.position.y=-.004;sB.add(seaB);
+sB.add(new T.HemisphereLight(0xd6e8ff,0x20384c,.95));var dB=new T.DirectionalLight(0xfff1d8,.7);dB.position.set(-4,7,-4);sB.add(dB);
+var clB=new T.Mesh(new T.PlaneGeometry(bw*1.7,bh*1.7).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffffff,alphaMap:tC2,transparent:true,opacity:.55,depthWrite:false}));clB.position.y=.62;sB.add(clB);
+function kx(lon){return(lon-K.L0)*Math.cos(36*d2r)-bw/2}function kz(lat){return(K.T-lat)-bh/2}
+var labsB=[];D.labels.forEach(function(l){var nm=l[0].replace(/특별자치시|특별자치도|특별시|광역시/,'');if(nm==='세종')return;var small=/^(서울|부산|대구|인천|광주|대전|울산)$/.test(nm),s=lab(nm,small?30:38,small?'#ffeccc':'#fff',false);sz(s,small?.1:.14);var x=kx(l[1]),z=kz(l[2]);s.position.set(x,hAt(mK,x/bw+.5,z/bh+.5)*KH+.12,z);sB.add(s);labsB.push(s)});
+var jx=kx(D.city.lon),jz=kz(D.city.lat),jy=hAt(mK,jx/bw+.5,jz/bh+.5)*KH;
+var pin=new T.Mesh(new T.ConeGeometry(.028,.1,14).rotateX(Math.PI),new T.MeshStandardMaterial({color:0xff7a2a,emissive:0xff5a10,emissiveIntensity:.5}));pin.position.set(jx,jy+.1,jz);sB.add(pin);
+var ringB=new T.Mesh(new T.RingGeometry(.04,.052,48).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffb060,transparent:true,opacity:.9,depthWrite:false}));ringB.position.set(jx,jy+.012,jz);sB.add(ringB);
+var jl=lab('세종특별자치시',44,'#ffd29a',true);sz(jl,.17);jl.position.set(jx,jy+.27,jz);sB.add(jl);
+var p0=new T.Vector3(0,7.3,2.7),l0=new T.Vector3(0,0,.15),p1=new T.Vector3(jx+.16,.9,jz+1.0),l1=new T.Vector3(jx,.04,jz),lv=new T.Vector3();
+function upB(t,dt,now){var e=ease(t);cB.position.lerpVectors(p0,p1,e);cB.position.y+=Math.sin(e*Math.PI)*.5;lv.lerpVectors(l0,l1,e);cB.lookAt(lv);
+clB.material.opacity=.55*(1-ease((t-.55)/.35));tC2.offset.x=now*.000006;labsB.forEach(function(s){s.material.opacity=1-ease((t-.6)/.25)});var k=1+.18*Math.sin(now*.004);ringB.scale.set(k*(.6+t),1,k*(.6+t));ringB.material.opacity=.9*(1-ease((t-.8)/.2))}
+/* ---------- C: Sejong arrival directly on Korean map ---------- */
+var ch=$('chips');
+var p2=new T.Vector3(jx+.07,.48,jz+.51), l2=new T.Vector3(jx,jy+.025,jz);
+function upC(t,dt,now){
+  var k=ease(t);
+  cB.position.lerpVectors(p1,p2,k);
+  lv.lerpVectors(l1,l2,k);
+  cB.lookAt(lv);
+  clB.material.opacity=0;
+  labsB.forEach(function(s){s.material.opacity=0});
+  jl.material.opacity=1;
+  ringB.material.opacity=.9-.2*k;
+  var r=1.3+.12*Math.sin(now*.004);
+  ringB.scale.set(r,1,r);
+}
+/* timeline */
+var introDoneSent=false;
+var H={A:['지구','우주에서 내려다본 한반도'],B:['한반도','세종특별자치시를 향해 이동합니다'],C:['세종특별자치시','세종에 도착했습니다. 연구 마을로 이어집니다']},DUR={A:4750,B:4250,C:1150},stage='A',t0=performance.now(),busy=false,last=t0;
+var veil=$('veil'),dots=$('dots').children;
+function setStage(s){stage=s;t0=performance.now();if(s==='A')introDoneSent=false;try{parent.postMessage({type:'sejong-merge',event:'stage',stage:s},'*')}catch(e){};var h=$('hud'),n=H[s];h.innerHTML='<small>'+({A:'1',B:'2',C:'3'}[s])+' / 3</small><b>'+n[0]+'</b><span>'+n[1]+'</span>';h.style.animation='none';void h.offsetWidth;h.style.animation='';for(var i=0;i<3;i++)dots[i].className=i<='ABC'.indexOf(s)?'on':'';
+$('skip').style.display=s==='C'?'none':'block';$('again').style.display=s==='C'?'block':'none';ch.style.display='none';$('note').style.opacity=0;
+resize()}
+function go(n){if(busy)return;busy=true;veil.className='';setTimeout(function(){setStage(n);veil.className='off';busy=false},300)}
+$('skip').onclick=function(){go('C')};$('again').onclick=function(){go('A')};
+function resize(){var w=innerWidth,h=innerHeight,a=w/h;R.setSize(w,h,false);[[cA,40],[cB,40]].forEach(function(c){c[0].aspect=a;c[0].fov=a<1?c[1]*1.35:c[1];c[0].updateProjectionMatrix()})}
+addEventListener('resize',resize);
+var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('load').className='off';setStage(still?'C':'A');if(still){DUR.C=1}veil.className='off';
+function loop(now){var dt=Math.min((now-last)/1000,.05);last=now;var el=now-t0;
+if(stage==='A'){var t=Math.min(1,el/DUR.A);upA(t,dt);R.render(sA,cA);if(t>=1)go('B')}
+else if(stage==='B'){var t=Math.min(1,el/DUR.B);upB(t,dt,now);R.render(sB,cB);if(t>=1)go('C')}
+else{var cProgress=Math.min(1,el/DUR.C);upC(cProgress,dt,now);R.render(sB,cB);if(cProgress>=1&&!introDoneSent){introDoneSent=true;try{parent.postMessage({type:'sejong-merge',event:'complete'},'*')}catch(e){}}}
+requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+});
+})();
+</script>
+<script>
+(function(){
+  var candidates=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+                  'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+                  'https://unpkg.com/three@0.128.0/build/three.min.js'];
+  var pos=0, finished=false;
+  function execute(){
+    if(finished||!window.THREE)return;
+    finished=true;
+    var src=document.getElementById('scene-code').textContent;
+    var script=document.createElement('script');
+    script.textContent=src;
+    document.body.appendChild(script);
+  }
+  function next(){
+    if(finished)return;
+    if(window.THREE){execute();return}
+    if(pos>=candidates.length){
+      var el=document.getElementById('load')||document.getElementById('stage');
+      if(el){
+        if(el.id==='load')el.textContent='3D 라이브러리를 불러오지 못했습니다. 인터넷 연결 후 새로고침하거나 홈페이지 바로가기를 이용해 주세요.';
+        else el.insertAdjacentHTML('beforeend','<div style="position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:#263b38;color:white;z-index:3">3D 마을을 표시하려면 인터넷 연결이 필요합니다.<\/div>');
+      }
+      return;
+    }
+    var x=document.createElement('script'), settled=false;
+    x.src=candidates[pos++];x.async=true;
+    var timer=setTimeout(function(){fail()},7500);
+    function fail(){if(settled||finished)return;settled=true;clearTimeout(timer);x.onerror=null;x.onload=null;x.remove();next()}
+    x.onload=function(){if(settled)return;settled=true;clearTimeout(timer);execute()};
+    x.onerror=fail;
+    document.head.appendChild(x);
+  }
+  next();
+})();
+</script></body></html>

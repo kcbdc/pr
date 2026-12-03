@@ -1,0 +1,3 @@
+
+#world.walk, #world.tour, #world.focus, #world.walk #scene, #world.tour #scene, #world.focus #scene {touch-action:none!important;overscroll-behavior:contain!important;-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent!important}
+#world.walk #scene,#world.tour #scene,#world.focus #scene {filter:none!important;transition:none!important;animation:none!important;transform:none!important;backface-visibility:visible!important}
