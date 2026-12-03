@@ -917,7 +917,7 @@ function next(n){choose((selected<0?0:selected+n+S.length)%S.length)}
 $('tour').onclick=function(){switchMode('tour')};$('walk').onclick=function(){switchMode('walk')};$('back').onclick=function(){switchMode('overview')};$('pc-close').onclick=function(){pc.classList.remove('visible');if(mode==='focus')switchMode('overview')};$('pc-prev').onclick=function(){next(-1);if(mode==='tour')tourTimer=0};$('pc-next').onclick=function(){next(1);if(mode==='tour')tourTimer=0};
 $('audio').onclick=function(){sound=!sound;this.textContent=sound?'🔊':'🔇';this.setAttribute('aria-label',sound?'효과음 끄기':'효과음 켜기');if(sound)tone()};
 $('weather').onclick=function(){weather=(weather+1)%4;this.textContent=['☀️','☁️','🌧️','❄️'][weather];updateEnv()};$('day').onclick=function(){night=!night;this.textContent=night?'☀️':'🌙';updateEnv()};
-function updateEnv(){var col=new T.Color(night?'#142b50':weather===2?'#779c9e':weather===1?'#a0b9cb':'#83c9ed');scene.background=col;scene.fog.color.copy(col);sun.intensity=night?.45:weather===2?.72:weather===1?.82:1.02;hemi.intensity=v114MobileSafe?(night?.65:1.0):(night?.38:.38);ambience.intensity=v114MobileSafe?(night?.22:.30):(night?.10:.045);v16Fill.intensity=night?.12:.13;v16Rim.intensity=night?.08:.10;renderer.toneMappingExposure=night?.80:.87;cv.style.filter='none';lamps.forEach(function(l){l.intensity=night?1.3:.04});if(typeof v12ThreeFacades!=='undefined'){v12ThreeFacades.forEach(function(o){o.material.color.set(night?'#a5b8cb':'#ffffff')});v12ThreeProps.forEach(function(o){o.material.color.set(night?'#a5b8cb':'#ffffff')})}}updateEnv();
+function updateEnv(){var col=new T.Color(night?'#142b50':weather===2?'#779c9e':weather===1?'#a0b9cb':'#83c9ed');scene.background=col;scene.fog.color.copy(col);sun.intensity=night?.45:(weather===2?.70:weather===1?.80:(v114MobileSafe?.94:1.02));hemi.intensity=v114MobileSafe?(night?.44:.44):(night?.38:.38);ambience.intensity=v114MobileSafe?(night?.11:.06):(night?.10:.045);v16Fill.intensity=night?.12:.13;v16Rim.intensity=night?.08:.10;renderer.toneMappingExposure=night?.80:(v114MobileSafe?.83:.87);cv.style.filter='none';lamps.forEach(function(l){l.intensity=night?1.3:.04});if(typeof v12ThreeFacades!=='undefined'){v12ThreeFacades.forEach(function(o){o.material.color.set(night?'#a5b8cb':'#ffffff')});v12ThreeProps.forEach(function(o){o.material.color.set(night?'#a5b8cb':'#ffffff')})}}updateEnv();
 // Interactive mini map and 2D map pins
 var map=$('map-panel');function setMap(v){map.classList.toggle('open',v)}$('map-toggle').onclick=function(){setMap(!map.classList.contains('open'))};$('map-start').onclick=function(){setMap(true)};$('map-close').onclick=function(){setMap(false)};
 function mapScaleX(){return Math.min(166/Math.max(1,...S.map(q=>Math.abs(q.x))),92/Math.max(1,...S.map(q=>Math.abs(q.z))))}function mapScaleZ(){return mapScaleX()}var pins=$('map-pins'),items=$('map-locations');pins.replaceChildren();items.replaceChildren();S.forEach(function(s,i){var x=220+s.x*mapScaleX(),y=135+s.z*mapScaleZ(),c=s.G==='R'?'#3f8062':s.G==='T'?'#cb8f4a':'#c47664';var ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'g'),circle=document.createElementNS(ns,'circle'),label=document.createElementNS(ns,'text');circle.setAttribute('cx',x);circle.setAttribute('cy',y);circle.setAttribute('r',8.6);circle.setAttribute('fill',c);circle.setAttribute('stroke','white');circle.setAttribute('stroke-width','2.2');label.setAttribute('x',x);label.setAttribute('y',y+3.4);label.setAttribute('text-anchor','middle');label.setAttribute('font-size','9');label.setAttribute('font-weight','bold');label.setAttribute('fill','white');label.textContent=(i+1);g.append(circle,label);g.style.cursor='pointer';g.addEventListener('click',function(){setMap(false);stage3Go(i)});pins.append(g);
@@ -997,7 +997,7 @@ function v19ApplyFullPalette(){
 }
 try{v19ApplyFullPalette()}catch(e){console.warn("palette fallback",e)}
 // Stage 27: explicit scenery colors in linear-light workflow, with local contact shadows.
-mat.grass.color.set('#82b92e');mat.land.color.set('#477b23');if(v114MobileSafe){mat.path.color.set('#d6bc8c');turfMesh.material.color.set('#82b94a');}
+mat.grass.color.set('#82b92e');mat.land.color.set('#477b23');if(v114MobileSafe){mat.path.color.set('#c6ab7d');turfMesh.material.color.set('#74a640');}
 V15_woodBench.color.set('#cf7010');V15_metal.color.set('#07516a');V15_lampGlass.color.set('#ffc746');
 scene.fog.density=0;
 var stage27ShadowCanvas=document.createElement('canvas');stage27ShadowCanvas.width=64;stage27ShadowCanvas.height=64;
@@ -1064,11 +1064,11 @@ if(!window.__v109DailyInfoLoaded){
  var v109AppBase=v109ScriptUrl?new URL('../../',v109ScriptUrl):new URL('./',document.baseURI);
  var v109InfoCss=document.createElement('link');
  v109InfoCss.rel='stylesheet';
- v109InfoCss.href=new URL('assets/css/daily-info-npc.css?v=113',v109AppBase).href;
+ v109InfoCss.href=new URL('assets/css/daily-info-npc.css?v=115',v109AppBase).href;
  v109InfoCss.onerror=function(){console.error('[COIN LAND] Daily info CSS failed:',v109InfoCss.href);};
  document.head.appendChild(v109InfoCss);
  var v109InfoScript=document.createElement('script');
- v109InfoScript.src=new URL('assets/js/daily-info-npc.js?v=113',v109AppBase).href;
+ v109InfoScript.src=new URL('assets/js/daily-info-npc.js?v=115',v109AppBase).href;
  v109InfoScript.async=false;
  v109InfoScript.onerror=function(){
   console.error('[COIN LAND] Daily info JS failed:',v109InfoScript.src);

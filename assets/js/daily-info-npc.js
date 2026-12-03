@@ -2,9 +2,11 @@
 (function(){
 'use strict';
 var panel=document.getElementById('v92-talk');
-if(!panel||panel.dataset.dailyInfo==='113')return;
-panel.dataset.dailyInfo='113';
+if(!panel||panel.dataset.dailyInfo==='115')return;
+panel.dataset.dailyInfo='115';
 panel.classList.add('v109-premium-panel','v113-compact');
+panel.style.left='50%';panel.style.right='auto';panel.style.transform='translateX(-50%)';
+
 var root=panel.parentElement||document.body;
 var title=panel.querySelector('strong');
 var intro=panel.querySelector('p');
@@ -91,11 +93,15 @@ panel.appendChild(tabs);
 var body=document.createElement('div');body.id='v113-body';body.tabIndex=0;body.setAttribute('aria-label','생활정보 및 대화 내용');
 body.appendChild(content);body.appendChild(chatDock);panel.appendChild(body);
 var chatToggle=document.createElement('button');chatToggle.type='button';chatToggle.className='v113-chat-toggle';chatToggle.textContent='대화하기';chatToggle.setAttribute('aria-expanded','false');chatDock.hidden=true;
-chatToggle.addEventListener('click',function(){chatDock.hidden=!chatDock.hidden;chatToggle.setAttribute('aria-expanded',String(!chatDock.hidden));if(!chatDock.hidden){chatDock.scrollIntoView({block:'nearest'});}});
+chatToggle.addEventListener('click',function(){chatDock.hidden=!chatDock.hidden;chatToggle.setAttribute('aria-expanded',String(!chatDock.hidden));if(!chatDock.hidden){try{chatDock.scrollIntoView({block:'nearest',inline:'nearest'});}catch(_e){}}});
 var briefButton=document.createElement('button');briefButton.type='button';briefButton.textContent='오늘 브리핑';briefButton.addEventListener('click',function(){current='brief';render();});
 var dismiss=document.createElement('button');dismiss.type='button';dismiss.textContent='닫기';dismiss.dataset.msg='bye';
 tools.appendChild(briefButton);tools.appendChild(chatToggle);tools.appendChild(dismiss);panel.appendChild(tools);
-['pointerdown','pointerup','click','wheel','touchstart','touchmove','touchend'].forEach(function(type){panel.addEventListener(type,function(e){e.stopPropagation();},{passive:true});});
+['pointerdown','pointerup','click','wheel'].forEach(function(type){panel.addEventListener(type,function(e){e.stopPropagation();},{passive:true});});
+var v115TouchStart=null;
+panel.addEventListener('touchstart',function(e){e.stopPropagation();if(e.touches&&e.touches[0])v115TouchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
+panel.addEventListener('touchmove',function(e){e.stopPropagation();if(!v115TouchStart||!e.touches||!e.touches[0])return;var dx=e.touches[0].clientX-v115TouchStart.x,dy=e.touches[0].clientY-v115TouchStart.y;if(Math.abs(dx)>Math.abs(dy)+8)e.preventDefault();},{passive:false});
+panel.addEventListener('touchend',function(e){e.stopPropagation();v115TouchStart=null;},{passive:true});
 
 function nowDay(){return new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',weekday:'long'});}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
