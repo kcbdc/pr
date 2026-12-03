@@ -1059,11 +1059,11 @@ if(!window.__v109DailyInfoLoaded){
  var v109AppBase=v109ScriptUrl?new URL('../../',v109ScriptUrl):new URL('./',document.baseURI);
  var v109InfoCss=document.createElement('link');
  v109InfoCss.rel='stylesheet';
- v109InfoCss.href=new URL('assets/css/daily-info-npc.css?v=111',v109AppBase).href;
+ v109InfoCss.href=new URL('assets/css/daily-info-npc.css?v=112',v109AppBase).href;
  v109InfoCss.onerror=function(){console.error('[COIN LAND] Daily info CSS failed:',v109InfoCss.href);};
  document.head.appendChild(v109InfoCss);
  var v109InfoScript=document.createElement('script');
- v109InfoScript.src=new URL('assets/js/daily-info-npc.js?v=111',v109AppBase).href;
+ v109InfoScript.src=new URL('assets/js/daily-info-npc.js?v=112',v109AppBase).href;
  v109InfoScript.async=false;
  v109InfoScript.onerror=function(){
   console.error('[COIN LAND] Daily info JS failed:',v109InfoScript.src);

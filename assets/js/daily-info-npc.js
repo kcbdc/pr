@@ -2,8 +2,8 @@
 (function(){
 'use strict';
 var panel=document.getElementById('v92-talk');
-if(!panel||panel.dataset.dailyInfo==='111')return;
-panel.dataset.dailyInfo='111';
+if(!panel||panel.dataset.dailyInfo==='112')return;
+panel.dataset.dailyInfo='112';
 panel.classList.add('v109-premium-panel');
 var root=panel.parentElement||document.body;
 var title=panel.querySelector('strong');
@@ -55,15 +55,30 @@ var tools=document.createElement('div');tools.id='v103-info-tools';
 var quiet=document.createElement('button');quiet.type='button';quiet.className='v103-quiet';quiet.textContent='인사만 보기';
 quiet.addEventListener('click',function(){current='hello';render();});
 
-Object.keys(TOPICS).filter(function(k){return k!=='hello';}).forEach(function(key){
- var meta=TOPICS[key];
- var b=document.createElement('button');
- b.type='button';
- b.dataset.topic=key;
- b.innerHTML='<span class="v108-chip-icon" aria-hidden="true">'+ICONS[meta.icon]+'</span><span class="v108-chip-copy"><strong>'+meta.label+'</strong><small>'+meta.guideRole+'</small></span>';
- b.addEventListener('click',function(){current=key;render();if(current==='weather')loadWeather();});
- tabs.appendChild(b);
+var carouselKeys=Object.keys(TOPICS).filter(function(k){return k!=='hello'&&k!=='brief';});
+var carouselIndex=0;
+function renderCarousel(){
+ var key=carouselKeys[carouselIndex]||'weather',meta=TOPICS[key];
+ tabs.innerHTML='<button type="button" class="v112-page-arrow" data-carousel="prev" aria-label="이전 메뉴">‹</button>'
+  +'<button type="button" class="v112-page-card active" data-carousel-topic="'+key+'"><span class="v108-chip-icon" aria-hidden="true">'+ICONS[meta.icon]+'</span><span class="v108-chip-copy"><strong>'+meta.label+'</strong><small>'+meta.guideRole+'</small></span><span class="v112-card-hint">선택하기</span></button>'
+  +'<button type="button" class="v112-page-arrow" data-carousel="next" aria-label="다음 메뉴">›</button>'
+  +'<div class="v112-page-count"><span>'+String(carouselIndex+1).padStart(2,'0')+'</span> / '+String(carouselKeys.length).padStart(2,'0')+' · 좌우로 넘겨보세요</div>';
+}
+tabs.addEventListener('click',function(e){
+ var page=e.target.closest('[data-carousel]');
+ if(page){
+  carouselIndex=(carouselIndex+(page.dataset.carousel==='next'?1:-1)+carouselKeys.length)%carouselKeys.length;
+  renderCarousel();
+  return;
+ }
+ var card=e.target.closest('[data-carousel-topic]');
+ if(card){
+  current=card.dataset.carouselTopic;
+  render();
+  if(current==='weather')loadWeather();
+ }
 });
+renderCarousel();
 
 actions.innerHTML='';
 [['hello','안녕하세요!'],['well','오늘 추천'],['bye','가볍게 보기']].forEach(function(x){
@@ -254,7 +269,8 @@ function render(){
  var meta=currentMeta();
  applyTheme(meta);
  setGuide(meta);
- tabs.querySelectorAll('button').forEach(function(b){b.classList.toggle('active',b.dataset.topic===current);});
+ if(carouselKeys.indexOf(current)>=0){carouselIndex=carouselKeys.indexOf(current);}
+ renderCarousel();
  if(current==='brief'){
   intro.textContent='안녕하세요! 오늘의 날씨와 주요 소식을 먼저 챙겨드릴게요.';
   loadDailyBriefing();
