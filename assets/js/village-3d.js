@@ -284,66 +284,54 @@ function stage2RoadClear(x,z){if(v80StreamNear(x,z,2.1)||v80ZoneHit(x,z))return 
 for(var j=0;j<440;j++){var x=(rng(j+17)*2-1)*43,z=(rng(j+600)*2-1)*27;if((x*x/(49*49)+z*z/(31*31))>.94)continue;if(POS.some(function(p){return Math.hypot(p[0]-x,p[1]-z)<4.1}))continue;if(Math.hypot(x/39,z/24)<.92||stage2RoadClear(x,z)||v70FrontBlocked(x,z))continue;
 if(Math.abs(z)<1.15||Math.abs(z+3)<.9&&Math.abs(x)<12||Math.abs(z-5)<.75&&Math.abs(x)<10||Math.abs(x-1)<1.2)continue;
 if(rng(j+3)<.5){tree(x,z,.45+rng(j+100)*.55,j,rng(j+80)<.28?0:(rng(j+180)<.42?2:1))}else if(rng(j+16)<.15){var fc=M(['#f9f3d2','#e9a9b8','#f4be78','#a1bfdd'][j%4]);sphere(scene,.075,fc,x,.61,z,0)}}
-// V123: two high-fidelity specimen trees only. All other village trees stay on the standard V120 models.
-function v123Specimen(x,z,size,id,kind){
- var g=new T.Group();g.position.set(x,.555,z);g.rotation.y=(kind==='broad'?.12:.18);scene.add(g);
- solidProps.push({x:x,z:z,r:size*.36});v90Canopies.push({x:x,z:z,size:size,id:id,pine:false});
+// V124: two highly refined specimen trees only. All other village trees stay on the standard V120 models.
+function v124Specimen(x,z,size,id,kind){
+ var g=new T.Group();g.position.set(x,.555,z);g.rotation.y=(kind==='broad'?.10:.16);scene.add(g);
+ solidProps.push({x:x,z:z,r:size*.37});v90Canopies.push({x:x,z:z,size:size,id:id,pine:false});
  v93TreeBase(g,size,id);
- function barkMat(){var m=v96Mat('#b36420');m.roughness=.88;return m;}
- function leafMat(hex){var m=v96Mat(hex);m.roughness=.83;return m;}
+ function barkMat(){var m=v96Mat('#b66422');m.roughness=.90;return m;}
+ function leafMat(hex){var m=v96Mat(hex);m.roughness=.84;return m;}
  function addCylinder(a,b,r1,r2,mat){var delta=b.clone().sub(a),mid=a.clone().add(b).multiplyScalar(.5),mesh=new T.Mesh(new T.CylinderGeometry(r2,r1,delta.length(),12),mat);mesh.position.copy(mid);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.clone().normalize());mesh.castShadow=!mobile;mesh.receiveShadow=!mobile;g.add(mesh);return mesh;}
  function addBlob(x,y,z,sx,sy,sz,mat,geo){var mesh=new T.Mesh(geo||v96Dome,mat);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=!mobile;mesh.receiveShadow=!mobile;g.add(mesh);return mesh;}
- function addPetal(x,y,z,sx,sy,sz,mat,rotY){var mesh=new T.Mesh(v96Unit,mat);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.rotation.y=rotY||0;mesh.castShadow=!mobile;mesh.receiveShadow=!mobile;g.add(mesh);return mesh;}
- function addFlowerCrown(cx,cy,cz,scale,topMat,underMat){
-   addBlob(cx,cy,cz,.88*scale,.74*scale,.88*scale,underMat,v96Dome);
-   for(var j=0;j<5;j++){
-    var a=j*Math.PI*2/5;
-    addPetal(cx+Math.cos(a)*.29*scale,cy+.23*scale,cz+Math.sin(a)*.29*scale,.29*scale,.11*scale,.29*scale,topMat,a*.12);
-   }
-   addPetal(cx,cy+.29*scale,cz,.24*scale,.10*scale,.24*scale,topMat,0);
- }
+ function addPetal(x,y,z,sx,sy,sz,mat,ry){var mesh=new T.Mesh(v96Unit,mat);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.rotation.y=ry||0;mesh.castShadow=!mobile;mesh.receiveShadow=!mobile;g.add(mesh);return mesh;}
+ function flowerCap(cx,cy,cz,scale,topMat,underMat,petalN,spread){addBlob(cx,cy,cz,.92*scale,.70*scale,.92*scale,underMat,v96Dome);for(var j=0;j<petalN;j++){var a=j*Math.PI*2/petalN;addPetal(cx+Math.cos(a)*spread*scale,cy+.23*scale,cz+Math.sin(a)*spread*scale,.30*scale,.105*scale,.30*scale,topMat,a*.14);}addPetal(cx,cy+.29*scale,cz,.24*scale,.10*scale,.24*scale,topMat,0);}
  var bark=barkMat();
  if(kind==='broad'){
-   // Branching trunk close to the reference broadleaf tree.
-   addCylinder(new T.Vector3(0,.10,0),new T.Vector3(0,1.10,0),.24*size,.16*size,bark);
-   addCylinder(new T.Vector3(0,1.03,0),new T.Vector3(-.34,1.58,.02),.12*size,.075*size,bark);
-   addCylinder(new T.Vector3(0,1.03,0),new T.Vector3(.34,1.58,.04),.12*size,.075*size,bark);
-   addCylinder(new T.Vector3(0,1.06,0),new T.Vector3(0,1.78,-.16),.10*size,.06*size,bark);
-   addCylinder(new T.Vector3(-.26,1.46,.02),new T.Vector3(-.46,1.84,.10),.065*size,.042*size,bark);
-   addCylinder(new T.Vector3(.26,1.46,.04),new T.Vector3(.47,1.85,.10),.065*size,.042*size,bark);
-   var dark=leafMat('#47b82c'),mid=leafMat('#81e12a'),light=leafMat('#c9f516');
-   // Under-canopy volume.
-   addBlob(0,1.76,-.22,.82*size,.58*size,.62*size,dark,v96Dome);
-   addBlob(-.72,1.47,.10,.78*size,.54*size,.68*size,dark,v96Dome);
-   addBlob(.72,1.48,.12,.79*size,.54*size,.69*size,dark,v96Dome);
-   addBlob(0,2.03,.06,.95*size,.66*size,.85*size,dark,v96Dome);
-   // Petal-topped visible crowns.
-   addFlowerCrown(0,2.00,.08,.97*size,light,mid);
-   addFlowerCrown(-.72,1.63,.12,.88*size,mid,dark);
-   addFlowerCrown(.74,1.64,.14,.88*size,light,mid);
-   // Soft outer leaf pads around the silhouette.
-   [[-.98,1.30,.10,.25,.10,.20,mid],[.98,1.31,.10,.25,.10,.20,mid],[-.42,1.14,.30,.20,.08,.16,dark],[.40,1.13,.28,.20,.08,.16,dark],[0,2.43,.05,.22,.08,.22,light]].forEach(function(c){addPetal(c[0]*size,c[1]*size,c[2]*size,c[3]*size,c[4]*size,c[5]*size,c[6],0);});
-   v93Flower(g,.34*size,-.30*size,.90*size,V93_detailFlower[0],.06*size);
+  addCylinder(new T.Vector3(0,.10,0),new T.Vector3(0,1.05,0),.23*size,.17*size,bark);
+  addCylinder(new T.Vector3(0,1.00,0),new T.Vector3(-.30,1.55,.02),.12*size,.075*size,bark);
+  addCylinder(new T.Vector3(0,1.00,0),new T.Vector3(.30,1.55,.05),.12*size,.075*size,bark);
+  addCylinder(new T.Vector3(0,1.04,0),new T.Vector3(0,1.80,-.15),.10*size,.06*size,bark);
+  addCylinder(new T.Vector3(-.24,1.43,.02),new T.Vector3(-.45,1.85,.10),.070*size,.040*size,bark);
+  addCylinder(new T.Vector3(.24,1.43,.05),new T.Vector3(.46,1.85,.12),.070*size,.040*size,bark);
+  var dark=leafMat('#4abb28'),mid=leafMat('#7ee226'),light=leafMat('#caf41a');
+  addBlob(0,1.80,-.20,.84*size,.58*size,.68*size,dark,v96Dome);
+  addBlob(-.73,1.53,.10,.80*size,.56*size,.70*size,dark,v96Dome);
+  addBlob(.73,1.55,.12,.80*size,.56*size,.70*size,dark,v96Dome);
+  addBlob(0,2.03,.06,.98*size,.68*size,.88*size,dark,v96Dome);
+  flowerCap(0,2.04,.08,1.02*size,light,mid,5,.30);
+  flowerCap(-.74,1.66,.12,.90*size,mid,dark,5,.29);
+  flowerCap(.75,1.68,.15,.90*size,light,mid,5,.29);
+  [[-1.01,1.33,.10,.25,.09,.20,mid],[-.90,1.78,.14,.20,.08,.16,light],[1.01,1.35,.10,.25,.09,.20,mid],[.92,1.78,.14,.20,.08,.16,light],[-.42,1.16,.30,.20,.08,.16,dark],[.40,1.15,.28,.20,.08,.16,dark],[0,2.48,.05,.22,.08,.22,light],[-.26,2.34,.18,.18,.07,.16,light],[.24,2.32,.18,.18,.07,.16,light]].forEach(function(c){addPetal(c[0]*size,c[1]*size,c[2]*size,c[3]*size,c[4]*size,c[5]*size,c[6],0);});
+  v93Flower(g,.34*size,-.30*size,.92*size,V93_detailFlower[0],.06*size);
  } else {
-   // Maple-like trunk with warm autumn canopy layers.
-   addCylinder(new T.Vector3(0,.10,0),new T.Vector3(0,1.02,0),.22*size,.15*size,bark);
-   addCylinder(new T.Vector3(0,1.00,0),new T.Vector3(-.30,1.52,.02),.11*size,.07*size,bark);
-   addCylinder(new T.Vector3(0,1.00,0),new T.Vector3(.30,1.52,.02),.11*size,.07*size,bark);
-   addCylinder(new T.Vector3(0,1.05,0),new T.Vector3(0,1.70,-.12),.10*size,.06*size,bark);
-   var orange=leafMat('#f16c10'),amber=leafMat('#f9a41f'),yellow=leafMat('#ffd627');
-   // Lower orange body similar to the reference maple.
-   [[-.84,1.40,.08,.64,.48,.56],[0,1.48,.00,.76,.52,.62],[.84,1.40,.08,.64,.48,.56],[-.42,1.72,.08,.56,.42,.48],[.42,1.72,.08,.56,.42,.48]].forEach(function(c){addBlob(c[0]*size,c[1]*size,c[2]*size,c[3]*size,c[4]*size,c[5]*size,orange,v96Dome);});
-   // Bright yellow top petals.
-   [[-.56,1.86,.10,.54],[0,1.98,.02,.63],[.56,1.86,.10,.54],[-.12,2.18,.06,.42],[.18,2.14,.06,.38]].forEach(function(c){addFlowerCrown(c[0]*size,c[1]*size,c[2]*size,c[3]*size,yellow,amber);});
-   // Outer scallops along the lower edge.
-   for(var j=0;j<6;j++){var a=j*Math.PI*2/6;addPetal(Math.cos(a)*.84*size,1.24*size,Math.sin(a)*.12*size,.24*size,.09*size,.18*size,amber,a*.18)}
+  addCylinder(new T.Vector3(0,.10,0),new T.Vector3(0,1.00,0),.22*size,.15*size,bark);
+  addCylinder(new T.Vector3(0,.98,0),new T.Vector3(-.28,1.50,.02),.11*size,.07*size,bark);
+  addCylinder(new T.Vector3(0,.98,0),new T.Vector3(.28,1.50,.02),.11*size,.07*size,bark);
+  addCylinder(new T.Vector3(0,1.02,0),new T.Vector3(0,1.70,-.12),.10*size,.06*size,bark);
+  var orange=leafMat('#f06c10'),amber=leafMat('#f6a11a'),yellow=leafMat('#ffd51b');
+  [[-.86,1.38,.10,.66,.50,.57],[0,1.47,.02,.79,.54,.66],[.86,1.38,.10,.66,.50,.57],[-.46,1.69,.10,.58,.43,.49],[.46,1.69,.10,.58,.43,.49],[0,1.78,-.18,.56,.40,.42]].forEach(function(c){addBlob(c[0]*size,c[1]*size,c[2]*size,c[3]*size,c[4]*size,c[5]*size,orange,v96Dome);});
+  flowerCap(-.57,1.88,.10,.55*size,yellow,amber,5,.27);
+  flowerCap(0,2.01,.03,.66*size,yellow,amber,5,.29);
+  flowerCap(.57,1.88,.10,.55*size,yellow,amber,5,.27);
+  flowerCap(-.10,2.17,.06,.42*size,yellow,amber,5,.24);
+  flowerCap(.17,2.13,.06,.39*size,yellow,amber,5,.22);
+  for(var j=0;j<7;j++){var a=j*Math.PI*2/7;addPetal(Math.cos(a)*.88*size,1.22*size,Math.sin(a)*.14*size,.24*size,.09*size,.18*size,amber,a*.18)}
  }
  return g;
 }
-v123Specimen(-6.4,-1.8,1.28,12301,'autumn');
-// Choose a clear lawn position near the fountain, away from paths and existing trunks.
-var v123Candidates=[[-5,4],[-5,-6],[5,-7],[-8,5],[-9,-5],[6,5]],v123Spot=v123Candidates.find(function(p){return !stage2RoadClear(p[0],p[1])&&!solidProps.some(function(o){return Math.hypot(o.x-p[0],o.z-p[1])<2;})&&Math.hypot(p[0]-1.35,p[1]+1.45)>5;})||[-8,5];
-v123Specimen(v123Spot[0],v123Spot[1],1.28,12302,'broad');
+v124Specimen(-6.4,-1.8,1.30,12401,'autumn');
+var v124Candidates=[[-5,4],[-5,-6],[5,-7],[-8,5],[-9,-5],[6,5]],v124Spot=v124Candidates.find(function(p){return !stage2RoadClear(p[0],p[1])&&!solidProps.some(function(o){return Math.hypot(o.x-p[0],o.z-p[1])<2;})&&Math.hypot(p[0]-1.35,p[1]+1.45)>5;})||[-8,5];
+v124Specimen(v124Spot[0],v124Spot[1],1.30,12402,'broad');
 var V15_woodBench=new T.MeshStandardMaterial({color:'#c36b0c',roughness:.49,metalness:.02});
 var V15_metal=new T.MeshStandardMaterial({color:'#07536a',metalness:.15,roughness:.46});
 var V15_lampGlass=new T.MeshStandardMaterial({color:'#ebd49d',emissive:'#d6a755',emissiveIntensity:night?.7:.20,roughness:.18,metalness:0});
@@ -1381,14 +1369,15 @@ state.islands.forEach(function(it,i){if(i)makeIsland(it,i)});state.docks=state.i
 })();
  // COIN LAND interaction panel and embedded arcade launcher.
  var clUi=document.createElement('div');clUi.id='coinland-ui';
- clUi.innerHTML='<div id="coinland-near" aria-live="polite"><span class="cl-kicker">COIN LAND · ARCADE</span><b id="coinland-ride-name">놀이기구</b><span>가까이 다가가 E 키 또는 버튼을 눌러 게임을 시작하세요.</span><button id="coinland-start" type="button">🎮 게임 시작하기</button></div><div id="coinland-game"><div class="cl-game-head"><b>COIN LAND ARCADE</b><button id="coinland-exit" type="button">✕ 나가기</button></div><iframe id="coinland-frame" title="COIN LAND 아케이드 게임" allow="autoplay"></iframe></div>';
+ clUi.innerHTML='<div id="coinland-near" aria-live="polite"><button id="coinland-near-close" type="button" aria-label="닫기">✕</button><span class="cl-kicker">COIN LAND · ARCADE</span><b id="coinland-ride-name">놀이기구</b><span>가까이 다가가 E 키 또는 버튼을 눌러 게임을 시작하세요.</span><div class="cl-near-actions"><button id="coinland-start" type="button">🎮 게임 시작하기</button><button id="coinland-dismiss" type="button">닫기</button></div></div><div id="coinland-game"><div class="cl-game-head"><b>COIN LAND ARCADE</b><button id="coinland-exit" type="button">✕ 나가기</button></div><iframe id="coinland-frame" title="COIN LAND 아케이드 게임" allow="autoplay"></iframe></div>';
  root.appendChild(clUi);
- var clStyle=document.createElement('style');clStyle.textContent='#coinland-ui{position:absolute;inset:0;z-index:95;pointer-events:none;font-family:inherit}#coinland-near{display:none;position:absolute;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(340px,calc(100% - 24px));padding:15px 17px;border:2px solid #f7ce55;border-radius:19px;background:linear-gradient(145deg,#24165feF,#4b2678f2);color:#fff;box-shadow:0 12px 35px #0007;text-align:center;pointer-events:auto}#coinland-near.show{display:grid;gap:5px}#coinland-near .cl-kicker{font-size:10px;letter-spacing:.15em;color:#ffe18b}#coinland-near b{font-size:21px;color:#ffd43b}#coinland-near span:not(.cl-kicker){font-size:12px;color:#f8e9c5}#coinland-near button,#coinland-exit{border:0;border-radius:24px;padding:11px 18px;background:#ffd43b;color:#352052;font-weight:900;font-size:15px;margin-top:5px}#coinland-game{display:none;position:absolute;inset:0;background:#120c2b;pointer-events:auto}#coinland-game.show{display:flex;flex-direction:column}.cl-game-head{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:5px 12px;background:#24165f;color:#ffd43b}.cl-game-head button{margin:0;padding:7px 14px}#coinland-frame{border:0;display:block;width:100%;height:calc(100% - 48px);background:#21154e}';
+ var clStyle=document.createElement('style');clStyle.textContent='#coinland-ui{position:absolute;inset:0;z-index:95;pointer-events:none;font-family:inherit}#coinland-near{display:none;position:absolute;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(340px,calc(100% - 24px));padding:15px 17px 16px;border:2px solid #f7ce55;border-radius:19px;background:linear-gradient(145deg,#24165feF,#4b2678f2);color:#fff;box-shadow:0 12px 35px #0007;text-align:center;pointer-events:auto}#coinland-near.show{display:grid;gap:5px}#coinland-near .cl-kicker{font-size:10px;letter-spacing:.15em;color:#ffe18b}#coinland-near b{font-size:21px;color:#ffd43b}#coinland-near span:not(.cl-kicker){font-size:12px;color:#f8e9c5}#coinland-near .cl-near-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px}#coinland-start,#coinland-exit{border:0;border-radius:24px;padding:11px 18px;background:#ffd43b;color:#352052;font-weight:900;font-size:15px}#coinland-dismiss{border:1px solid #a594cf;border-radius:24px;padding:11px 16px;background:#ffffff14;color:#fff;font-weight:800;font-size:14px}#coinland-near-close{position:absolute;right:10px;top:10px;width:32px;height:32px;border:1px solid #a594cf;border-radius:999px;background:#ffffff16;color:#fff;font-weight:900;font-size:15px;display:grid;place-items:center;padding:0}#coinland-game{display:none;position:absolute;inset:0;background:#120c2b;pointer-events:auto}#coinland-game.show{display:flex;flex-direction:column}.cl-game-head{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:5px 12px;background:#24165f;color:#ffd43b}.cl-game-head button{margin:0;padding:7px 14px}#coinland-frame{border:0;display:block;width:100%;height:calc(100% - 48px);background:#21154e}';
  document.head.appendChild(clStyle);
- var clNear=clUi.querySelector('#coinland-near'),clName=clUi.querySelector('#coinland-ride-name'),clStart=clUi.querySelector('#coinland-start'),clGame=clUi.querySelector('#coinland-game'),clFrame=clUi.querySelector('#coinland-frame'),clExit=clUi.querySelector('#coinland-exit'),clCurrent=-1,clDismiss=-1;
+ var clNear=clUi.querySelector('#coinland-near'),clName=clUi.querySelector('#coinland-ride-name'),clStart=clUi.querySelector('#coinland-start'),clNearClose=clUi.querySelector('#coinland-near-close'),clDismissBtn=clUi.querySelector('#coinland-dismiss'),clGame=clUi.querySelector('#coinland-game'),clFrame=clUi.querySelector('#coinland-frame'),clExit=clUi.querySelector('#coinland-exit'),clCurrent=-1,clDismiss=-1;
+ function clHidePrompt(){if(clCurrent>=0)clDismiss=clCurrent;clNear.classList.remove('show');}
  function clOpen(){if(clCurrent<0)return;clFrame.src='./assets/coinland-arcade.html?game='+clCurrent;clNear.classList.remove('show');clGame.classList.add('show');}
  function clClose(){clGame.classList.remove('show');clFrame.src='about:blank';clDismiss=clCurrent;clCurrent=-1;}
- clStart.addEventListener('click',clOpen);clExit.addEventListener('click',clClose);
+ clStart.addEventListener('click',clOpen);clExit.addEventListener('click',clClose);clNearClose.addEventListener('click',clHidePrompt);clDismissBtn.addEventListener('click',clHidePrompt);
  window.addEventListener('keydown',function(e){if((e.key==='e'||e.key==='E'||e.key==='Enter')&&clCurrent>=0&&!clGame.classList.contains('show')&&mode==='walk'&&state.active===5){e.preventDefault();clOpen();}},true);
  window.__coinLandUpdate=function(px,pz){
   if(mode!=='walk'||state.active!==5||state.sailing||clGame.classList.contains('show')){clNear.classList.remove('show');return;}
@@ -1396,7 +1385,8 @@ state.islands.forEach(function(it,i){if(i)makeIsland(it,i)});state.docks=state.i
   var rideIsland=state.islands&&state.islands[5];
   if(!rideIsland||!rideList.length){clNear.classList.remove('show');clCurrent=-1;return;}
   var best=null,dist=1e9;rideList.forEach(function(r){var d=Math.hypot(px-(rideIsland.x+r.x),pz-(rideIsland.z+r.z));if(d<dist){dist=d;best=r;}});
-  if(best&&dist<5.2){clCurrent=best.id;clName.textContent=best.name;clNear.classList.add('show');}else{clNear.classList.remove('show');if(dist>7)clDismiss=-1;}
+  if(best&&dist<5.2){clCurrent=best.id;clName.textContent=best.name;if(clDismiss!==best.id)clNear.classList.add('show');else clNear.classList.remove('show');}
+  else{clNear.classList.remove('show');if(dist>7||!best)clDismiss=-1;}
  };
 
  // Dock approach and boarding UI.
