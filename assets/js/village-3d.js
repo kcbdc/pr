@@ -374,8 +374,9 @@ S.forEach(function(s,i){s.x=POS[i][0];s.z=POS[i][1];var group=new T.Group();grou
    var crop=document.createElement('canvas');crop.width=r-l+1;crop.height=bot-top+1;crop.getContext('2d').drawImage(canvas,l,top,crop.width,crop.height,0,0,crop.width,crop.height);
    var faceTex=new T.CanvasTexture(crop);faceTex.encoding=T.sRGBEncoding;faceTex.generateMipmaps=false;faceTex.minFilter=T.LinearFilter;faceTex.magFilter=T.LinearFilter;faceTex.needsUpdate=true;v59FacadeTextures.push(faceTex);
    var w=height*crop.width/crop.height, depth=2.35;
-   var material=new T.MeshBasicMaterial({map:faceTex,transparent:true,alphaTest:.12,depthTest:true,depthWrite:true,side:T.FrontSide,toneMapped:false});
-   var facade=new T.Mesh(new T.PlaneGeometry(w,height),material);facade.position.set(0,height/2,depth/2+.012);facade.userData.project=i;group.add(facade);fallback.visible=false;
+   // Keep the 2D facade in front of the 3D roof; depth testing still lets foreground characters occlude it.
+   var material=new T.MeshBasicMaterial({map:faceTex,transparent:true,alphaTest:.12,depthTest:true,depthWrite:false,side:T.FrontSide,toneMapped:false});
+   var facade=new T.Mesh(new T.PlaneGeometry(w,height),material);facade.position.set(0,height/2,depth/2+.62);facade.renderOrder=2;facade.userData.project=i;group.add(facade);fallback.visible=false;
    var shell=new T.Group();group.add(shell);
    // Fit the structural core to the opaque facade body, excluding roof ornaments.
    var left=w*.12,right=w*.88,bh=height*.62;
