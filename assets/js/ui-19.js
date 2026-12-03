@@ -1,0 +1,1 @@
+document.getElementById('stage3-pause').onclick=function(){window.stage3Paused=!window.stage3Paused;this.textContent=window.stage3Paused?'계속 탐색':'일시정지'};document.getElementById('map-toggle').addEventListener('click',()=>setTimeout(window.stage3Paint,0));

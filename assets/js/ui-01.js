@@ -1,0 +1,16 @@
+var S=[
+{G:'R',k:'dome',c:0x7aa5c8,n:'위임 가능 영역 연구 플랫폼',d:'데이터 오류, 정보 지연, 자동화 수준을 바꿔 가며 위임 경계가 어떻게 이동하는지 실험합니다.',u:'https://dcv-research-platform.junewoopark16.workers.dev/'},
+{G:'R',k:'lib',n:'CBDC 국제저널 연구 플랫폼',d:'CBDC 설계가 금융 네트워크의 시스템 리스크에 미치는 영향을 은행위기 사례로 시뮬레이션합니다.',u:'https://cbdc-research-client.pages.dev/'},
+{G:'R',k:'mill',n:'FIFA Network Lab',d:'네트워크 구조를 ERGM 통계모형으로 분석하는 연구 플랫폼입니다.',u:'https://fifa-network-lab.junewoopark16.workers.dev/'},
+{G:'R',k:'light',n:'CBDC 국가 통합 위기관리 워룸',d:'CBDC 운영 중 위기 상황에서 국가 차원의 대응을 시뮬레이션합니다.',u:'https://cbdc-warroom.pages.dev/'},
+{G:'R',k:'house',c:0x5a8fb5,n:'K Wallet',d:'CBDC를 이용자 관점에서 구현한 웹 지갑 서비스입니다.',u:'https://cbdc-korea-web.pages.dev/'},
+{G:'R',k:'house',c:0x7a8f6a,n:'K Wallet 관리자 콘솔',d:'K Wallet을 운영하는 관리자 관점의 콘솔 화면입니다.',u:'https://admin-cbdc-korea.pages.dev/'},
+{G:'R',k:'stall',n:'SafePass',d:'신분증을 맡기지 않고 모바일신분증으로 본인을 확인해 대여 보증을 대신하는 PoC입니다.',u:'https://safepass-poc.pages.dev/'},
+{G:'T',k:'lib',n:'AI 계약 의사결정 지원 시스템',d:'계약 검토에서 AI와 사람의 판단을 나누는 방식을 시뮬레이션합니다.',u:'https://contract-simulator.pages.dev/'},
+{G:'T',k:'mill',n:'품질분임조 아이디어 검증 시뮬레이터',d:'개선 아이디어를 도입 전에 시뮬레이션으로 검증합니다.',u:'https://localpay.github.io/localpay/simulator'},
+{G:'T',k:'stall',n:'DocClean Pro 문서 전처리기',d:'문서의 불필요한 노이즈를 정리해 AI가 읽기 좋은 형태로 다듬습니다.',u:'https://localpay.github.io/localpay/lm'},
+{G:'T',k:'light',n:'KOIN OTP',d:'QR 스캔으로 3초 만에 등록하는 2단계 인증 OTP 앱. 생체 인증 잠금과 기기 내 암호화 저장을 지원합니다.',u:'https://play.google.com/store/apps/details?id=kr.koinotp.app&hl=ko'},
+{G:'J',k:'stall',n:'조팸스런',d:'브라우저에서 바로 즐기는 가벼운 웹 게임입니다.',u:'https://localpay.github.io/localpay/'},
+{G:'J',k:'house',c:0xe0963a,n:'조팸스 네비게이션',d:'조팸스 서비스를 길 찾듯 이어 주는 내비게이션입니다.',u:'https://jofams-smartdrive.pages.dev/'},
+{G:'J',k:'house',c:0x6aa0a0,n:'조팸스 GO',d:'조팸스를 가볍게 시작하는 모바일 중심 서비스입니다.',u:'https://jofams.pages.dev'},
+{G:'J',k:'dome',c:0x6fae7a,n:'조팸스가든',d:'3D 공간으로 만든 조팸스의 정원입니다.',u:'https://komsco-3d.pages.dev/'}];window.PJ=S;var GN={R:'연구 플랫폼',T:'업무 도구',J:'조팸스'};

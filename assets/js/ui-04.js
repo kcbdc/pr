@@ -1,0 +1,1 @@
+document.getElementById("embedded-glbs").textContent=JSON.stringify(window.V92_MODELS);delete window.V92_MODELS;
