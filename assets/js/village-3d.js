@@ -154,9 +154,8 @@ path([[1,-10],[0,-6],[0,-2],[2,2],[1,7],[2,10]],1.12);
 path([[-17,-1],[-14,-4],[-13,-8]],1.05);path([[16,2],[14,5],[11,8]],1.05);
 // modern plaza accents
 for(var sgn=0;sgn<4;sgn++){var kiosk=new T.Group();kiosk.position.set([-6.5,6.5,-6.5,6.5][sgn],.58,[-5,-5,5,5][sgn]);scene.add(kiosk);box(kiosk,.7,.42,.7,M('#eef7ff'),0,.22,0);box(kiosk,.82,.08,.82,M('#5a8fe0'),0,.47,0);box(kiosk,.45,.28,.05,M('#6bc7ff'),0,.26,.38);}
-// Pond with shorestones
-var pond=add(scene,new T.CylinderGeometry(2.6,2.4,.05,40),M('#8acdcc',false),-4,.58,8);pond.scale.z=.6;
-for(var j=0;j<19;j++){var a=j*2*Math.PI/19;var stone=sphere(scene,.16+.09*rng(j+199),M(j%2?'#d6d6ad':'#bfc5ab'),-4+2.6*Math.cos(a),.64,8+1.5*Math.sin(a),0);stone.scale.y=.45}
+// V99: the former pond at (-4, 8) was removed from the road/stream junction. It is rebuilt in a clear grass plot below.
+var pond=null;
 // Waterfront ripples and drifting boats
 var rippleMat=new T.MeshBasicMaterial({color:'#f0fffc',transparent:true,opacity:.38,side:T.DoubleSide});
 var ripples=[];for(var j=0;j<28;j++){var a=j*2.399,r=23+6*rng(j+91),mesh=add(scene,new T.RingGeometry(.28+.22*rng(j+15),.32+.24*rng(j+15),18,1,0,Math.PI*1.1),rippleMat,Math.cos(a)*r,-.864,Math.sin(a)*r*.74);mesh.rotation.x=-Math.PI/2;mesh.rotation.z=a;ripples.push(mesh)}
@@ -199,8 +198,34 @@ function v96Crown(autumn){var parts=[],lo=new T.Color(autumn?'#ed5108':'#278914'
 var v96Crowns=[v96Crown(false),v96Crown(true)],v96PineCrown=(function(){var p=[],cols=['#13965a','#38c52e','#86e92b'];for(var i=0;i<3;i++){p.push(v96Part(v96Pine,0,.76+i*.49,0,.82-i*.17,1.00-i*.06,.82-i*.17,cols[i]));}return v96Merge(p);})();
 function v96Branch(parts,from,to,r1,r2){var a=new T.Vector3(...from),b=new T.Vector3(...to),delta=b.clone().sub(a),mid=a.clone().add(b).multiplyScalar(.5),geo=new T.CylinderGeometry(r2,r1,delta.length(),12),q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());parts.push(v96Part(geo,mid.x,mid.y,mid.z,1,1,1,'#ae5e24',q));}
 var v96Trunks=[false,true].map(function(pine){var p=[];v96Branch(p,[0,.06,0],[0,.50,0],.29,.18);v96Branch(p,[0,.49,0],[0,pine?1.12:1.67,0],.18,.09);if(!pine)for(var i=0;i<4;i++){var a=i*Math.PI/2+.3;v96Branch(p,[0,.66,0],[Math.cos(a)*.37,1.13,Math.sin(a)*.37],.13,.085);v96Branch(p,[Math.cos(a)*.37,1.13,Math.sin(a)*.37],[Math.cos(a)*.61,1.56,Math.sin(a)*.61],.085,.035);}for(var i=0;i<5;i++){var a=i*2*Math.PI/5;v96Branch(p,[Math.cos(a)*.30,.08,Math.sin(a)*.30],[0,.34,0],.075,.10);}var geo=v96Merge(p);p.forEach(function(q){q.geo.dispose()});return geo;});
-function v96TreeModel(parent,x,z,size,id,type,y){var g=new T.Group();g.position.set(x,y,z);parent.add(g);var kind=type===0?0:(type===2?2:1),pine=kind===0;v96Mesh(g,v96Trunks[pine?1:0],v96White,0,0,0,size,size,size);v96Mesh(g,pine?v96PineCrown:v96Crowns[kind===2?1:0],v96White,0,0,0,size,size,size);v93TreeBase(g,size,id);return g;}
-function tree(x,z,size,id,type){solidProps.push({x:x,z:z,r:Math.max(.24,size*.29)});v90Canopies.push({x:x,z:z,size:size,id:id,pine:type===0});return v96TreeModel(scene,x,z,size,id,type,.555);}
+// V99: use the original embedded GLB tree assets that already exist in model-pack-1.js.
+// These are the exact authored round_tree_green / pine_tree / round_tree_autumn models,
+// not procedural approximations. The V93-style grass, stones and flowers remain at each base.
+var v99TreeAssetCounts={round_tree_green:0,pine_tree:0,round_tree_autumn:0,fallback:0};
+function v96TreeModel(parent,x,z,size,id,type,y){
+ var kind=type===0?'pine_tree':(type===2?'round_tree_autumn':'round_tree_green');
+ var model=v10Make(kind,size*1.5);
+ if(model){
+  model.position.set(x,y,z);
+  parent.add(model);
+  v93TreeBase(model,size,id);
+  v99TreeAssetCounts[kind]++;
+  return model;
+ }
+ // Safe fallback only if an embedded GLB is missing or fails to decode.
+ var g=new T.Group();g.position.set(x,y,z);parent.add(g);
+ var pine=type===0;
+ v96Mesh(g,v96Trunks[pine?1:0],v96White,0,0,0,size,size,size);
+ v96Mesh(g,pine?v96PineCrown:v96Crowns[type===2?1:0],v96White,0,0,0,size,size,size);
+ v93TreeBase(g,size,id);v99TreeAssetCounts.fallback++;
+ return g;
+}
+function tree(x,z,size,id,type){
+ solidProps.push({x:x,z:z,r:Math.max(.24,size*.29)});
+ v90Canopies.push({x:x,z:z,size:size,id:id,pine:type===0});
+ return v96TreeModel(scene,x,z,size,id,type,.555);
+}
+window.__v99TreeAssetCounts=v99TreeAssetCounts;
 var coords=[[-15,5],[-11,7],[-7,8],[-3,10],[2,10],[7,9],[11,7],[15,5],[-17,-3],[-13,-6],[-9,-9],[-5,-10],[1,-10],[6,-10],[12,-7],[17,-2],[-16,0],[-12,2],[-8,3],[-3,4],[6,2],[11,4],[15,0],[-12,-1],[-7,-1],[-3,-7],[4,-7],[10,-1]];
 // Each major building has a protective clearing.
 var POS=Array.from({length:15},function(_,i){var a=-Math.PI+i*2*Math.PI/15;return [46*Math.cos(a),29*Math.sin(a)];});
@@ -229,7 +254,7 @@ function stage2RoadClear(x,z){if(v80StreamNear(x,z,2.1)||v80ZoneHit(x,z))return 
 
 for(var j=0;j<440;j++){var x=(rng(j+17)*2-1)*43,z=(rng(j+600)*2-1)*27;if((x*x/(49*49)+z*z/(31*31))>.94)continue;if(POS.some(function(p){return Math.hypot(p[0]-x,p[1]-z)<4.1}))continue;if(Math.hypot(x/39,z/24)<.92||stage2RoadClear(x,z)||v70FrontBlocked(x,z))continue;
 if(Math.abs(z)<1.15||Math.abs(z+3)<.9&&Math.abs(x)<12||Math.abs(z-5)<.75&&Math.abs(x)<10||Math.abs(x-1)<1.2)continue;
-if(rng(j+3)<.5){tree(x,z,.45+rng(j+100)*.55,j,rng(j+80)<.28?0:(rng(j+180)<.70?1:2))}else if(rng(j+16)<.15){var fc=M(['#f9f3d2','#e9a9b8','#f4be78','#a1bfdd'][j%4]);sphere(scene,.075,fc,x,.61,z,0)}}
+if(rng(j+3)<.5){tree(x,z,.45+rng(j+100)*.55,j,rng(j+80)<.28?0:(rng(j+180)<.42?2:1))}else if(rng(j+16)<.15){var fc=M(['#f9f3d2','#e9a9b8','#f4be78','#a1bfdd'][j%4]);sphere(scene,.075,fc,x,.61,z,0)}}
 var V15_woodBench=new T.MeshStandardMaterial({color:'#c36b0c',roughness:.49,metalness:.02});
 var V15_metal=new T.MeshStandardMaterial({color:'#07536a',metalness:.15,roughness:.46});
 var V15_lampGlass=new T.MeshStandardMaterial({color:'#ebd49d',emissive:'#d6a755',emissiveIntensity:night?.7:.20,roughness:.18,metalness:0});
@@ -325,8 +350,8 @@ S.forEach(function(s,i){s.x=POS[i][0];s.z=POS[i][1];var group=new T.Group();grou
    var crop=document.createElement('canvas');crop.width=r-l+1;crop.height=bot-top+1;crop.getContext('2d').drawImage(canvas,l,top,crop.width,crop.height,0,0,crop.width,crop.height);
    var faceTex=new T.CanvasTexture(crop);faceTex.encoding=T.sRGBEncoding;faceTex.generateMipmaps=false;faceTex.minFilter=T.LinearFilter;faceTex.magFilter=T.LinearFilter;faceTex.needsUpdate=true;v59FacadeTextures.push(faceTex);
    var w=height*crop.width/crop.height, depth=2.35;
-   var material=new T.MeshBasicMaterial({map:faceTex,transparent:true,alphaTest:.12,depthTest:false,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
-   var facade=new T.Mesh(new T.PlaneGeometry(w,height),material);facade.position.set(0,height/2,depth/2+.18);facade.renderOrder=60;facade.userData.project=i;group.add(facade);fallback.visible=false;
+   var material=new T.MeshBasicMaterial({map:faceTex,transparent:true,alphaTest:.12,depthTest:true,depthWrite:true,side:T.FrontSide,toneMapped:false});
+   var facade=new T.Mesh(new T.PlaneGeometry(w,height),material);facade.position.set(0,height/2,depth/2+.012);facade.userData.project=i;group.add(facade);fallback.visible=false;
    var shell=new T.Group();group.add(shell);
    // Fit the structural core to the opaque facade body, excluding roof ornaments.
    var left=w*.12,right=w*.88,bh=height*.62;
@@ -460,13 +485,26 @@ v80FountainJets=(function(){
  var pm=new T.PointsMaterial({color:'#e6f7ff',size:.12,map:new T.CanvasTexture(dot),transparent:true,opacity:.92,depthWrite:false,sizeAttenuation:true});pm.userData={v61Keep:true};
  var pts=new T.Points(geo,pm);pts.frustumCulled=false;pts.renderOrder=3;scene.add(pts);
  var rings=[];for(var i=0;i<3;i++){var rm=new T.Mesh(new T.RingGeometry(.12,.16,36),new T.MeshBasicMaterial({color:'#f2fdff',transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide}));rm.material.userData={v61Keep:true};rm.rotation.x=-Math.PI/2;rm.position.set(fx,by+.01,fz);scene.add(rm);rings.push(rm)}
+ // Continuous glass-clear water arcs make the jets readable between the moving droplets.
+ var streamMeshes=[],streamMat=new T.MeshBasicMaterial({color:'#e9fbff',transparent:true,opacity:.62,depthWrite:false,side:T.DoubleSide,toneMapped:false});
+ function addWaterArc(points,radius){
+  var curve=new T.CatmullRomCurve3(points.map(function(p){return new T.Vector3(p[0],p[1],p[2])}));
+  var mesh=new T.Mesh(new T.TubeGeometry(curve,32,radius,7,false),streamMat.clone());
+  mesh.material.userData={v61Keep:true};mesh.renderOrder=4;mesh.frustumCulled=false;scene.add(mesh);streamMeshes.push(mesh);
+ }
+ addWaterArc([[fx,1.92,fz],[fx,2.35,fz],[fx,2.72,fz],[fx,2.80,fz]],.035);
+ for(var ai=0;ai<8;ai++){
+  var aa=ai*Math.PI/4,dx=Math.cos(aa),dz=Math.sin(aa);
+  addWaterArc([[fx+dx*.16,1.86,fz+dz*.16],[fx+dx*.48,2.38,fz+dz*.48],[fx+dx*.91,2.57,fz+dz*.91],[fx+dx*1.38,1.08,fz+dz*1.38]],.027);
+ }
  var center=new T.Vector3(fx,2.0,fz);
  return {update:function(time){
   for(var i=0;i<meta.length;i++){var m=meta[i],j=jets[m.j],t=((time/j.life*m.sv+m.ph)%1)*j.life,h=j.vh*t;
    pos[i*3]=fx+j.ox+j.dx*h+m.jx*t;pos[i*3+1]=j.oy+j.vy*t-.5*G*t*t;pos[i*3+2]=fz+j.oz+j.dz*h+m.jz*t}
   geo.attributes.position.needsUpdate=true;
-  pm.size=Math.max(.1,Math.min(.55,cam.position.distanceTo(center)*.0105));
+  pm.size=Math.max(.13,Math.min(.62,cam.position.distanceTo(center)*.0115));
   for(var r=0;r<rings.length;r++){var q=(time*.55+r/3)%1;rings[r].scale.setScalar(1+q*6.2);rings[r].material.opacity=.55*(1-q)}
+  for(var a=0;a<streamMeshes.length;a++)streamMeshes[a].material.opacity=.52+.12*Math.sin(time*2.4+a*.7);
  }};
 })();
 
@@ -1174,8 +1212,23 @@ var v62OriginalChildren=new Set(scene.children);try{(function(){
  var g=group(1.35,-1.45);cyl(g,3.25,3.35,.17,64,stone,0,.085,0);cyl(g,3.03,3.13,.19,64,rim,0,.24,0);cyl(g,2.79,2.79,.035,64,water,0,.35,0);ring(g,2.79,3.02,.40,rim);cyl(g,.58,.82,.74,32,stone,0,.69,0);cyl(g,1.08,.62,.20,48,rim,0,1.06,0);cyl(g,.93,.93,.035,40,water,0,1.18,0);ring(g,.93,1.08,1.21,rim);cyl(g,.21,.38,.73,24,stone,0,1.49,0);cyl(g,.35,.20,.12,24,rim,0,1.90,0);
  for(var i=0;i<32;i++){var a=i*Math.PI/16;box(g,.045,.16,.045,stone,Math.cos(a)*3.07,.28,Math.sin(a)*3.07);}
  for(var i=0;i<6;i++){var a=(i+.5)*Math.PI/3;flowerbed(1.35+Math.cos(a)*4.65,-1.45+Math.sin(a)*4.65,.53);}
- // Pond retained at its original location, enriched with lilies and stone edging.
- var p=group(-4,8);for(var i=0;i<8;i++){var a=i*2.39996,r=.35+Math.sqrt(i)*.58,xx=Math.cos(a)*r,zz=Math.sin(a)*r*.48;cyl(p,.22,.22,.025,12,v94GrassPad,xx,.02,zz);if(i%2===0)v93Flower(p,xx,zz,.95,v94BloomMats[i%v94BloomMats.length]);else v93GrassTuft(p,xx,zz,.85);}solidProps.push({x:-4,z:8,w:2.55,d:1.48});
+ // V99: relocate the mini pond onto a clear grass-side plot. Roads and stream geometry are untouched.
+ place('미니 연못',-13,11,2.75,function(px,pz){
+  var pg=group(px,pz),pondStone=v90Material(M('#d8d2c2',false),'rock',.035),pondWater=new T.MeshStandardMaterial({color:'#38bce5',roughness:.20,metalness:.08,emissive:'#087da7',emissiveIntensity:.10});
+  var basin=cyl(pg,2.46,2.62,.18,48,pondStone,0,.09,0);basin.scale.z=.76;
+  var waterBody=cyl(pg,2.30,2.30,.035,48,pondWater,0,.19,0);waterBody.scale.z=.74;
+  var pondRim=ring(pg,2.30,2.48,.205,rim);pondRim.scale.y=.74;
+  for(var i=0;i<22;i++){var a=i*Math.PI*2/22,rr=2.40+rng(i+712)*.10,st=sphere(pg,.13+rng(i+713)*.07,pondStone,Math.cos(a)*rr,.16,Math.sin(a)*rr*.73,0);st.scale.set(1,.62,.82);}
+  var lilyMat=M('#74bd45',false),lilyHi=M('#a6d85b',false);
+  [[-.75,-.30],[.55,.42],[.92,-.45],[-.25,.72]].forEach(function(q,i){
+   var lily=cyl(pg,.24,.28,.035,16,i%2?lilyHi:lilyMat,q[0],.235,q[1]);lily.scale.z=.82;
+   var notch=box(pg,.13,.012,.025,pondWater,q[0]+.10,.258,q[1]-.02);notch.rotation.y=.55;
+   if(i===1||i===3)v93Flower(pg,q[0]-.04,q[1]+.02,.82,v94BloomMats[i%v94BloomMats.length],.25);
+  });
+  for(var i=0;i<5;i++){var a=i*2.4,xx=Math.cos(a)*2.05,zz=Math.sin(a)*1.48;v93GrassTuft(pg,xx,zz,1.0,.10);if(i%2===0)v93Flower(pg,xx+.12,zz,.85,v94BloomMats[i%v94BloomMats.length],.10);}
+  solidProps.push({x:px,z:pz,r:2.72});
+  pond={x:px,z:pz};
+ });
  place('놀이터',-14,-10,2.6,playground);place('정자',18,8,2.1,gazebo);place('아이스크림 판매대',-16,10,1.35,kiosk);place('파라솔',19,-8,1.4,function(x,z){parasol(x,z,0)});place('파라솔',-21,3,1.4,function(x,z){parasol(x,z,1)});
  for(var i=0;i<6;i++){var a=i*Math.PI/3+.3;place('꽃밭',Math.cos(a)*19,Math.sin(a)*13,.9,function(x,z){flowerbed(x,z,.85)});}
  // V95: terrain-following outer fence; shared instanced posts and rails.
