@@ -2,9 +2,9 @@
 (function(){
 'use strict';
 var panel=document.getElementById('v92-talk');
-if(!panel||panel.dataset.dailyInfo==='112')return;
-panel.dataset.dailyInfo='112';
-panel.classList.add('v109-premium-panel');
+if(!panel||panel.dataset.dailyInfo==='113')return;
+panel.dataset.dailyInfo='113';
+panel.classList.add('v109-premium-panel','v113-compact');
 var root=panel.parentElement||document.body;
 var title=panel.querySelector('strong');
 var intro=panel.querySelector('p');
@@ -78,6 +78,7 @@ tabs.addEventListener('click',function(e){
   if(current==='weather')loadWeather();
  }
 });
+var swipeStart=null;tabs.addEventListener('touchstart',function(e){swipeStart={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});tabs.addEventListener('touchend',function(e){if(!swipeStart)return;var dx=e.changedTouches[0].clientX-swipeStart.x,dy=e.changedTouches[0].clientY-swipeStart.y;swipeStart=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){carouselIndex=(carouselIndex+(dx<0?1:-1)+carouselKeys.length)%carouselKeys.length;renderCarousel();}},{passive:true});
 renderCarousel();
 
 actions.innerHTML='';
@@ -87,10 +88,14 @@ actions.innerHTML='';
 
 panel.appendChild(guide);
 panel.appendChild(tabs);
-panel.appendChild(content);
-panel.appendChild(chatDock);
-tools.appendChild(quiet);
-panel.appendChild(tools);
+var body=document.createElement('div');body.id='v113-body';body.tabIndex=0;body.setAttribute('aria-label','생활정보 및 대화 내용');
+body.appendChild(content);body.appendChild(chatDock);panel.appendChild(body);
+var chatToggle=document.createElement('button');chatToggle.type='button';chatToggle.className='v113-chat-toggle';chatToggle.textContent='대화하기';chatToggle.setAttribute('aria-expanded','false');chatDock.hidden=true;
+chatToggle.addEventListener('click',function(){chatDock.hidden=!chatDock.hidden;chatToggle.setAttribute('aria-expanded',String(!chatDock.hidden));if(!chatDock.hidden){chatDock.scrollIntoView({block:'nearest'});}});
+var briefButton=document.createElement('button');briefButton.type='button';briefButton.textContent='오늘 브리핑';briefButton.addEventListener('click',function(){current='brief';render();});
+var dismiss=document.createElement('button');dismiss.type='button';dismiss.textContent='닫기';dismiss.dataset.msg='bye';
+tools.appendChild(briefButton);tools.appendChild(chatToggle);tools.appendChild(dismiss);panel.appendChild(tools);
+['pointerdown','pointerup','click','wheel','touchstart','touchmove','touchend'].forEach(function(type){panel.addEventListener(type,function(e){e.stopPropagation();},{passive:true});});
 
 function nowDay(){return new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',weekday:'long'});}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -99,7 +104,7 @@ function newsUrl(q){return 'https://news.google.com/search?q='+encodeURIComponen
 function link(label,url){return '<a class="v103-link-card" target="_blank" rel="noopener noreferrer" href="'+url+'"><span class="v103-link-icon" aria-hidden="true">'+ICONS[currentMeta().icon]+'</span><span class="v103-link-text"><span class="v103-link-title">'+label+'</span></span><span class="v103-link-arrow" aria-hidden="true">↗</span></a>';}
 function linkGrid(items){return '<div class="v103-links">'+items.map(function(x){return link(x[0],x[1]);}).join('')+'</div>';}
 function currentMeta(){return TOPICS[current]||TOPICS.hello;}
-function set(html){content.innerHTML=html;updatePanelBounds();}
+function set(html){content.innerHTML=html;body.scrollTop=0;updatePanelBounds();}
 
 function isVisible(el){
  if(!el||el.hidden)return false;
@@ -109,19 +114,14 @@ function isVisible(el){
  return r.width>0&&r.height>0;
 }
 function updatePanelBounds(){
- var rootRect=root.getBoundingClientRect();
- var safeTop=18;
- ['#back','#v48-explore','#stage3-tour','.world-ui.hud-top','#v42-tools'].forEach(function(sel){
-  document.querySelectorAll(sel).forEach(function(el){
-   if(!isVisible(el))return;
-   var r=el.getBoundingClientRect();
-   if(r.bottom<=rootRect.top||r.top>=rootRect.bottom)return;
-   safeTop=Math.max(safeTop,Math.round(r.bottom-rootRect.top)+14);
-  });
- });
- var maxHeight=Math.max(280,Math.round((root.clientHeight||window.innerHeight)-safeTop-18));
- panel.style.setProperty('--v92-safe-top',safeTop+'px');
- panel.style.setProperty('--v92-max-height',maxHeight+'px');
+ if(panel.hidden)return;
+ var r=root.getBoundingClientRect(),vv=window.visualViewport;
+ var viewTop=vv?vv.offsetTop:0,viewBottom=viewTop+(vv?vv.height:window.innerHeight);
+ var top=Math.max(8,viewTop-r.top+8),bottom=Math.min(root.clientHeight,viewBottom-r.top)-8;
+ ['#back','#v48-explore','.world-ui.hud-top','#stage3-tour'].forEach(function(sel){document.querySelectorAll(sel).forEach(function(el){if(!isVisible(el))return;var b=el.getBoundingClientRect();if(b.top>=r.top-5&&b.top<r.top+Math.min(150,root.clientHeight*.35))top=Math.max(top,b.bottom-r.top+8);});});
+ if(bottom-top<180)top=Math.max(8,viewTop-r.top+8);
+ panel.style.setProperty('--v92-safe-top',Math.round(top)+'px');
+ panel.style.setProperty('--v92-max-height',Math.max(0,Math.floor(bottom-top))+'px');
 }
 function applyTheme(meta){
  panel.dataset.topic=meta.key;
@@ -169,11 +169,12 @@ async function renderFeed(key,query,titleText){
  var meta=currentMeta();
  set('<div class="v103-loading">'+titleText+' 정보를 불러오는 중입니다…</div>');
  try{
-  var items=await loadFeed(key,query);
+  var items=await loadFeed(key,query);if(current!==key)return;
   set(sectionHeader(meta,titleText,nowDay())+'<div class="v103-feed">'+items.map(function(x){
    return '<a target="_blank" rel="noopener noreferrer" href="'+esc(x.link)+'"><div><b>'+esc(x.title)+'</b><small>'+esc(x.author||x.pubDate||'')+'</small></div><span class="v103-link-arrow" aria-hidden="true">↗</span></a>';
   }).join('')+'</div><p class="v103-source">기사 제목과 링크는 Google 뉴스 RSS 검색 결과를 활용합니다. 자세한 내용은 원문을 확인해 주세요.</p>');
  }catch(e){
+  if(current!==key)return;
   set(sectionHeader(meta,titleText,'최신 피드 연결이 원활하지 않습니다.')+'<p>최신 피드를 불러오지 못했습니다. 아래 바로가기에서 직접 확인해 주세요.</p>'+linkGrid([[titleText+' 검색 바로가기',newsUrl(query)]]));
  }
 }
@@ -188,8 +189,9 @@ async function loadWeather(){
    var r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('날씨 서버 응답 오류');
    var d=await r.json();return {name:c[0],c:d.current,day:d.daily};
   }));
-  cache.weather=results;renderWeather();
+  cache.weather=results;if(current==='weather')renderWeather();
  }catch(e){
+  if(current!=='weather')return;
   set(sectionHeader(currentMeta(),'오늘 날씨','실시간 날씨 정보를 불러오는 중 문제가 발생했습니다.')+'<p>잠시 후 다시 시도해 주세요.</p>'+linkGrid([['기상청 상세 예보','https://www.weather.go.kr/w/weather/forecast/short-term.do']]));
  }finally{loading=false;}
 }
@@ -260,6 +262,7 @@ async function loadDailyBriefing(){
  }catch(e){renderDailyBriefing({weather:null,news:[]});}
 }
 function renderDailyBriefing(data){
+ if(current!=='brief')return;
  var meta=currentMeta(),w=data.weather,n=data.news||[];
  var weatherHtml=w&&w.current?'<div class="v111-brief-weather"><b>세종 오늘 날씨</b><strong>'+Math.round(w.current.temperature_2m)+'°C · '+weatherText(w.current.weather_code)+'</strong><span>최저 '+Math.round(w.daily.temperature_2m_min[0])+'° / 최고 '+Math.round(w.daily.temperature_2m_max[0])+'° · 강수확률 '+(w.daily.precipitation_probability_max[0]??'정보없음')+'%</span></div>':'<div class="v111-brief-weather"><b>오늘 날씨</b><span>현재 날씨 정보를 불러오지 못했습니다. 날씨 메뉴에서 다시 확인해 주세요.</span></div>';
  var newsHtml=n.length?'<div class="v111-brief-news"><b>오늘의 주요 뉴스</b>'+n.slice(0,3).map(function(x){return '<a href="'+esc(x.link)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title)+'</a>';}).join('')+'</div>':'<div class="v111-brief-news"><b>오늘의 주요 뉴스</b><span>뉴스 피드를 불러오지 못했습니다. 뉴스 메뉴에서 확인해 주세요.</span></div>';
@@ -347,6 +350,7 @@ actions.addEventListener('click',function(e){
  else if(e.target.dataset.msg==='well'){current='weather';render();loadWeather();}
  else if(e.target.dataset.msg==='bye'){current='humor';render();}
 });
-new MutationObserver(function(){updatePanelBounds();}).observe(panel,{attributes:true,attributeFilter:['hidden','style','class']});
+new MutationObserver(function(){updatePanelBounds();}).observe(panel,{attributes:true,attributeFilter:['hidden']});
+if(window.visualViewport){window.visualViewport.addEventListener('resize',updatePanelBounds);window.visualViewport.addEventListener('scroll',updatePanelBounds);}
 render();
 })();
