@@ -2,8 +2,8 @@
 (function(){
 'use strict';
 var panel=document.getElementById('v92-talk');
-if(!panel||panel.dataset.dailyInfo==='115')return;
-panel.dataset.dailyInfo='115';
+if(!panel||panel.dataset.dailyInfo==='116')return;
+panel.dataset.dailyInfo='116';
 panel.classList.add('v109-premium-panel','v113-compact');
 panel.style.left='50%';panel.style.right='auto';panel.style.transform='translateX(-50%)';
 
@@ -61,9 +61,9 @@ var carouselKeys=Object.keys(TOPICS).filter(function(k){return k!=='hello'&&k!==
 var carouselIndex=0;
 function renderCarousel(){
  var key=carouselKeys[carouselIndex]||'weather',meta=TOPICS[key];
- tabs.innerHTML='<button type="button" class="v112-page-arrow" data-carousel="prev" aria-label="이전 메뉴">‹</button>'
+ tabs.innerHTML='<button type="button" class="v112-page-arrow" data-carousel="prev" aria-label="이전 메뉴"><svg class="v116-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
   +'<button type="button" class="v112-page-card active" data-carousel-topic="'+key+'"><span class="v108-chip-icon" aria-hidden="true">'+ICONS[meta.icon]+'</span><span class="v108-chip-copy"><strong>'+meta.label+'</strong><small>'+meta.guideRole+'</small></span><span class="v112-card-hint">선택하기</span></button>'
-  +'<button type="button" class="v112-page-arrow" data-carousel="next" aria-label="다음 메뉴">›</button>'
+  +'<button type="button" class="v112-page-arrow" data-carousel="next" aria-label="다음 메뉴"><svg class="v116-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
   +'<div class="v112-page-count"><span>'+String(carouselIndex+1).padStart(2,'0')+'</span> / '+String(carouselKeys.length).padStart(2,'0')+' · 좌우로 넘겨보세요</div>';
 }
 tabs.addEventListener('click',function(e){
