@@ -273,3 +273,21 @@
 #v92-talk.v113-compact #v111-chat-dock .v111-chat-log{max-height:150px;overflow:auto;touch-action:pan-y!important}
 @media(max-height:520px){#v92-talk.v113-compact{padding:8px!important;gap:5px!important}#v92-talk.v113-compact>strong{font-size:16px!important}#v92-talk.v113-compact #v108-guide{padding:4px 8px!important}#v92-talk.v113-compact #v103-info-content{padding:9px!important}}
 @media(max-width:360px){#v92-talk.v113-compact .v112-card-hint{display:none!important}}
+
+
+/* V115: brightness/panel stability follow-up fixes */
+html,body,#world{overflow-x:hidden!important;overscroll-behavior-x:none!important;}
+#v92-talk.v113-compact{left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:min(720px,calc(100vw - 16px))!important;width:min(720px,calc(100vw - 16px))!important;overflow-x:hidden!important;touch-action:pan-y!important;}
+#v92-talk.v113-compact *{box-sizing:border-box!important;max-width:100%;}
+#v92-talk.v113-compact #v113-body,#v92-talk.v113-compact #v103-info-content,#v92-talk.v113-compact #v111-chat-dock{overflow-x:hidden!important;max-width:100%!important;}
+#v92-talk.v113-compact #v103-info-tabs{overflow:hidden!important;}
+#v92-talk.v113-compact #v103-info-tabs .v112-page-arrow,
+#v103-info-tabs .v112-page-arrow{display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;line-height:1!important;text-align:center!important;place-self:center!important;justify-self:center!important;align-self:center!important;}
+#v92-talk.v113-compact #v103-info-tabs .v112-page-arrow::before,#v103-info-tabs .v112-page-arrow::before{display:none!important;}
+#v92-talk.v113-compact #v103-info-tabs .v112-page-card{overflow:hidden!important;}
+#v92-talk.v113-compact #v103-info-content .v103-links{grid-template-columns:1fr!important;}
+@media (max-width:420px){
+  #v92-talk.v113-compact{max-width:calc(100vw - 12px)!important;width:calc(100vw - 12px)!important;padding:10px!important;}
+  #v92-talk.v113-compact #v103-info-tabs{grid-template-columns:38px minmax(0,1fr) 38px!important;}
+  #v92-talk.v113-compact #v103-info-tabs .v112-page-arrow{width:36px!important;height:42px!important;min-height:42px!important;font-size:24px!important;}
+}
