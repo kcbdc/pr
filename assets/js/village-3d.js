@@ -1052,18 +1052,25 @@ npc.forEach(function(n){n.g.traverse(function(o){var m=o.material;if(!m||!m.colo
 
 // V92 resident navigation and two-way greetings. Residents always use main-island collision data.
 var v92Talk=document.createElement('div');v92Talk.id='v92-talk';v92Talk.hidden=true;v92Talk.innerHTML='<strong></strong><p></p><div><button type="button" data-msg="hello">안녕하세요!</button><button type="button" data-msg="well">잘 지내세요?</button><button type="button" data-msg="bye">다음에 봐요</button></div>';root.appendChild(v92Talk);
-// V107: explicitly load the daily information panel assets after the NPC panel exists.
-if(!window.__v107DailyInfoLoaded){
- window.__v107DailyInfoLoaded=true;
- var v107InfoCss=document.createElement('link');
- v107InfoCss.rel='stylesheet';
- v107InfoCss.href='./assets/css/daily-info-npc.css?v=108';
- document.head.appendChild(v107InfoCss);
- var v107InfoScript=document.createElement('script');
- v107InfoScript.src='./assets/js/daily-info-npc.js?v=108';
- v107InfoScript.async=false;
- v107InfoScript.onerror=function(){console.error('Daily information panel script failed to load:',v107InfoScript.src);};
- document.head.appendChild(v107InfoScript);
+// V109: resolve asset URLs from this script's own location (works on nested routes and Edge).
+if(!window.__v109DailyInfoLoaded){
+ window.__v109DailyInfoLoaded=true;
+ var v109ScriptUrl=document.currentScript&&document.currentScript.src;
+ var v109AppBase=v109ScriptUrl?new URL('../../',v109ScriptUrl):new URL('./',document.baseURI);
+ var v109InfoCss=document.createElement('link');
+ v109InfoCss.rel='stylesheet';
+ v109InfoCss.href=new URL('assets/css/daily-info-npc.css?v=109',v109AppBase).href;
+ v109InfoCss.onerror=function(){console.error('[COIN LAND] Daily info CSS failed:',v109InfoCss.href);};
+ document.head.appendChild(v109InfoCss);
+ var v109InfoScript=document.createElement('script');
+ v109InfoScript.src=new URL('assets/js/daily-info-npc.js?v=109',v109AppBase).href;
+ v109InfoScript.async=false;
+ v109InfoScript.onerror=function(){
+  console.error('[COIN LAND] Daily info JS failed:',v109InfoScript.src);
+  var p=document.getElementById('v92-talk');
+  if(p){var msg=document.createElement('p');msg.className='v109-load-error';msg.textContent='생활정보 화면을 불러오지 못했습니다. 페이지를 새로고침해 주세요.';p.appendChild(msg);}
+ };
+ document.head.appendChild(v109InfoScript);
 }
 
 var v92Names=Array.from({length:npc.length},function(_,i){return '마을 주민 '+(i+1)}),v92Current=-1,v92QuietUntil=0;

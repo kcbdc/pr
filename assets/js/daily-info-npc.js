@@ -2,8 +2,9 @@
 (function(){
 'use strict';
 var panel=document.getElementById('v92-talk');
-if(!panel||panel.dataset.dailyInfo==='108')return;
-panel.dataset.dailyInfo='108';
+if(!panel||panel.dataset.dailyInfo==='109')return;
+panel.dataset.dailyInfo='109';
+panel.classList.add('v109-premium-panel');
 var root=panel.parentElement||document.body;
 var title=panel.querySelector('strong');
 var intro=panel.querySelector('p');
