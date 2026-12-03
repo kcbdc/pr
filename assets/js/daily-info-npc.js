@@ -2,8 +2,8 @@
 (function(){
 'use strict';
 var panel=document.getElementById('v92-talk');
-if(!panel||panel.dataset.dailyInfo==='109')return;
-panel.dataset.dailyInfo='109';
+if(!panel||panel.dataset.dailyInfo==='111')return;
+panel.dataset.dailyInfo='111';
 panel.classList.add('v109-premium-panel');
 var root=panel.parentElement||document.body;
 var title=panel.querySelector('strong');
@@ -31,6 +31,7 @@ var ICONS={
 
 var TOPICS={
  hello:{key:'hello',label:'안내',accent:'#2f8f64',soft:'#edf8f2',deep:'#1f5d42',icon:'hello',guideName:'마을 주민 5',guideRole:'생활정보 컨시어지',specialty:'오늘의 생활 브리핑',bubble:'궁금한 주제를 고르면 알맞은 전문 캐릭터가 바로 안내해 드릴게요.'},
+ brief:{key:'brief',label:'오늘 브리핑',accent:'#2f8f64',soft:'#edf8f2',deep:'#1f5d42',icon:'hello',guideName:'코인랜드 비서',guideRole:'AI 생활비서',specialty:'날씨 · 뉴스 · 오늘의 주요 정보',bubble:'안녕하세요! 오늘 꼭 알아두면 좋은 정보를 먼저 챙겨드릴게요.'},
  weather:{key:'weather',label:'오늘 날씨',accent:'#2e91c8',soft:'#edf7ff',deep:'#1b638f',icon:'weather',guideName:'하늘이',guideRole:'날씨 안내원',specialty:'세종 · 대전 · 오송 실시간 날씨',bubble:'오늘 외출 전에 기온과 강수확률부터 함께 확인해 볼까요?'},
  news:{key:'news',label:'오늘 뉴스',accent:'#546de5',soft:'#eff2ff',deep:'#3345a7',icon:'news',guideName:'소식이',guideRole:'뉴스 리포터',specialty:'오늘의 핵심 뉴스 브리핑',bubble:'국내 주요 뉴스를 빠르게 읽기 좋게 정리해 드릴게요.'},
  property:{key:'property',label:'지역 부동산',accent:'#2f9e7a',soft:'#eefaf5',deep:'#227258',icon:'property',guideName:'집박사',guideRole:'부동산 안내원',specialty:'오송 · 대전 · 세종 동향',bubble:'관심 지역의 부동산 흐름과 이슈를 차분하게 살펴보겠습니다.'},
@@ -44,10 +45,12 @@ var TOPICS={
  english:{key:'english',label:'영어회화',accent:'#2563eb',soft:'#eef4ff',deep:'#1a49a7',icon:'english',guideName:'스피키',guideRole:'영어 코치',specialty:'오늘의 실전 영어회화',bubble:'짧고 자주 쓰는 표현부터 자신 있게 연습해 봅시다.'}
 };
 
-var current='weather',cache={},loading=false;
+var current='brief',cache={},loading=false,chatHistory=[];
 var guide=document.createElement('section');guide.id='v108-guide';
 var tabs=document.createElement('nav');tabs.id='v103-info-tabs';tabs.setAttribute('aria-label','생활정보 메뉴');
 var content=document.createElement('section');content.id='v103-info-content';content.setAttribute('aria-live','polite');
+var chatDock=document.createElement('section');chatDock.id='v111-chat-dock';
+chatDock.innerHTML='<div class="v111-chat-head"><span class="v111-chat-status"></span><strong>캐릭터에게 직접 물어보기</strong><small>질문을 입력하면 관련 정보를 찾아 안내합니다</small></div><div class="v111-chat-log" id="v111-chat-log" aria-live="polite"><div class="v111-chat-msg assistant">안녕하세요! 오늘의 브리핑을 준비했어요. 궁금한 내용을 편하게 물어보세요.</div></div><form class="v111-chat-form" id="v111-chat-form"><input id="v111-chat-input" type="text" maxlength="500" autocomplete="off" placeholder="예: 세종 오늘 날씨 알려줘" aria-label="캐릭터에게 질문하기"><button type="submit" aria-label="질문 보내기">보내기</button></form><div class="v111-chat-hints"><button type="button" data-ask="오늘 세종 날씨 알려줘">오늘 날씨</button><button type="button" data-ask="오늘 주요 뉴스 알려줘">오늘 뉴스</button><button type="button" data-ask="이번 주말 대전 나들이 추천해줘">주말 추천</button></div>';
 var tools=document.createElement('div');tools.id='v103-info-tools';
 var quiet=document.createElement('button');quiet.type='button';quiet.className='v103-quiet';quiet.textContent='인사만 보기';
 quiet.addEventListener('click',function(){current='hello';render();});
@@ -70,6 +73,7 @@ actions.innerHTML='';
 panel.appendChild(guide);
 panel.appendChild(tabs);
 panel.appendChild(content);
+panel.appendChild(chatDock);
 tools.appendChild(quiet);
 panel.appendChild(tools);
 
@@ -185,11 +189,77 @@ var humor=['회의가 길어지는 이유? 모두가 결론을 알고 있지만 
 var terms=[['피지컬 AI','로봇·기계가 실제 공간을 인식하고 판단해 물리적 행동까지 수행하는 인공지능'],['스테그플레이션','경기 침체와 물가 상승이 동시에 나타나는 경제 상황'],['온디바이스 AI','클라우드 연결 없이 기기 자체에서 실행되는 인공지능'],['토큰 이코노미','디지털 서비스에서 토큰을 매개로 보상·교환·참여를 설계하는 경제 구조']];
 var english=[['Could you give me a moment?','잠시 시간 좀 주시겠어요?','쿠드 유 기브 미 어 모먼트?'],['That sounds like a great idea.','정말 좋은 생각이네요.','댓 사운즈 라이크 어 그레잇 아이디어.'],["I'll get back to you shortly.",'곧 다시 연락드리겠습니다.','아일 겟 백 투 유 쇼틀리.'],['Would you mind explaining that again?','그 내용을 다시 설명해 주시겠어요?','우쥬 마인드 익스플레이닝 댓 어게인?']];
 function dailyPick(arr){var d=new Date();var n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);return arr[((n%arr.length)+arr.length)%arr.length];}
+function addChatMessage(role,text){
+ var log=document.getElementById('v111-chat-log');if(!log)return;
+ var item=document.createElement('div');item.className='v111-chat-msg '+(role==='user'?'user':'assistant');item.textContent=text;
+ log.appendChild(item);while(log.children.length>6)log.removeChild(log.firstChild);log.scrollTop=log.scrollHeight;
+}
+function classifyQuestion(q){
+ var s=(q||'').toLowerCase();
+ if(/날씨|기온|비|눈|미세먼지|우산/.test(s))return 'weather';
+ if(/뉴스|기사|정치|사회|경제|국제/.test(s))return 'news';
+ if(/부동산|아파트|전세|매매|분양|집값|실거래/.test(s))return 'property';
+ if(/주식|증시|코스피|s&p|나스닥|종목|주가/.test(s))return 'stocks';
+ if(/맛집|식당|카페|먹을|음식/.test(s))return 'food';
+ if(/주말|나들이|여행|축제|전시|가볼|놀러/.test(s))return 'outing';
+ if(/성경|말씀|기도|묵상/.test(s))return 'bible';
+ if(/ai|인공지능|챗gpt|생성형|로봇|기술/.test(s))return 'ai';
+ if(/유머|웃긴|재미|농담|퀴즈/.test(s))return 'humor';
+ if(/시사용어|용어|뜻이 뭐|무슨 뜻/.test(s))return 'term';
+ if(/영어|회화|발음|영작/.test(s))return 'english';
+ return 'brief';
+}
+async function sendChatQuestion(q){
+ q=(q||'').trim();if(!q)return;
+ var input=document.getElementById('v111-chat-input');if(input)input.value='';
+ addChatMessage('user',q);
+ var endpoint=window.COINLAND_ASSISTANT_ENDPOINT||'/api/assistant';
+ try{
+  var response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,history:chatHistory.slice(-6),locale:'ko-KR',context:'COIN LAND 생활정보 비서. 최신 정보는 확인 가능한 출처와 시점을 명시하고 모르는 정보는 추측하지 않는다.'})});
+  if(response.ok){
+   var data=await response.json();var answer=data.reply||data.answer||data.message;
+   if(answer){chatHistory.push({role:'user',content:q},{role:'assistant',content:String(answer)});addChatMessage('assistant',String(answer));return;}
+  }
+ }catch(e){/* no assistant endpoint configured; continue with transparent topic routing */}
+ var topic=classifyQuestion(q);
+ current=topic;render();
+ if(topic==='weather'){loadWeather();addChatMessage('assistant','날씨 안내원 하늘이가 세종·대전·오송의 최신 날씨를 확인하고 있어요. 아래 정보창에서 지역별 기온과 강수확률을 확인해 주세요.');}
+ else if(topic==='news'){renderFeed('news','대한민국 주요 뉴스','오늘의 주요 뉴스');addChatMessage('assistant','뉴스 리포터 소식이가 최신 뉴스 검색 결과를 불러왔어요. 아래 제목을 누르면 원문으로 이동합니다.');}
+ else if(topic==='property'){renderFeed('property','(세종 OR 대전 OR 오송) 아파트 실거래가 부동산','지역 부동산 동향');addChatMessage('assistant','집박사가 세종·대전·오송 관련 최신 부동산 뉴스 검색 결과를 열었어요. 실거래 통계와는 구분해서 확인해 주세요.');}
+ else if(topic==='ai'){renderFeed('ai','인공지능 생성형 AI 기술','AI 트렌드');addChatMessage('assistant','에이든이 최신 AI 관련 뉴스 피드를 준비했어요.');}
+ else if(topic==='brief'){addChatMessage('assistant','아직 자유 대화형 AI 서버가 연결되지 않았어요. 날씨, 뉴스, 부동산, 증시, 맛집, 나들이, 성경, AI, 유머, 시사용어, 영어회화에 관한 질문은 해당 전문 메뉴로 연결해 드릴게요.');}
+ else {addChatMessage('assistant','관련 전문 캐릭터 화면을 열었어요. 아래 정보와 공식 출처를 확인해 주세요.');}
+}
+async function loadDailyBriefing(){
+ if(cache.dailyBrief)return renderDailyBriefing(cache.dailyBrief);
+ set('<div class="v103-loading">오늘의 날씨와 주요 뉴스를 모으고 있어요…</div>');
+ try{
+  var weatherPromise=(async function(){
+   var u='https://api.open-meteo.com/v1/forecast?latitude=36.4801&longitude=127.2890&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1';
+   var r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('weather');return await r.json();
+  })();
+  var newsPromise=loadFeed('brief-news','대한민국 주요 뉴스 오늘');
+  var results=await Promise.allSettled([weatherPromise,newsPromise]);
+  cache.dailyBrief={weather:results[0].status==='fulfilled'?results[0].value:null,news:results[1].status==='fulfilled'?results[1].value:[]};
+  renderDailyBriefing(cache.dailyBrief);
+ }catch(e){renderDailyBriefing({weather:null,news:[]});}
+}
+function renderDailyBriefing(data){
+ var meta=currentMeta(),w=data.weather,n=data.news||[];
+ var weatherHtml=w&&w.current?'<div class="v111-brief-weather"><b>세종 오늘 날씨</b><strong>'+Math.round(w.current.temperature_2m)+'°C · '+weatherText(w.current.weather_code)+'</strong><span>최저 '+Math.round(w.daily.temperature_2m_min[0])+'° / 최고 '+Math.round(w.daily.temperature_2m_max[0])+'° · 강수확률 '+(w.daily.precipitation_probability_max[0]??'정보없음')+'%</span></div>':'<div class="v111-brief-weather"><b>오늘 날씨</b><span>현재 날씨 정보를 불러오지 못했습니다. 날씨 메뉴에서 다시 확인해 주세요.</span></div>';
+ var newsHtml=n.length?'<div class="v111-brief-news"><b>오늘의 주요 뉴스</b>'+n.slice(0,3).map(function(x){return '<a href="'+esc(x.link)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title)+'</a>';}).join('')+'</div>':'<div class="v111-brief-news"><b>오늘의 주요 뉴스</b><span>뉴스 피드를 불러오지 못했습니다. 뉴스 메뉴에서 확인해 주세요.</span></div>';
+ set(sectionHeader(meta,'오늘의 생활 브리핑',nowDay()+' · 캐릭터가 먼저 전하는 오늘의 정보')+'<div class="v111-brief-grid">'+weatherHtml+newsHtml+'</div><div class="v111-brief-links"><button type="button" data-brief-topic="stocks">증시 확인</button><button type="button" data-brief-topic="outing">주말 나들이</button><button type="button" data-brief-topic="ai">AI 트렌드</button></div><p class="v103-source">날씨 출처: Open-Meteo · 뉴스 출처: Google 뉴스 검색 피드. 증시 수치와 개별 종목 추천은 실시간 시세 연결 전까지 공식 확인 링크를 통해 확인해 주세요.</p>');
+}
 function render(){
  var meta=currentMeta();
  applyTheme(meta);
  setGuide(meta);
  tabs.querySelectorAll('button').forEach(function(b){b.classList.toggle('active',b.dataset.topic===current);});
+ if(current==='brief'){
+  intro.textContent='안녕하세요! 오늘의 날씨와 주요 소식을 먼저 챙겨드릴게요.';
+  loadDailyBriefing();
+  return;
+ }
  if(current==='hello'){
   intro.textContent='오늘은 '+nowDay()+'입니다. 궁금한 정보를 선택해 보세요.';
   set(sectionHeader(meta,'생활정보 컨시어지','원하는 주제를 선택하면 전용 안내 캐릭터가 정보를 전해드립니다.')+'<div class="v108-hero-grid">'
@@ -245,11 +315,16 @@ function render(){
  }
 }
 content.addEventListener('click',function(e){
+ var briefBtn=e.target.closest('[data-brief-topic]');
+ if(briefBtn){current=briefBtn.dataset.briefTopic;render();if(current==='weather')loadWeather();return;}
  if(e.target.id==='v103-weather-load')loadWeather();
  if(e.target.id==='v103-speak'&&'speechSynthesis' in window){
   var utter=new SpeechSynthesisUtterance(dailyPick(english)[0]);utter.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(utter);
  }
 });
+var chatForm=document.getElementById('v111-chat-form');
+if(chatForm)chatForm.addEventListener('submit',function(e){e.preventDefault();var inp=document.getElementById('v111-chat-input');sendChatQuestion(inp?inp.value:'');});
+chatDock.addEventListener('click',function(e){var b=e.target.closest('[data-ask]');if(b)sendChatQuestion(b.dataset.ask);});
 actions.addEventListener('click',function(e){
  if(!e.target||!e.target.dataset)return;
  if(e.target.dataset.msg==='hello'){current='hello';render();}

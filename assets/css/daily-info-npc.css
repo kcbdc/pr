@@ -7,7 +7,7 @@
  --v108-deep:#1b638f;
  position:absolute;z-index:42;left:50%;top:var(--v92-safe-top,92px);transform:translateX(-50%);
  width:min(760px,calc(100% - 24px));height:min(760px,calc(100vh - var(--v92-safe-top,92px) - 18px));max-height:var(--v92-max-height,min(78vh,760px));min-height:300px;
- display:grid;grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;gap:12px;
+ display:grid;grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto auto;gap:12px;
  padding:20px 20px 16px;border-radius:28px;border:1px solid rgba(232,238,234,.96);
  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(250,248,243,.95));
  box-shadow:0 28px 70px rgba(19,44,36,.18),0 10px 24px rgba(19,44,36,.08);
@@ -151,3 +151,37 @@
 #v103-info-content{overscroll-behavior:contain;}
 #v92-talk .v109-load-error{padding:10px 12px;border-radius:12px;background:#fff0ef;color:#9b3028;border:1px solid #f0c8c4;font-weight:700;}
 @media (max-height:520px){#v92-talk{height:calc(100vh - var(--v92-safe-top,48px) - 10px);min-height:260px;padding:12px;gap:7px;}#v108-guide{padding:9px 11px;gap:8px;}#v108-guide .v108-guide-avatar{width:48px;height:48px;border-radius:15px;}#v108-guide h3{font-size:19px;}#v108-guide p{font-size:12px;margin-top:4px;}#v108-guide .v108-guide-bubble{padding:9px 10px;}#v103-info-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}#v103-info-tabs button{min-height:42px;padding:6px 8px;}#v103-info-tabs button .v108-chip-copy small{display:none;}}
+
+
+/* V111 proactive briefing and conversational assistant */
+#v111-chat-dock{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:10px 12px 9px;border:1px solid #e3ebe5;border-radius:18px;background:linear-gradient(180deg,#fbfdfb,#f2f7f3);min-width:0}
+#v111-chat-dock .v111-chat-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#v111-chat-dock .v111-chat-status{width:8px;height:8px;border-radius:50%;background:#36a66c;box-shadow:0 0 0 4px rgba(54,166,108,.12)}
+#v111-chat-dock .v111-chat-head strong{font-size:13px;color:#294d3c}
+#v111-chat-dock .v111-chat-head small{font-size:11px;color:#75847b}
+#v111-chat-dock .v111-chat-log{display:flex;flex-direction:column;gap:5px;max-height:66px;overflow:auto;scrollbar-width:thin}
+#v111-chat-dock .v111-chat-msg{max-width:94%;padding:7px 10px;border-radius:12px;font-size:12px;line-height:1.45;word-break:keep-all}
+#v111-chat-dock .v111-chat-msg.assistant{align-self:flex-start;background:#fff;border:1px solid #e4ebe5;color:#43584d}
+#v111-chat-dock .v111-chat-msg.user{align-self:flex-end;background:#e5f3e9;border:1px solid #cfe5d5;color:#245b3d}
+#v111-chat-dock .v111-chat-form{display:flex;gap:7px;min-width:0}
+#v111-chat-dock input{flex:1;min-width:0;height:40px;border:1px solid #dce6de;border-radius:12px;background:#fff;padding:0 12px;color:#263d31;font:inherit;font-size:13px;outline:none}
+#v111-chat-dock input:focus{border-color:#62a47b;box-shadow:0 0 0 3px rgba(71,151,99,.12)}
+#v111-chat-dock .v111-chat-form button{flex:0 0 auto;border:0;border-radius:12px;background:#286f4b;color:#fff;padding:0 15px;font-size:13px;font-weight:800}
+#v111-chat-dock .v111-chat-hints{display:flex;gap:6px;flex-wrap:wrap}
+#v111-chat-dock .v111-chat-hints button{border:1px solid #dfe9e1;border-radius:999px;background:#fff;color:#557064;padding:5px 9px;font-size:11px;font-weight:700}
+#v103-info-content .v111-brief-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#v103-info-content .v111-brief-weather,#v103-info-content .v111-brief-news{display:flex;flex-direction:column;gap:7px;padding:14px;border-radius:17px;border:1px solid #e2ebe4;background:linear-gradient(180deg,#f4faf6,#fff);min-width:0}
+#v103-info-content .v111-brief-weather b,#v103-info-content .v111-brief-news b{font-size:13px;color:#3c604d}
+#v103-info-content .v111-brief-weather strong{font-size:24px;line-height:1.2;color:#236c48}
+#v103-info-content .v111-brief-weather span{font-size:12px;color:#66786d;line-height:1.5}
+#v103-info-content .v111-brief-news a{display:block;color:#2e4e3d;text-decoration:none;font-size:12px;line-height:1.45;padding:6px 0;border-top:1px solid #e8eee9;word-break:keep-all}
+#v103-info-content .v111-brief-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#v103-info-content .v111-brief-links button{border:1px solid #dce8df;border-radius:999px;background:#fff;color:#316449;padding:8px 12px;font-size:12px;font-weight:800}
+#v103-info-tabs button[data-topic="brief"]{border-color:#cfe4d5;background:linear-gradient(180deg,#f0faf3,#fff)}
+#v103-info-tabs button[data-topic="brief"] .v108-chip-icon{background:#2e8a59;color:#fff}
+@media(max-width:640px){
+ #v111-chat-dock{padding:9px}
+ #v111-chat-dock .v111-chat-head small{width:100%;padding-left:15px}
+ #v103-info-content .v111-brief-grid{grid-template-columns:1fr}
+ #v111-chat-dock .v111-chat-log{max-height:56px}
+}
