@@ -1,48 +1,85 @@
-/* V105 Daily Information Concierge UI/UX refinement */
+/* V108 Premium Daily Information Concierge */
 (function(){
 'use strict';
 var panel=document.getElementById('v92-talk');
-if(!panel||panel.dataset.dailyInfo==='105')return;
-panel.dataset.dailyInfo='105';
+if(!panel||panel.dataset.dailyInfo==='108')return;
+panel.dataset.dailyInfo='108';
 var root=panel.parentElement||document.body;
 var title=panel.querySelector('strong');
 var intro=panel.querySelector('p');
 var actions=panel.querySelector('div');
 if(!title||!intro||!actions)return;
-actions.classList.add('v103-greetings');
+actions.classList.add('v108-greetings');
 
-var topics=[
- ['weather','🌤️','오늘 날씨'],['news','📰','오늘 뉴스'],['property','🏠','지역 부동산'],['stocks','📈','오늘 증시'],
- ['food','🍜','맛집·카페'],['outing','🚗','주말 나들이'],['bible','📖','오늘의 말씀'],['ai','🤖','AI 트렌드'],
- ['humor','😄','오늘의 유머'],['term','💡','시사용어'],['english','🗣️','영어회화']
-];
+title.textContent=title.textContent||'마을 주민 정보센터';
+
+var ICONS={
+ weather:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path></svg>',
+ news:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h10a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"></path><path d="M17 8.5h2a1 1 0 0 1 1 1V18a2 2 0 0 1-2 2h-3"></path><path d="M8 10h6M8 13h6M8 16h4"></path></svg>',
+ property:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7"></path><path d="M5 10.5V20h14v-9.5"></path><path d="M10 20v-5h4v5"></path></svg>',
+ stocks:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"></path><path d="m6 15 4-4 3 3 5-6"></path><path d="M18 8h2v2"></path></svg>',
+ food:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8"></path><path d="M10 3v8"></path><path d="M7 7h3"></path><path d="M8.5 11v10"></path><path d="M16 3c1.5 2 1.5 6 0 8"></path><path d="M16 11v10"></path></svg>',
+ outing:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="17.5" r="2"></circle><circle cx="17.5" cy="17.5" r="2"></circle><path d="M3 17.5V8.5h10l4 4H21v5"></path><path d="M13 8.5V4"></path></svg>',
+ bible:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h9a3 3 0 0 1 3 3V20H9a3 3 0 0 0-3 3"></path><path d="M6 4.5v18"></path><path d="M9 7.5h6"></path></svg>',
+ ai:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"></rect><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"></path><path d="M10 10h4v4h-4z"></path></svg>',
+ humor:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 10h.01M15.5 10h.01"></path><path d="M8 14c1.2 1.7 2.5 2.5 4 2.5s2.8-.8 4-2.5"></path></svg>',
+ term:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 1 4.6 9.9c-1.1 1.3-1.6 2-1.8 3.1H9.2c-.2-1.1-.7-1.8-1.8-3.1A6 6 0 0 1 12 3Z"></path><path d="M9.5 19h5"></path><path d="M10 22h4"></path></svg>',
+ english:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v9H8l-4 3z"></path><path d="M8 10h8M8 13h5"></path></svg>',
+ hello:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c4 0 7-2.2 7-5V8a7 7 0 1 0-14 0v8c0 2.8 3 5 7 5Z"></path><path d="M9 11h.01M15 11h.01"></path><path d="M9 15c1 .8 2 1.2 3 1.2s2-.4 3-1.2"></path></svg>'
+};
+
+var TOPICS={
+ hello:{key:'hello',label:'안내',accent:'#2f8f64',soft:'#edf8f2',deep:'#1f5d42',icon:'hello',guideName:'마을 주민 5',guideRole:'생활정보 컨시어지',specialty:'오늘의 생활 브리핑',bubble:'궁금한 주제를 고르면 알맞은 전문 캐릭터가 바로 안내해 드릴게요.'},
+ weather:{key:'weather',label:'오늘 날씨',accent:'#2e91c8',soft:'#edf7ff',deep:'#1b638f',icon:'weather',guideName:'하늘이',guideRole:'날씨 안내원',specialty:'세종 · 대전 · 오송 실시간 날씨',bubble:'오늘 외출 전에 기온과 강수확률부터 함께 확인해 볼까요?'},
+ news:{key:'news',label:'오늘 뉴스',accent:'#546de5',soft:'#eff2ff',deep:'#3345a7',icon:'news',guideName:'소식이',guideRole:'뉴스 리포터',specialty:'오늘의 핵심 뉴스 브리핑',bubble:'국내 주요 뉴스를 빠르게 읽기 좋게 정리해 드릴게요.'},
+ property:{key:'property',label:'지역 부동산',accent:'#2f9e7a',soft:'#eefaf5',deep:'#227258',icon:'property',guideName:'집박사',guideRole:'부동산 안내원',specialty:'오송 · 대전 · 세종 동향',bubble:'관심 지역의 부동산 흐름과 이슈를 차분하게 살펴보겠습니다.'},
+ stocks:{key:'stocks',label:'오늘 증시',accent:'#f08b3e',soft:'#fff4ea',deep:'#b45d18',icon:'stocks',guideName:'마켓봇',guideRole:'증시 브리퍼',specialty:'코스피 · S&P 500 빠른 확인',bubble:'지수 흐름과 투자 참고 링크를 한 번에 정리해 드립니다.'},
+ food:{key:'food',label:'맛집·카페',accent:'#d96b74',soft:'#fff1f3',deep:'#a54455',icon:'food',guideName:'미식이',guideRole:'맛집 큐레이터',specialty:'대전 · 세종 맛집과 카페',bubble:'오늘 분위기에 맞는 맛집과 카페를 찾아드릴게요.'},
+ outing:{key:'outing',label:'주말 나들이',accent:'#7c8f2a',soft:'#f7faec',deep:'#5d6c20',icon:'outing',guideName:'나들이',guideRole:'여행 가이드',specialty:'주말 일정과 나들이 추천',bubble:'가볍게 떠날 수 있는 주말 코스를 함께 골라볼까요?'},
+ bible:{key:'bible',label:'오늘의 말씀',accent:'#c89a2e',soft:'#fff8ea',deep:'#916f1d',icon:'bible',guideName:'은혜',guideRole:'말씀 안내자',specialty:'오늘의 성경 말씀과 묵상',bubble:'오늘 하루를 단단하게 붙들어 줄 말씀을 전해드릴게요.'},
+ ai:{key:'ai',label:'AI 트렌드',accent:'#8b5cf6',soft:'#f5efff',deep:'#613cb1',icon:'ai',guideName:'에이든',guideRole:'AI 트렌드 분석가',specialty:'생성형 AI · 기술 트렌드',bubble:'지금 주목할 AI 흐름을 한눈에 정리해 드리겠습니다.'},
+ humor:{key:'humor',label:'오늘의 유머',accent:'#ef5da8',soft:'#fff1f8',deep:'#b13a79',icon:'humor',guideName:'웃음이',guideRole:'유머 메이커',specialty:'오늘의 가벼운 웃음 한 스푼',bubble:'잠깐 웃고 다시 힘내실 수 있도록 가벼운 유머를 준비했어요.'},
+ term:{key:'term',label:'시사용어',accent:'#0f766e',soft:'#eaf9f7',deep:'#0a5751',icon:'term',guideName:'지식이',guideRole:'시사 용어 해설가',specialty:'오늘의 시사용어 쉽게 이해하기',bubble:'복잡한 용어도 쉽게 풀어 설명해 드릴게요.'},
+ english:{key:'english',label:'영어회화',accent:'#2563eb',soft:'#eef4ff',deep:'#1a49a7',icon:'english',guideName:'스피키',guideRole:'영어 코치',specialty:'오늘의 실전 영어회화',bubble:'짧고 자주 쓰는 표현부터 자신 있게 연습해 봅시다.'}
+};
+
 var current='weather',cache={},loading=false;
-var content=document.createElement('section');content.id='v103-info-content';content.setAttribute('aria-live','polite');
+var guide=document.createElement('section');guide.id='v108-guide';
 var tabs=document.createElement('nav');tabs.id='v103-info-tabs';tabs.setAttribute('aria-label','생활정보 메뉴');
+var content=document.createElement('section');content.id='v103-info-content';content.setAttribute('aria-live','polite');
 var tools=document.createElement('div');tools.id='v103-info-tools';
-var close=document.createElement('button');close.type='button';close.className='v103-quiet';close.textContent='인사만 보기';
-close.addEventListener('click',function(){current='hello';render();});
+var quiet=document.createElement('button');quiet.type='button';quiet.className='v103-quiet';quiet.textContent='인사만 보기';
+quiet.addEventListener('click',function(){current='hello';render();});
 
-topics.forEach(function(t){
+Object.keys(TOPICS).filter(function(k){return k!=='hello';}).forEach(function(key){
+ var meta=TOPICS[key];
  var b=document.createElement('button');
  b.type='button';
- b.dataset.topic=t[0];
- b.innerHTML='<span class="v103-chip-emoji" aria-hidden="true">'+t[1]+'</span><span class="v103-chip-label">'+t[2]+'</span>';
- b.addEventListener('click',function(){current=t[0];render();if(current==='weather')loadWeather();});
+ b.dataset.topic=key;
+ b.innerHTML='<span class="v108-chip-icon" aria-hidden="true">'+ICONS[meta.icon]+'</span><span class="v108-chip-copy"><strong>'+meta.label+'</strong><small>'+meta.guideRole+'</small></span>';
+ b.addEventListener('click',function(){current=key;render();if(current==='weather')loadWeather();});
  tabs.appendChild(b);
 });
-tools.appendChild(close);
+
+actions.innerHTML='';
+[['hello','안녕하세요!'],['well','오늘 추천'],['bye','가볍게 보기']].forEach(function(x){
+ var btn=document.createElement('button');btn.type='button';btn.dataset.msg=x[0];btn.textContent=x[1];actions.appendChild(btn);
+});
+
+panel.appendChild(guide);
 panel.appendChild(tabs);
 panel.appendChild(content);
+tools.appendChild(quiet);
 panel.appendChild(tools);
 
 function nowDay(){return new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',weekday:'long'});}
-function link(label,url){return '<a class="v103-link-card" target="_blank" rel="noopener noreferrer" href="'+url+'"><span class="v103-link-title">'+label+'</span><span class="v103-link-arrow" aria-hidden="true">↗</span></a>';}
-function linkGrid(items){return '<div class="v103-links">'+items.map(function(x){return link(x[0],x[1]);}).join('')+'</div>';}
-function searchUrl(q){return 'https://www.google.com/search?q='+encodeURIComponent(q);}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function set(html){content.innerHTML=html;updatePanelBounds();}
+function searchUrl(q){return 'https://www.google.com/search?q='+encodeURIComponent(q);}
 function newsUrl(q){return 'https://news.google.com/search?q='+encodeURIComponent(q)+'&hl=ko&gl=KR&ceid=KR:ko';}
+function link(label,url){return '<a class="v103-link-card" target="_blank" rel="noopener noreferrer" href="'+url+'"><span class="v103-link-icon" aria-hidden="true">'+ICONS[currentMeta().icon]+'</span><span class="v103-link-text"><span class="v103-link-title">'+label+'</span></span><span class="v103-link-arrow" aria-hidden="true">↗</span></a>';}
+function linkGrid(items){return '<div class="v103-links">'+items.map(function(x){return link(x[0],x[1]);}).join('')+'</div>';}
+function currentMeta(){return TOPICS[current]||TOPICS.hello;}
+function set(html){content.innerHTML=html;updatePanelBounds();}
 
 function isVisible(el){
  if(!el||el.hidden)return false;
@@ -66,6 +103,27 @@ function updatePanelBounds(){
  panel.style.setProperty('--v92-safe-top',safeTop+'px');
  panel.style.setProperty('--v92-max-height',maxHeight+'px');
 }
+function applyTheme(meta){
+ panel.dataset.topic=meta.key;
+ panel.style.setProperty('--v108-accent',meta.accent);
+ panel.style.setProperty('--v108-soft',meta.soft);
+ panel.style.setProperty('--v108-deep',meta.deep);
+}
+function setGuide(meta){
+ var subtitle = meta.key==='hello' ? '전문 분야를 선택해 보세요' : meta.specialty;
+ guide.innerHTML=''
+ +'<div class="v108-guide-avatar" aria-hidden="true">'+ICONS[meta.icon]+'</div>'
+ +'<div class="v108-guide-copy">'
+ +'<div class="v108-guide-top"><span class="v108-guide-role">'+meta.guideRole+'</span><span class="v108-guide-specialty">'+subtitle+'</span></div>'
+ +'<h3>'+meta.guideName+'</h3>'
+ +'<p>'+meta.bubble+'</p>'
+ +'</div>'
+ +'<div class="v108-guide-bubble">'
+ +'<span class="v108-badge">전문분야</span>'
+ +'<strong>'+subtitle+'</strong>'
+ +'<small>'+(meta.key==='hello' ? '날씨, 뉴스, 부동산, 증시, 맛집, AI 등 생활정보를 빠르게 확인하세요.' : meta.label+' 관련 안내를 지금 확인할 수 있어요.')+'</small>'
+ +'</div>';
+}
 requestAnimationFrame(updatePanelBounds);
 window.addEventListener('resize',updatePanelBounds,{passive:true});
 window.addEventListener('orientationchange',function(){setTimeout(updatePanelBounds,50);},{passive:true});
@@ -84,15 +142,19 @@ async function loadFeed(key,query){
  if(d.status!=='ok'||!Array.isArray(d.items))throw Error('뉴스 피드를 읽을 수 없습니다');
  cache[key]=d.items.slice(0,5);return cache[key];
 }
+function sectionHeader(meta,title,caption){
+ return '<div class="v108-section-head"><span class="v108-section-icon" aria-hidden="true">'+ICONS[meta.icon]+'</span><div><h4>'+title+'</h4><p>'+caption+'</p></div></div>';
+}
 async function renderFeed(key,query,titleText){
+ var meta=currentMeta();
  set('<div class="v103-loading">'+titleText+' 정보를 불러오는 중입니다…</div>');
  try{
   var items=await loadFeed(key,query);
-  set('<div class="v103-date">'+nowDay()+' · '+titleText+'</div><div class="v103-feed">'+items.map(function(x){
-   return '<a target="_blank" rel="noopener noreferrer" href="'+esc(x.link)+'"><b>'+esc(x.title)+'</b><small>'+esc(x.author||x.pubDate||'')+'</small></a>';
+  set(sectionHeader(meta,titleText,nowDay())+'<div class="v103-feed">'+items.map(function(x){
+   return '<a target="_blank" rel="noopener noreferrer" href="'+esc(x.link)+'"><div><b>'+esc(x.title)+'</b><small>'+esc(x.author||x.pubDate||'')+'</small></div><span class="v103-link-arrow" aria-hidden="true">↗</span></a>';
   }).join('')+'</div><p class="v103-source">기사 제목과 링크는 Google 뉴스 RSS 검색 결과를 활용합니다. 자세한 내용은 원문을 확인해 주세요.</p>');
  }catch(e){
-  set('<p>최신 피드를 불러오지 못했습니다.</p>'+linkGrid([[titleText+' 검색 바로가기',newsUrl(query)]]));
+  set(sectionHeader(meta,titleText,'최신 피드 연결이 원활하지 않습니다.')+'<p>최신 피드를 불러오지 못했습니다. 아래 바로가기에서 직접 확인해 주세요.</p>'+linkGrid([[titleText+' 검색 바로가기',newsUrl(query)]]));
  }
 }
 function weatherText(code){var m={0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',48:'짙은 안개',51:'약한 이슬비',53:'이슬비',55:'강한 이슬비',61:'약한 비',63:'비',65:'강한 비',71:'약한 눈',73:'눈',75:'많은 눈',80:'소나기',81:'강한 소나기',82:'매우 강한 소나기',95:'뇌우',96:'우박 동반 뇌우',99:'강한 우박 동반 뇌우'};return m[code]||'날씨 정보';}
@@ -108,12 +170,12 @@ async function loadWeather(){
   }));
   cache.weather=results;renderWeather();
  }catch(e){
-  set('<p>실시간 날씨를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>'+linkGrid([['기상청 상세 예보','https://www.weather.go.kr/w/weather/forecast/short-term.do']]));
+  set(sectionHeader(currentMeta(),'오늘 날씨','실시간 날씨 정보를 불러오는 중 문제가 발생했습니다.')+'<p>잠시 후 다시 시도해 주세요.</p>'+linkGrid([['기상청 상세 예보','https://www.weather.go.kr/w/weather/forecast/short-term.do']]));
  }finally{loading=false;}
 }
 function renderWeather(){
- var arr=cache.weather||[];
- set('<div class="v103-date">'+nowDay()+' · 실시간 관측값 및 오늘 예보</div><div class="v103-weather-grid">'+arr.map(function(x){
+ var arr=cache.weather||[], meta=currentMeta();
+ set(sectionHeader(meta,'오늘 날씨',nowDay()+' · 실시간 관측값 및 오늘 예보')+'<div class="v103-weather-grid">'+arr.map(function(x){
   return '<article><b>'+x.name+'</b><strong>'+Math.round(x.c.temperature_2m)+'°C</strong><span>'+weatherText(x.c.weather_code)+'</span><small>체감 '+Math.round(x.c.apparent_temperature)+'° · 습도 '+x.c.relative_humidity_2m+'%</small><small>최저 '+Math.round(x.day.temperature_2m_min[0])+'° / 최고 '+Math.round(x.day.temperature_2m_max[0])+'°</small><small>강수확률 '+(x.day.precipitation_probability_max[0]??'정보없음')+'%</small></article>';
  }).join('')+'</div><p class="v103-source">출처: Open-Meteo · 메뉴를 다시 열면 최신 값을 다시 확인할 수 있습니다.</p>'+linkGrid([['기상청 상세 예보','https://www.weather.go.kr/w/weather/forecast/short-term.do']]));
 }
@@ -123,36 +185,44 @@ var terms=[['피지컬 AI','로봇·기계가 실제 공간을 인식하고 판�
 var english=[['Could you give me a moment?','잠시 시간 좀 주시겠어요?','쿠드 유 기브 미 어 모먼트?'],['That sounds like a great idea.','정말 좋은 생각이네요.','댓 사운즈 라이크 어 그레잇 아이디어.'],["I'll get back to you shortly.",'곧 다시 연락드리겠습니다.','아일 겟 백 투 유 쇼틀리.'],['Would you mind explaining that again?','그 내용을 다시 설명해 주시겠어요?','우쥬 마인드 익스플레이닝 댓 어게인?']];
 function dailyPick(arr){var d=new Date();var n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);return arr[((n%arr.length)+arr.length)%arr.length];}
 function render(){
+ var meta=currentMeta();
+ applyTheme(meta);
+ setGuide(meta);
  tabs.querySelectorAll('button').forEach(function(b){b.classList.toggle('active',b.dataset.topic===current);});
  if(current==='hello'){
-  intro.textContent='안녕하세요! 오늘도 즐거운 하루 보내세요. 아래 메뉴에서 생활정보를 골라보세요.';
-  set('<p>날씨, 뉴스, 부동산, 증시, 맛집, 나들이, AI 트렌드, 영어회화까지 매일 새로운 정보를 전해드릴게요.</p>');
+  intro.textContent='오늘은 '+nowDay()+'입니다. 궁금한 정보를 선택해 보세요.';
+  set(sectionHeader(meta,'생활정보 컨시어지','원하는 주제를 선택하면 전용 안내 캐릭터가 정보를 전해드립니다.')+'<div class="v108-hero-grid">'
+   +'<div class="v108-mini-card"><span>'+ICONS.weather+'</span><strong>실시간 날씨</strong><small>세종 · 대전 · 오송</small></div>'
+   +'<div class="v108-mini-card"><span>'+ICONS.news+'</span><strong>오늘 뉴스</strong><small>최신 피드 요약</small></div>'
+   +'<div class="v108-mini-card"><span>'+ICONS.stocks+'</span><strong>증시 브리핑</strong><small>코스피 · S&P 500</small></div>'
+   +'<div class="v108-mini-card"><span>'+ICONS.ai+'</span><strong>AI 트렌드</strong><small>기술 흐름 체크</small></div>'
+   +'</div><p class="v103-source">상단 메뉴를 누르면 해당 주제의 전용 화면으로 전환됩니다.</p>');
   return;
  }
- intro.textContent='오늘은 '+nowDay()+'입니다. 궁금한 정보를 선택해 보세요.';
+ intro.textContent='오늘은 '+nowDay()+'입니다. '+meta.guideRole+' '+meta.guideName+'가 안내합니다.';
  if(current==='weather'){
   if(cache.weather)renderWeather();
-  else set('<p>세종 · 대전 · 오송의 오늘 날씨를 한 번에 확인할 수 있어요.</p><button type="button" class="v103-primary" id="v103-weather-load">실시간 날씨 불러오기</button>');
+  else set(sectionHeader(meta,'오늘 날씨','세종 · 대전 · 오송의 오늘 날씨를 한 번에 확인할 수 있어요.')+'<button type="button" class="v103-primary" id="v103-weather-load">실시간 날씨 불러오기</button>');
  }else if(current==='news'){
   renderFeed('news','대한민국 주요 뉴스','오늘의 주요 뉴스');
  }else if(current==='property'){
   renderFeed('property','(세종 OR 대전 OR 오송) 아파트 실거래가 부동산','지역 부동산 동향');
  }else if(current==='stocks'){
-  set('<div class="v103-date">국내 · 미국 증시 빠른 확인</div>'+linkGrid([
+  set(sectionHeader(meta,'오늘 증시','국내 · 미국 증시 빠른 확인')+linkGrid([
    ['코스피 지수 및 시장 동향','https://finance.naver.com/sise/'],
    ['S&P 500 지수','https://www.google.com/finance/quote/.INX:INDEXSP'],
    ['미국 주요 지수 · 시장 뉴스',newsUrl('S&P 500 US stock market today')],
    ['국내 종목 공시 · 재무정보','https://dart.fss.or.kr/']
-  ])+'<p class="v103-caution">실시간 시세 또는 개인별 매수 권유를 가장하지 않습니다. 종목 추천은 최신 실적, 밸류에이션, 공시, 위험요인을 확인한 뒤 별도 판단이 필요합니다.</p>');
+  ])+'<p class="v103-caution">실시간 시세 또는 개인별 매수 권유를 가장하지 않습니다. 종목 추천은 최신 실적, 밸류에이션, 공시, 위험요인을 함께 검토한 뒤 판단해 주세요.</p>');
  }else if(current==='food'){
-  set('<div class="v103-date">대전 · 세종 맛집과 카페</div>'+linkGrid([
+  set(sectionHeader(meta,'맛집 · 카페 추천','대전과 세종에서 가볍게 갈 수 있는 추천 검색 바로가기입니다.')+linkGrid([
    ['세종 맛집 추천','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('세종 맛집')],
    ['세종 분위기 좋은 카페','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('세종 카페')],
    ['대전 맛집 추천','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('대전 맛집')],
    ['대전 카페 추천','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('대전 카페')]
   ])+'<p class="v103-source">방문 전 영업시간, 휴무일, 최근 리뷰를 함께 확인하세요.</p>');
  }else if(current==='outing'){
-  set('<div class="v103-date">이번 주말 나들이 아이디어</div>'+linkGrid([
+  set(sectionHeader(meta,'주말 나들이','이번 주말 가볍게 다녀오기 좋은 정보입니다.')+linkGrid([
    ['세종 · 대전 행사와 전시',searchUrl('이번 주말 세종 대전 행사 축제 전시')],
    ['충청권 가족 나들이',searchUrl('이번 주말 충청권 가족 나들이 명소')],
    ['한국관광공사 여행정보','https://korean.visitkorea.or.kr/'],
@@ -160,17 +230,17 @@ function render(){
   ])+'<p class="v103-source">행사 일정과 운영 여부는 방문 전 공식 안내에서 꼭 확인하세요.</p>');
  }else if(current==='bible'){
   var v=dailyPick(bible);
-  set('<div class="v103-date">오늘의 말씀 · '+nowDay()+'</div><blockquote class="v103-verse">“'+v[0]+'”<b>'+v[1]+'</b></blockquote><p>오늘 하루 이 말씀을 마음에 새기고, 작은 일에도 감사와 평안을 찾아보세요.</p><p class="v103-source">개역개정 문구 기준 · 날짜별 순환 묵상</p>'+linkGrid([['성경 본문 더 읽기',searchUrl(v[1]+' 성경 본문')]]));
+  set(sectionHeader(meta,'오늘의 말씀',nowDay())+'<blockquote class="v103-verse">“'+v[0]+'”<b>'+v[1]+'</b></blockquote><p>오늘 하루 이 말씀을 마음에 새기고, 작은 일에도 감사와 평안을 찾아보세요.</p><p class="v103-source">개역개정 문구 기준 · 날짜별 순환 묵상</p>'+linkGrid([['성경 본문 더 읽기',searchUrl(v[1]+' 성경 본문')]]));
  }else if(current==='ai'){
   renderFeed('ai','인공지능 생성형 AI 기술','AI 트렌드');
  }else if(current==='humor'){
-  set('<div class="v103-date">오늘의 가벼운 웃음</div><blockquote class="v103-verse">“'+dailyPick(humor)+'”</blockquote><p>잠깐 웃고 다시 힘내는 하루 보내세요! 😄</p>');
+  set(sectionHeader(meta,'오늘의 유머','짧게 웃고 기분 전환해 보세요.')+'<blockquote class="v103-verse">“'+dailyPick(humor)+'”</blockquote><p>잠깐 웃고 다시 힘내는 하루 보내세요!</p>');
  }else if(current==='term'){
   var w=dailyPick(terms);
-  set('<div class="v103-date">오늘의 시사용어</div><h3 class="v103-term">'+w[0]+'</h3><p>'+w[1]+'</p><p class="v103-source">용어는 날짜별로 순환 제공하며, 실제 사용 맥락은 관련 기사에서 확인할 수 있습니다.</p>'+linkGrid([['관련 뉴스 찾아보기',newsUrl(w[0])]]));
+  set(sectionHeader(meta,'오늘의 시사용어','쉽게 이해할 수 있도록 짧게 설명합니다.')+'<h3 class="v103-term">'+w[0]+'</h3><p>'+w[1]+'</p><p class="v103-source">용어는 날짜별로 순환 제공하며, 실제 사용 맥락은 관련 기사에서 확인할 수 있습니다.</p>'+linkGrid([['관련 뉴스 찾아보기',newsUrl(w[0])]]));
  }else if(current==='english'){
   var e=dailyPick(english);
-  set('<div class="v103-date">오늘의 실전 영어회화</div><h3 class="v103-english">'+e[0]+'</h3><p><b>뜻</b> '+e[1]+'</p><p><b>발음</b> '+e[2]+'</p><button type="button" class="v103-primary" id="v103-speak">🔊 발음 듣기</button><p class="v103-source">소리 내어 세 번 말해 보세요.</p>');
+  set(sectionHeader(meta,'오늘의 영어회화','짧고 실전적인 표현을 매일 한 문장씩 익혀 보세요.')+'<h3 class="v103-english">'+e[0]+'</h3><p><b>뜻</b> '+e[1]+'</p><p><b>발음</b> '+e[2]+'</p><button type="button" class="v103-primary" id="v103-speak">발음 듣기</button><p class="v103-source">소리 내어 세 번 말해 보면 훨씬 빨리 익숙해집니다.</p>');
  }
 }
 content.addEventListener('click',function(e){
@@ -181,11 +251,10 @@ content.addEventListener('click',function(e){
 });
 actions.addEventListener('click',function(e){
  if(!e.target||!e.target.dataset)return;
- if(e.target.dataset.msg==='hello'){current='weather';render();}
- else if(e.target.dataset.msg==='well'){current='news';render();}
- else if(e.target.dataset.msg==='bye'){current='outing';render();}
+ if(e.target.dataset.msg==='hello'){current='hello';render();}
+ else if(e.target.dataset.msg==='well'){current='weather';render();loadWeather();}
+ else if(e.target.dataset.msg==='bye'){current='humor';render();}
 });
-var mo=new MutationObserver(function(){updatePanelBounds();});
-mo.observe(panel,{attributes:true,attributeFilter:['hidden','style','class']});
+new MutationObserver(function(){updatePanelBounds();}).observe(panel,{attributes:true,attributeFilter:['hidden','style','class']});
 render();
 })();

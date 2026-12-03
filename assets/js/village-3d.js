@@ -1057,10 +1057,10 @@ if(!window.__v107DailyInfoLoaded){
  window.__v107DailyInfoLoaded=true;
  var v107InfoCss=document.createElement('link');
  v107InfoCss.rel='stylesheet';
- v107InfoCss.href='./assets/css/daily-info-npc.css?v=107';
+ v107InfoCss.href='./assets/css/daily-info-npc.css?v=108';
  document.head.appendChild(v107InfoCss);
  var v107InfoScript=document.createElement('script');
- v107InfoScript.src='./assets/js/daily-info-npc.js?v=107';
+ v107InfoScript.src='./assets/js/daily-info-npc.js?v=108';
  v107InfoScript.async=false;
  v107InfoScript.onerror=function(){console.error('Daily information panel script failed to load:',v107InfoScript.src);};
  document.head.appendChild(v107InfoScript);
