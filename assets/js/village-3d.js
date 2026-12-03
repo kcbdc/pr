@@ -209,12 +209,13 @@ var V15_treeLeaves=['#399b51','#61b75d','#d98a2e','#e7aa46','#28896a','#7ebe4e']
 var V15_treeWood=new T.MeshStandardMaterial({color:'#815438',roughness:.88});
 function v96TreeModel(parent,x,z,size,id,type,y){
  var g=new T.Group();g.position.set(x,y,z);parent.add(g);
+ // Keep the decorative grass disk, stones and flowers on the ground group itself.
+ // If attached to the GLB child, the GLB's axis correction rotates the base upright.
+ v93TreeBase(g,size,id);
  var kind=type===0?'pine_tree':(type===2?'round_tree_autumn':'round_tree_green');
  var model=v10Make(kind,size*(kind==='pine_tree'?1.38:1.22));
  if(model){
-  // Apply variation as a yaw on the upright parent group. The GLB itself is Z-up
-  // and v10Make converts it to Y-up with rotation.x=-PI/2; yawing that child
-  // after conversion tilts its vertical axis. Rotating the parent keeps every tree upright.
+  // Randomize yaw on the parent group so the tree stays upright.
   g.rotation.y=id*.73;
   model.traverse(function(o){if(o&&o.isMesh){o.castShadow=!mobile;o.receiveShadow=!mobile;}});
   g.add(model);
