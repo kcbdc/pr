@@ -1279,7 +1279,10 @@ state.islands.forEach(function(it,i){if(i)makeIsland(it,i)});state.docks=state.i
  window.addEventListener('keydown',function(e){if((e.key==='e'||e.key==='E'||e.key==='Enter')&&clCurrent>=0&&!clGame.classList.contains('show')&&mode==='walk'&&state.active===5){e.preventDefault();clOpen();}},true);
  window.__coinLandUpdate=function(px,pz){
   if(mode!=='walk'||state.active!==5||state.sailing||clGame.classList.contains('show')){clNear.classList.remove('show');return;}
-  var best=null,dist=1e9;rides.forEach(function(r){var d=Math.hypot(px-(it.x+r.x),pz-(it.z+r.z));if(d<dist){dist=d;best=r;}});
+  var rideList=Array.isArray(state.coinLandRides)?state.coinLandRides:[];
+  var rideIsland=state.islands&&state.islands[5];
+  if(!rideIsland||!rideList.length){clNear.classList.remove('show');clCurrent=-1;return;}
+  var best=null,dist=1e9;rideList.forEach(function(r){var d=Math.hypot(px-(rideIsland.x+r.x),pz-(rideIsland.z+r.z));if(d<dist){dist=d;best=r;}});
   if(best&&dist<5.2){clCurrent=best.id;clName.textContent=best.name;clNear.classList.add('show');}else{clNear.classList.remove('show');if(dist>7)clDismiss=-1;}
  };
 
