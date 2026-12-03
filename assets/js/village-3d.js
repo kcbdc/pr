@@ -285,53 +285,27 @@ for(var j=0;j<440;j++){var x=(rng(j+17)*2-1)*43,z=(rng(j+600)*2-1)*27;if((x*x/(4
 if(Math.abs(z)<1.15||Math.abs(z+3)<.9&&Math.abs(x)<12||Math.abs(z-5)<.75&&Math.abs(x)<10||Math.abs(x-1)<1.2)continue;
 if(rng(j+3)<.5){tree(x,z,.45+rng(j+100)*.55,j,rng(j+80)<.28?0:(rng(j+180)<.42?2:1))}else if(rng(j+16)<.15){var fc=M(['#f9f3d2','#e9a9b8','#f4be78','#a1bfdd'][j%4]);sphere(scene,.075,fc,x,.61,z,0)}}
 // V124: two highly refined specimen trees only. All other village trees stay on the standard V120 models.
-function v124Specimen(x,z,size,id,kind){
- var g=new T.Group();g.position.set(x,.555,z);g.rotation.y=(kind==='broad'?.10:.16);scene.add(g);
+function v125Specimen(x,z,size,id,kind){
+ var g=new T.Group();g.position.set(x,.555,z);scene.add(g);v93TreeBase(g,size,id);
  solidProps.push({x:x,z:z,r:size*.37});v90Canopies.push({x:x,z:z,size:size,id:id,pine:false});
- v93TreeBase(g,size,id);
- function barkMat(){var m=v96Mat('#b66422');m.roughness=.90;return m;}
- function leafMat(hex){var m=v96Mat(hex);m.roughness=.84;return m;}
- function addCylinder(a,b,r1,r2,mat){var delta=b.clone().sub(a),mid=a.clone().add(b).multiplyScalar(.5),mesh=new T.Mesh(new T.CylinderGeometry(r2,r1,delta.length(),12),mat);mesh.position.copy(mid);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.clone().normalize());mesh.castShadow=!mobile;mesh.receiveShadow=!mobile;g.add(mesh);return mesh;}
- function addBlob(x,y,z,sx,sy,sz,mat,geo){var mesh=new T.Mesh(geo||v96Dome,mat);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=!mobile;mesh.receiveShadow=!mobile;g.add(mesh);return mesh;}
- function addPetal(x,y,z,sx,sy,sz,mat,ry){var mesh=new T.Mesh(v96Unit,mat);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.rotation.y=ry||0;mesh.castShadow=!mobile;mesh.receiveShadow=!mobile;g.add(mesh);return mesh;}
- function flowerCap(cx,cy,cz,scale,topMat,underMat,petalN,spread){addBlob(cx,cy,cz,.92*scale,.70*scale,.92*scale,underMat,v96Dome);for(var j=0;j<petalN;j++){var a=j*Math.PI*2/petalN;addPetal(cx+Math.cos(a)*spread*scale,cy+.23*scale,cz+Math.sin(a)*spread*scale,.30*scale,.105*scale,.30*scale,topMat,a*.14);}addPetal(cx,cy+.29*scale,cz,.24*scale,.10*scale,.24*scale,topMat,0);}
- var bark=barkMat();
- if(kind==='broad'){
-  addCylinder(new T.Vector3(0,.10,0),new T.Vector3(0,1.05,0),.23*size,.17*size,bark);
-  addCylinder(new T.Vector3(0,1.00,0),new T.Vector3(-.30,1.55,.02),.12*size,.075*size,bark);
-  addCylinder(new T.Vector3(0,1.00,0),new T.Vector3(.30,1.55,.05),.12*size,.075*size,bark);
-  addCylinder(new T.Vector3(0,1.04,0),new T.Vector3(0,1.80,-.15),.10*size,.06*size,bark);
-  addCylinder(new T.Vector3(-.24,1.43,.02),new T.Vector3(-.45,1.85,.10),.070*size,.040*size,bark);
-  addCylinder(new T.Vector3(.24,1.43,.05),new T.Vector3(.46,1.85,.12),.070*size,.040*size,bark);
-  var dark=leafMat('#4abb28'),mid=leafMat('#7ee226'),light=leafMat('#caf41a');
-  addBlob(0,1.80,-.20,.84*size,.58*size,.68*size,dark,v96Dome);
-  addBlob(-.73,1.53,.10,.80*size,.56*size,.70*size,dark,v96Dome);
-  addBlob(.73,1.55,.12,.80*size,.56*size,.70*size,dark,v96Dome);
-  addBlob(0,2.03,.06,.98*size,.68*size,.88*size,dark,v96Dome);
-  flowerCap(0,2.04,.08,1.02*size,light,mid,5,.30);
-  flowerCap(-.74,1.66,.12,.90*size,mid,dark,5,.29);
-  flowerCap(.75,1.68,.15,.90*size,light,mid,5,.29);
-  [[-1.01,1.33,.10,.25,.09,.20,mid],[-.90,1.78,.14,.20,.08,.16,light],[1.01,1.35,.10,.25,.09,.20,mid],[.92,1.78,.14,.20,.08,.16,light],[-.42,1.16,.30,.20,.08,.16,dark],[.40,1.15,.28,.20,.08,.16,dark],[0,2.48,.05,.22,.08,.22,light],[-.26,2.34,.18,.18,.07,.16,light],[.24,2.32,.18,.18,.07,.16,light]].forEach(function(c){addPetal(c[0]*size,c[1]*size,c[2]*size,c[3]*size,c[4]*size,c[5]*size,c[6],0);});
-  v93Flower(g,.34*size,-.30*size,.92*size,V93_detailFlower[0],.06*size);
- } else {
-  addCylinder(new T.Vector3(0,.10,0),new T.Vector3(0,1.00,0),.22*size,.15*size,bark);
-  addCylinder(new T.Vector3(0,.98,0),new T.Vector3(-.28,1.50,.02),.11*size,.07*size,bark);
-  addCylinder(new T.Vector3(0,.98,0),new T.Vector3(.28,1.50,.02),.11*size,.07*size,bark);
-  addCylinder(new T.Vector3(0,1.02,0),new T.Vector3(0,1.70,-.12),.10*size,.06*size,bark);
-  var orange=leafMat('#f06c10'),amber=leafMat('#f6a11a'),yellow=leafMat('#ffd51b');
-  [[-.86,1.38,.10,.66,.50,.57],[0,1.47,.02,.79,.54,.66],[.86,1.38,.10,.66,.50,.57],[-.46,1.69,.10,.58,.43,.49],[.46,1.69,.10,.58,.43,.49],[0,1.78,-.18,.56,.40,.42]].forEach(function(c){addBlob(c[0]*size,c[1]*size,c[2]*size,c[3]*size,c[4]*size,c[5]*size,orange,v96Dome);});
-  flowerCap(-.57,1.88,.10,.55*size,yellow,amber,5,.27);
-  flowerCap(0,2.01,.03,.66*size,yellow,amber,5,.29);
-  flowerCap(.57,1.88,.10,.55*size,yellow,amber,5,.27);
-  flowerCap(-.10,2.17,.06,.42*size,yellow,amber,5,.24);
-  flowerCap(.17,2.13,.06,.39*size,yellow,amber,5,.22);
-  for(var j=0;j<7;j++){var a=j*Math.PI*2/7;addPetal(Math.cos(a)*.88*size,1.22*size,Math.sin(a)*.14*size,.24*size,.09*size,.18*size,amber,a*.18)}
- }
- return g;
+ var autumn=kind==='autumn',parts=[],wood=[],leaf=new T.SphereGeometry(1,18,12);
+ var lo=new T.Color(autumn?'#ed590b':'#328b12'),hi=new T.Color(autumn?'#ffdf17':'#c4ed19');
+ function shade(v){return lo.clone().lerp(hi,Math.max(0,Math.min(1,(v.y-1.05)/1.45)));}
+ function branch(points,radii){var curve=new T.CatmullRomCurve3(points.map(function(p){return new T.Vector3(p[0],p[1],p[2]);})),geo=new T.TubeGeometry(curve,24,1,12,false),a=geo.attributes.position;for(var i=0;i<a.count;i++){var t=Math.floor(i/13)/24,c=curve.getPointAt(Math.min(1,t)),f=t*(radii.length-1),j=Math.min(radii.length-2,Math.floor(f)),r=T.MathUtils.lerp(radii[j],radii[j+1],f-j);var v=new T.Vector3().fromBufferAttribute(a,i).sub(c).multiplyScalar(r).add(c);a.setXYZ(i,v.x,v.y,v.z);}geo.computeVertexNormals();wood.push(v96Part(geo,0,0,0,1,1,1,'#aa5820'));}
+ branch([[0,.05,0],[-.035,.45,0],[0,.95,0],[.04,1.55,-.04],[0,2.02,-.08]],[.29,.18,.19,.12,.045]);
+ [-1,1].forEach(function(sign){branch([[0,.74,0],[sign*.18,1.02,.02],[sign*.47,1.32,.08],[sign*.72,1.66,.12]],[.15,.13,.085,.035]);});
+ branch([[0,.92,0],[0,1.25,-.28],[0,1.62,-.55]],[.13,.09,.04]);
+ for(var i=0;i<5;i++){var a=i*6.283/5;branch([[Math.cos(a)*.34,.07,Math.sin(a)*.34],[Math.cos(a)*.19,.20,Math.sin(a)*.19],[0,.40,0]],[.045,.11,.12]);}
+ function crown(cx,cy,cz,r,seed){parts.push(v96Part(v96Dome,cx,cy,cz,r,r*1.08,r,shade));
+ for(var row=0;row<3;row++){var theta=[.40,.94,1.47][row],n=[5,9,10][row];for(var j=0;j<n;j++){var a=j*6.283/n+seed*.39+row*.26,normal=new T.Vector3(Math.sin(theta)*Math.cos(a),Math.cos(theta),Math.sin(theta)*Math.sin(a)),q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),normal);parts.push(v96Part(leaf,cx+normal.x*r*.87,cy+normal.y*r*.68,cz+normal.z*r*.87,r*.39,r*.16,r*.44,shade,q));}}
+ parts.push(v96Part(leaf,cx,cy+r*.76,cz,r*.30,r*.15,r*.30,shade));}
+ [[0,2.03,-.06,.73],[-.68,1.53,.16,.64],[.68,1.55,.16,.65],[0,1.54,-.52,.57],[0,1.38,.48,autumn?.49:.43]].forEach(function(c,i){crown(c[0],c[1],c[2],c[3],i);});
+ v96Mesh(g,v96Merge(wood),v96White,0,0,0,size,size,size);wood.forEach(function(p){p.geo.dispose();});
+ v96Mesh(g,v96Merge(parts),v96White,0,0,0,size,size,size);leaf.dispose();return g;
 }
-v124Specimen(-6.4,-1.8,1.30,12401,'autumn');
+v125Specimen(-6.4,-1.8,1.30,12401,'autumn');
 var v124Candidates=[[-5,4],[-5,-6],[5,-7],[-8,5],[-9,-5],[6,5]],v124Spot=v124Candidates.find(function(p){return !stage2RoadClear(p[0],p[1])&&!solidProps.some(function(o){return Math.hypot(o.x-p[0],o.z-p[1])<2;})&&Math.hypot(p[0]-1.35,p[1]+1.45)>5;})||[-8,5];
-v124Specimen(v124Spot[0],v124Spot[1],1.30,12402,'broad');
+v125Specimen(v124Spot[0],v124Spot[1],1.30,12402,'broad');
 var V15_woodBench=new T.MeshStandardMaterial({color:'#c36b0c',roughness:.49,metalness:.02});
 var V15_metal=new T.MeshStandardMaterial({color:'#07536a',metalness:.15,roughness:.46});
 var V15_lampGlass=new T.MeshStandardMaterial({color:'#ebd49d',emissive:'#d6a755',emissiveIntensity:night?.7:.20,roughness:.18,metalness:0});
@@ -960,7 +934,7 @@ $('visited').textContent=visited.size;
 var stage3Speed=0,stage3Arrived=-1;
 function stage3Go(i){switchMode('walk');var q=S[i],r=Math.hypot(q.x,q.z)||1,p=keepOnLand(q.x-q.x/r*3,q.z-q.z/r*3);moveTarget=new T.Vector3(p.x,.58,p.z);touchMarker.position.set(p.x,.72,p.z);touchMarker.visible=true;}
 function choose(i,modeChoice){i=(i+S.length)%S.length;selected=i;if(mode!=='tour')stage3Visit(i);var s=S[i];$('pc-index').textContent=('0'+(i+1)).slice(-2);$('pc-tag').textContent=GN[s.G]+' · '+(i+1)+' / '+S.length;$('pc-name').textContent=s.n;$('pc-desc').textContent=s.d;$('pc-link').href=s.u;pc.classList.add('visible');if(modeChoice==='focus'){switchMode('focus')}tone()}
-var v48PreviousMode='overview';function switchMode(m){if(window.__vIslands&&window.__vIslands.sailing)return;v48PreviousMode=mode;mode=m;window.__v92TourKey=null;if(v48PreviousMode!==m){targetZoom28=1;zoom28=1;}if(m!=='walk'){cinematic=-1;nearPanel.style.display='none';v35NearIndex=-1;v35Dismissed=-1;v80MiniHide();v80MiniDismissed=null;}root.className=m;document.body.classList.toggle('immersive',m==='walk'||m==='tour'||m==='focus');actor.g.visible=m==='walk'||m==='tour';touchMarker.visible=false;moveTarget=null;if(m==='overview'){selected=-1;pc.classList.remove('visible')}if(m==='walk'){if(v48PreviousMode==='overview'){var island=window.__vIslands?window.__vIslands.islands[window.__vIslands.active]:{x:0,z:0};var safe=window.__v91Navigation?window.__v91Navigation.recover(island.x-5.5,island.z-1.8):{x:island.x-2.8,z:island.z-3.5};actor.g.position.set(safe.x,.58,safe.z);camYaw=0;}else if(v48PreviousMode!=='walk'){camYaw=Math.atan2(camPos.x-look.x,camPos.z-look.z);}selected=-1;pc.classList.remove('visible');nearPanel.style.display='none';v35NearIndex=-1;v35Dismissed=-1;}if(m==='tour'){if(window.__vIslands)window.__vIslands.active=0;tourTimer=0;stage3Arrived=-1;window.stage3Paused=false;choose(0);if(v48PreviousMode==='overview')actor.g.position.set(-16,.58,2)}if(window.v48UpdateMode)window.v48UpdateMode(m);resize()}
+var v48PreviousMode='overview';function switchMode(m){if(window.__vIslands&&window.__vIslands.sailing)return;v48PreviousMode=mode;mode=m;window.__v92TourKey=null;if(v48PreviousMode!==m){targetZoom28=1;zoom28=1;}if(m!=='walk'){cinematic=-1;nearPanel.style.display='none';v35NearIndex=-1;v35Dismissed=-1;v80MiniHide();v80MiniDismissed=null;}root.className=m;v125TouchMode();document.body.classList.toggle('immersive',m==='walk'||m==='tour'||m==='focus');actor.g.visible=m==='walk'||m==='tour';touchMarker.visible=false;moveTarget=null;if(m==='overview'){selected=-1;pc.classList.remove('visible')}if(m==='walk'){if(v48PreviousMode==='overview'){var island=window.__vIslands?window.__vIslands.islands[window.__vIslands.active]:{x:0,z:0};var safe=window.__v91Navigation?window.__v91Navigation.recover(island.x-5.5,island.z-1.8):{x:island.x-2.8,z:island.z-3.5};actor.g.position.set(safe.x,.58,safe.z);camYaw=0;}else if(v48PreviousMode!=='walk'){camYaw=Math.atan2(camPos.x-look.x,camPos.z-look.z);}selected=-1;pc.classList.remove('visible');nearPanel.style.display='none';v35NearIndex=-1;v35Dismissed=-1;}if(m==='tour'){if(window.__vIslands)window.__vIslands.active=0;tourTimer=0;stage3Arrived=-1;window.stage3Paused=false;choose(0);if(v48PreviousMode==='overview')actor.g.position.set(-16,.58,2)}if(window.v48UpdateMode)window.v48UpdateMode(m);resize()}
 function next(n){choose((selected<0?0:selected+n+S.length)%S.length)}
 $('tour').onclick=function(){switchMode('tour')};$('walk').onclick=function(){switchMode('walk')};$('back').onclick=function(){switchMode('overview')};$('pc-close').onclick=function(){pc.classList.remove('visible');if(mode==='focus')switchMode('overview')};$('pc-prev').onclick=function(){next(-1);if(mode==='tour')tourTimer=0};$('pc-next').onclick=function(){next(1);if(mode==='tour')tourTimer=0};
 $('audio').onclick=function(){sound=!sound;this.textContent=sound?'🔊':'🔇';this.setAttribute('aria-label',sound?'효과음 끄기':'효과음 켜기');if(sound)tone()};
@@ -971,13 +945,13 @@ var map=$('map-panel');function setMap(v){map.classList.toggle('open',v)}$('map-
 function mapScaleX(){return Math.min(166/Math.max(1,...S.map(q=>Math.abs(q.x))),92/Math.max(1,...S.map(q=>Math.abs(q.z))))}function mapScaleZ(){return mapScaleX()}var pins=$('map-pins'),items=$('map-locations');pins.replaceChildren();items.replaceChildren();S.forEach(function(s,i){var x=220+s.x*mapScaleX(),y=135+s.z*mapScaleZ(),c=s.G==='R'?'#3f8062':s.G==='T'?'#cb8f4a':'#c47664';var ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'g'),circle=document.createElementNS(ns,'circle'),label=document.createElementNS(ns,'text');circle.setAttribute('cx',x);circle.setAttribute('cy',y);circle.setAttribute('r',8.6);circle.setAttribute('fill',c);circle.setAttribute('stroke','white');circle.setAttribute('stroke-width','2.2');label.setAttribute('x',x);label.setAttribute('y',y+3.4);label.setAttribute('text-anchor','middle');label.setAttribute('font-size','9');label.setAttribute('font-weight','bold');label.setAttribute('fill','white');label.textContent=(i+1);g.append(circle,label);g.style.cursor='pointer';g.addEventListener('click',function(){setMap(false);stage3Go(i)});pins.append(g);
 var b=document.createElement('button');b.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b>'+s.n;b.addEventListener('click',function(){setMap(false);stage3Go(i)});items.append(b)});
 // Pointer/touch controls, select buildings by 3D raycasting
-cv.style.setProperty('touch-action','none','important');cv.style.userSelect='none';
+function v125TouchMode(){var overview=mode==='overview';cv.style.setProperty('touch-action',overview?'pan-y':'none','important');root.style.setProperty('touch-action',overview?'pan-y':'none','important');}v125TouchMode();cv.style.userSelect='none';
 window.villageV32={fix:'touch-compositor-isolation',pixelRatio:Math.min(window.devicePixelRatio||1,3),nativeTouchBlocked:true};
 // V32: pointer handlers alone cannot suppress Android touch panning if CSS touch-action is pan-y.
 // Suppress only touches originating on the interactive 3D canvas; leave page scrolling elsewhere intact.
 ['touchstart','touchmove','touchend'].forEach(function(type){cv.addEventListener(type,function(e){if(mode==='walk'||mode==='tour'||mode==='focus'){if(e.cancelable)e.preventDefault()}},{passive:false,capture:true})});
-cv.addEventListener('contextmenu',function(e){e.preventDefault()});cv.addEventListener('pointerdown',function(e){e.preventDefault();if(pointer)return;pointer={x:e.clientX,y:e.clientY,time:performance.now(),id:e.pointerId,touch:e.pointerType==='touch'};drag=0;/* no pointer capture: avoid compositor layer reallocation on Android */});
-cv.addEventListener('pointermove',function(e){if(!pointer||e.pointerId!==pointer.id)return;e.preventDefault();var dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;drag+=Math.abs(dx)+Math.abs(dy);if(mode==='overview'){orbitAngle-=dx*.0052;setZoom28(targetZoom28*Math.exp(dy*.003))}else if(mode==='walk'){camYaw-=dx*.008;v70Pause=performance.now()+3500}else{orbitAngle-=dx*.0032}pointer.x=e.clientX;pointer.y=e.clientY});
+cv.addEventListener('contextmenu',function(e){e.preventDefault()});cv.addEventListener('pointerdown',function(e){if(mode!=='overview'||e.pointerType!=='touch')e.preventDefault();if(pointer)return;pointer={x:e.clientX,y:e.clientY,time:performance.now(),id:e.pointerId,touch:e.pointerType==='touch'};drag=0;/* no pointer capture: avoid compositor layer reallocation on Android */});
+cv.addEventListener('pointermove',function(e){if(!pointer||e.pointerId!==pointer.id)return;var dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;drag+=Math.abs(dx)+Math.abs(dy);if(mode==='overview'&&pointer.touch){if(Math.abs(dx)>Math.abs(dy))orbitAngle-=dx*.0052;}else if(mode==='overview'){e.preventDefault();orbitAngle-=dx*.0052;setZoom28(targetZoom28*Math.exp(dy*.003))}else if(mode==='walk'){camYaw-=dx*.008;v70Pause=performance.now()+3500}else{orbitAngle-=dx*.0032}pointer.x=e.clientX;pointer.y=e.clientY});
 function tapPick(e){var box=cv.getBoundingClientRect();mouse.x=((e.clientX-box.left)/box.width)*2-1;mouse.y=-((e.clientY-box.top)/box.height)*2+1;pickRay.setFromCamera(mouse,cam);var intersects=pickRay.intersectObjects(targets,true);if(intersects.length){var obj=intersects[0].object;while(obj&&!Number.isInteger(obj.userData.project))obj=obj.parent;if(obj){choose(obj.userData.project,mode==='overview'?'focus':undefined);return true}}return false}
 cv.addEventListener('pointerup',function(e){if(!pointer||e.pointerId!==pointer.id){return}e.preventDefault();var isTap=drag<=13;if(isTap){if(mode!=='walk'&&tapPick(e)){pointer=null;return}if(mode==='walk'){if(cinematic>=0){v35Dismissed=cinematic;cinematic=-1;nearPanel.style.display='none';}var rect=cv.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/rect.width)*2-1;mouse.y=1-((e.clientY-rect.top)/rect.height)*2;pickRay.setFromCamera(mouse,cam);if(pickRay.ray.intersectPlane(walkPlane,tapPoint)){var tx=tapPoint.x,tz=tapPoint.z;var island=window.__vIslands?window.__vIslands.islands[window.__vIslands.active]:{x:0,z:0};if(window.__vIslandTap?window.__vIslandTap(tx,tz):((tx-island.x)**2)/(50.4*50.4)+((tz-island.z)**2)/(32.8*32.8)<.98){var safeTap=window.__vIslandsKeep?window.__vIslandsKeep(tx,tz):keepOnLand(tx,tz);moveTarget=new T.Vector3(safeTap.x,.58,safeTap.z);touchMarker.position.set(safeTap.x,.72,safeTap.z);touchMarker.visible=true;}}}}pointer=null});
 
@@ -1102,7 +1076,7 @@ var zoom28=1,targetZoom28=1,pinch28=new Map(),pinchBase28=0,pinchZoom28=1,blockG
 function pinchDistance28(){var a=Array.from(pinch28.values());return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}
 function v62Anchor(){if(mode==='walk'){moveTarget=null;touchMarker.visible=false;}}
 function setZoom28(v){var next=Math.max(mode==='walk'?.65:.38,Math.min(mode==='walk'?5:2.6,v));if(Math.abs(next-targetZoom28)>1e-6){v62Anchor();targetZoom28=next;}}
-cv.addEventListener('pointerdown',function(e){if(e.pointerType!=='touch')return;pinch28.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}if(pinch28.size===2&&!blockGesture28){blockGesture28=true;pointer=null;moveTarget=null;touchMarker.visible=false;pinchBase28=Math.max(12,pinchDistance28());pinchZoom28=targetZoom28;v62Anchor();e.stopImmediatePropagation();e.preventDefault();}},true);
+cv.addEventListener('pointerdown',function(e){if(e.pointerType!=='touch'||mode==='overview')return;pinch28.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}if(pinch28.size===2&&!blockGesture28){blockGesture28=true;pointer=null;moveTarget=null;touchMarker.visible=false;pinchBase28=Math.max(12,pinchDistance28());pinchZoom28=targetZoom28;v62Anchor();e.stopImmediatePropagation();e.preventDefault();}},true);
 cv.addEventListener('pointermove',function(e){if(!pinch28.has(e.pointerId))return;pinch28.set(e.pointerId,{x:e.clientX,y:e.clientY});if(blockGesture28){if(pinch28.size>=2)setZoom28(pinchZoom28*Math.pow(pinchBase28/Math.max(12,pinchDistance28()),1.12));e.stopImmediatePropagation();e.preventDefault();}},true);
 function endPinch28(e){if(!pinch28.has(e.pointerId))return;pinch28.delete(e.pointerId);if(blockGesture28){pointer=null;e.stopImmediatePropagation();if(!pinch28.size)blockGesture28=false;}}
 window.addEventListener('pointerup',endPinch28,true);window.addEventListener('pointercancel',endPinch28,true);cv.addEventListener('lostpointercapture',endPinch28);window.addEventListener('blur',function(){pinch28.clear();blockGesture28=false;pointer=null;});
@@ -1369,24 +1343,24 @@ state.islands.forEach(function(it,i){if(i)makeIsland(it,i)});state.docks=state.i
 })();
  // COIN LAND interaction panel and embedded arcade launcher.
  var clUi=document.createElement('div');clUi.id='coinland-ui';
- clUi.innerHTML='<div id="coinland-near" aria-live="polite"><button id="coinland-near-close" type="button" aria-label="닫기">✕</button><span class="cl-kicker">COIN LAND · ARCADE</span><b id="coinland-ride-name">놀이기구</b><span>가까이 다가가 E 키 또는 버튼을 눌러 게임을 시작하세요.</span><div class="cl-near-actions"><button id="coinland-start" type="button">🎮 게임 시작하기</button><button id="coinland-dismiss" type="button">닫기</button></div></div><div id="coinland-game"><div class="cl-game-head"><b>COIN LAND ARCADE</b><button id="coinland-exit" type="button">✕ 나가기</button></div><iframe id="coinland-frame" title="COIN LAND 아케이드 게임" allow="autoplay"></iframe></div>';
+ clUi.innerHTML='<div id="coinland-near" aria-live="polite"><span class="cl-kicker">COIN LAND · ARCADE</span><b id="coinland-ride-name">놀이기구</b><span>가까이 다가가 E 키 또는 버튼을 눌러 게임을 시작하세요.</span><div class="cl-near-actions"><button id="coinland-start" type="button">🎮 게임 시작하기</button><button id="coinland-dismiss" type="button">닫기</button></div></div><div id="coinland-game"><div class="cl-game-head"><b>COIN LAND ARCADE</b><button id="coinland-exit" type="button">✕ 나가기</button></div><iframe id="coinland-frame" title="COIN LAND 아케이드 게임" allow="autoplay"></iframe></div>';
  root.appendChild(clUi);
- var clStyle=document.createElement('style');clStyle.textContent='#coinland-ui{position:absolute;inset:0;z-index:95;pointer-events:none;font-family:inherit}#coinland-near{display:none;position:absolute;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(340px,calc(100% - 24px));padding:15px 17px 16px;border:2px solid #f7ce55;border-radius:19px;background:linear-gradient(145deg,#24165feF,#4b2678f2);color:#fff;box-shadow:0 12px 35px #0007;text-align:center;pointer-events:auto}#coinland-near.show{display:grid;gap:5px}#coinland-near .cl-kicker{font-size:10px;letter-spacing:.15em;color:#ffe18b}#coinland-near b{font-size:21px;color:#ffd43b}#coinland-near span:not(.cl-kicker){font-size:12px;color:#f8e9c5}#coinland-near .cl-near-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px}#coinland-start,#coinland-exit{border:0;border-radius:24px;padding:11px 18px;background:#ffd43b;color:#352052;font-weight:900;font-size:15px}#coinland-dismiss{border:1px solid #a594cf;border-radius:24px;padding:11px 16px;background:#ffffff14;color:#fff;font-weight:800;font-size:14px}#coinland-near-close{position:absolute;right:10px;top:10px;width:32px;height:32px;border:1px solid #a594cf;border-radius:999px;background:#ffffff16;color:#fff;font-weight:900;font-size:15px;display:grid;place-items:center;padding:0}#coinland-game{display:none;position:absolute;inset:0;background:#120c2b;pointer-events:auto}#coinland-game.show{display:flex;flex-direction:column}.cl-game-head{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:5px 12px;background:#24165f;color:#ffd43b}.cl-game-head button{margin:0;padding:7px 14px}#coinland-frame{border:0;display:block;width:100%;height:calc(100% - 48px);background:#21154e}';
+ var clStyle=document.createElement('style');clStyle.textContent='#coinland-ui{position:absolute;inset:0;z-index:95;pointer-events:none;font-family:inherit}#coinland-near{display:none;position:absolute;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(340px,calc(100% - 24px));padding:15px 17px 16px;border:2px solid #f7ce55;border-radius:19px;background:linear-gradient(145deg,#24165feF,#4b2678f2);color:#fff;box-shadow:0 12px 35px #0007;text-align:center;pointer-events:auto}#coinland-near.show{display:grid;gap:5px}#coinland-near .cl-kicker{font-size:10px;letter-spacing:.15em;color:#ffe18b}#coinland-near b{font-size:21px;color:#ffd43b}#coinland-near span:not(.cl-kicker){font-size:12px;color:#f8e9c5}#coinland-near .cl-near-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px}#coinland-start,#coinland-exit{border:0;border-radius:24px;padding:11px 18px;background:#ffd43b;color:#352052;font-weight:900;font-size:15px}#coinland-dismiss{border:1px solid #a594cf;border-radius:24px;padding:8px 12px;min-height:44px;min-width:54px;align-self:center;background:#ffffff14;color:#fff;font-weight:700;font-size:13px}#coinland-near-close{position:absolute;right:10px;top:10px;width:32px;height:32px;border:1px solid #a594cf;border-radius:999px;background:#ffffff16;color:#fff;font-weight:900;font-size:15px;display:grid;place-items:center;padding:0}#coinland-game{display:none;position:absolute;inset:0;background:#120c2b;pointer-events:auto}#coinland-game.show{display:flex;flex-direction:column}.cl-game-head{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:5px 12px;background:#24165f;color:#ffd43b}.cl-game-head button{margin:0;padding:7px 14px}#coinland-frame{border:0;display:block;width:100%;height:calc(100% - 48px);background:#21154e}';
  document.head.appendChild(clStyle);
- var clNear=clUi.querySelector('#coinland-near'),clName=clUi.querySelector('#coinland-ride-name'),clStart=clUi.querySelector('#coinland-start'),clNearClose=clUi.querySelector('#coinland-near-close'),clDismissBtn=clUi.querySelector('#coinland-dismiss'),clGame=clUi.querySelector('#coinland-game'),clFrame=clUi.querySelector('#coinland-frame'),clExit=clUi.querySelector('#coinland-exit'),clCurrent=-1,clDismiss=-1;
+ var clNear=clUi.querySelector('#coinland-near'),clName=clUi.querySelector('#coinland-ride-name'),clStart=clUi.querySelector('#coinland-start'),clDismissBtn=clUi.querySelector('#coinland-dismiss'),clGame=clUi.querySelector('#coinland-game'),clFrame=clUi.querySelector('#coinland-frame'),clExit=clUi.querySelector('#coinland-exit'),clCurrent=-1,clDismiss=-1;
  function clHidePrompt(){if(clCurrent>=0)clDismiss=clCurrent;clNear.classList.remove('show');}
- function clOpen(){if(clCurrent<0)return;clFrame.src='./assets/coinland-arcade.html?game='+clCurrent;clNear.classList.remove('show');clGame.classList.add('show');}
+ function clOpen(){if(clCurrent<0||!clNear.classList.contains('show')||mode!=='walk'||state.active!==5||state.sailing)return;clFrame.src='./assets/coinland-arcade.html?game='+clCurrent;clNear.classList.remove('show');clGame.classList.add('show');}
  function clClose(){clGame.classList.remove('show');clFrame.src='about:blank';clDismiss=clCurrent;clCurrent=-1;}
- clStart.addEventListener('click',clOpen);clExit.addEventListener('click',clClose);clNearClose.addEventListener('click',clHidePrompt);clDismissBtn.addEventListener('click',clHidePrompt);
- window.addEventListener('keydown',function(e){if((e.key==='e'||e.key==='E'||e.key==='Enter')&&clCurrent>=0&&!clGame.classList.contains('show')&&mode==='walk'&&state.active===5){e.preventDefault();clOpen();}},true);
+ clStart.addEventListener('click',clOpen);clExit.addEventListener('click',clClose);clDismissBtn.addEventListener('click',clHidePrompt);
+ window.addEventListener('keydown',function(e){if((e.key==='e'||e.key==='E'||e.key==='Enter')&&clCurrent>=0&&clNear.classList.contains('show')&&!clGame.classList.contains('show')&&mode==='walk'&&state.active===5){e.preventDefault();clOpen();}},true);
  window.__coinLandUpdate=function(px,pz){
-  if(mode!=='walk'||state.active!==5||state.sailing||clGame.classList.contains('show')){clNear.classList.remove('show');return;}
+  if(mode!=='walk'||state.active!==5||state.sailing||clGame.classList.contains('show')){clNear.classList.remove('show');clCurrent=-1;if(state.active!==5||state.sailing)clDismiss=-1;return;}
   var rideList=Array.isArray(state.coinLandRides)?state.coinLandRides:[];
   var rideIsland=state.islands&&state.islands[5];
   if(!rideIsland||!rideList.length){clNear.classList.remove('show');clCurrent=-1;return;}
-  var best=null,dist=1e9;rideList.forEach(function(r){var d=Math.hypot(px-(rideIsland.x+r.x),pz-(rideIsland.z+r.z));if(d<dist){dist=d;best=r;}});
+  var best=null,dist=1e9;rideList.forEach(function(r){var rp=world(rideIsland,r.x,r.z);var d=Math.hypot(px-rp.x,pz-rp.z);if(d<dist){dist=d;best=r;}});
   if(best&&dist<5.2){clCurrent=best.id;clName.textContent=best.name;if(clDismiss!==best.id)clNear.classList.add('show');else clNear.classList.remove('show');}
-  else{clNear.classList.remove('show');if(dist>7||!best)clDismiss=-1;}
+  else{clNear.classList.remove('show');clCurrent=-1;if(dist>7||!best)clDismiss=-1;}
  };
 
  // Dock approach and boarding UI.
@@ -1548,6 +1522,6 @@ var __v31Frames=0;setInterval(function(){
  if(v30StallTicks===3){v30RecoverScene('frame-watchdog');}
  if(v30StallTicks>=6){v30StallTicks=0;stage4Last=0;try{if(!renderer.getContext().isContextLost()){v30RestoreTextures();renderer.render(scene,cam);v30FrameCount++}}catch(e){console.warn('Watchdog render retry failed',e)}}
 },2000);
-cv.style.touchAction='none';cv.style.transition='none';cv.style.filter='none';$('loading-world').classList.add('off');render();
+v125TouchMode();cv.style.transition='none';cv.style.filter='none';$('loading-world').classList.add('off');render();
 }catch(e){console.error('Village initialization failed',e);var l=document.getElementById('loading-world');if(l){l.textContent='3D 마을을 불러오지 못했습니다. 화면을 눌러 다시 시도하세요.';l.classList.remove('off');l.style.pointerEvents='auto';l.onclick=function(){location.reload()};}}
 })();
