@@ -208,44 +208,30 @@ var v96Trunks=[false,true].map(function(pine){var p=[];v96Branch(p,[0,.06,0],[0,
 // not procedural approximations. The V93-style grass, stones and flowers remain at each base.
 var v99TreeAssetCounts={round_tree_green:0,pine_tree:0,round_tree_autumn:0,fallback:0};
 // V15 tree renderer: same three embedded GLB assets, with the reference's scale and fallback silhouette.
-var V15_treeLeaves=['#399b51','#61b75d','#d98a2e','#e7aa46','#28896a','#7ebe4e'].map(function(c){
- return new T.MeshStandardMaterial({color:c,roughness:.82,metalness:0,flatShading:false});
-});
-var V15_treeWood=new T.MeshStandardMaterial({color:'#815438',roughness:.88});
+var V15_treeWood=new T.MeshStandardMaterial({color:'#9b632b',roughness:.92,metalness:0});
+var V121_leafPal={
+ broad:['#49be33','#6cda35','#8df14f','#58c73a'],
+ pine:['#28b65a','#41d56b','#72ef7a'],
+ autumn:['#ef7d12','#f7a226','#ffd74c','#ffb35c']
+};
+function V121_mat(c){return new T.MeshStandardMaterial({color:c,roughness:.86,metalness:0,flatShading:false});}
+var V121_broadMats=V121_leafPal.broad.map(V121_mat),V121_pineMats=V121_leafPal.pine.map(V121_mat),V121_autumnMats=V121_leafPal.autumn.map(V121_mat);
+function V121_pick(arr,n){return arr[((n%arr.length)+arr.length)%arr.length];}
+function V121_petal(g,mat,x,y,z,sx,sy,sz,rx,ry,rz){var m=new T.Mesh(v96Unit,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(rx||0,ry||0,rz||0);m.castShadow=!mobile;g.add(m);return m;}
+function V121_broadCluster(g,seed,x,y,z,s,autumn){var mats=autumn?V121_autumnMats:V121_broadMats;var ball=new T.Mesh(v96Dome,V121_pick(mats,seed));ball.position.set(x,y,z);ball.scale.set(.92*s,.86*s,.92*s);ball.castShadow=!mobile;g.add(ball);var topCols=[V121_pick(mats,seed+1),V121_pick(mats,seed+2),V121_pick(mats,seed+3),V121_pick(mats,seed+4),V121_pick(mats,seed+5)];for(var i=0;i<5;i++){var a=i*Math.PI*2/5;V121_petal(g,topCols[i],x+Math.cos(a)*.24*s,y+.28*s,z+Math.sin(a)*.24*s,.33*s,.10*s,.33*s,0,(a*.25)+(seed*.1),0);}V121_petal(g,V121_pick(mats,seed+6),x,y+.33*s,z,.28*s,.10*s,.28*s,0,0,0);}
+function V121_makePine(g,size,id){var trunk=new T.Mesh(new T.CylinderGeometry(.15*size,.21*size,1.22*size,14),V15_treeWood);trunk.position.y=.60*size;trunk.castShadow=!mobile;g.add(trunk);var layers=[[0,1.78,.94],[0,1.22,1.14],[0,.67,1.34]];for(var i=0;i<layers.length;i++){var lay=layers[i],m=new T.Mesh(v96Pine,V121_pick(V121_pineMats,id+i));m.position.set(lay[0],lay[1]*size,0);m.scale.set(lay[2]*size,lay[2]*size*(i===0?1.05:1.0),lay[2]*size);m.castShadow=!mobile;g.add(m);}var tip=new T.Mesh(new T.ConeGeometry(.22*size,.55*size,16),V121_pick(V121_pineMats,id+7));tip.position.y=2.18*size;tip.castShadow=!mobile;g.add(tip);}
+function V121_makeBroad(g,size,id,autumn){var trunk=new T.Mesh(new T.CylinderGeometry(.17*size,.26*size,1.25*size,14),V15_treeWood);trunk.position.y=.63*size;trunk.castShadow=!mobile;g.add(trunk);var limbMat=V15_treeWood;[[0,.98,0,-.32,1.38,-.10],[0,1.02,0,.36,1.36,-.08],[0,1.10,0,0,1.52,.22]].forEach(function(b,bi){var a=new T.Vector3(b[0]*size,b[1]*size,b[2]*size),c=new T.Vector3(b[3]*size,b[4]*size,b[5]*size),delta=c.clone().sub(a),mid=a.clone().add(c).multiplyScalar(.5),geo=new T.CylinderGeometry((.05-bi*.006)*size,(.09-bi*.01)*size,delta.length(),10),q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize()),mesh=new T.Mesh(geo,limbMat);mesh.position.copy(mid);mesh.quaternion.copy(q);mesh.castShadow=!mobile;g.add(mesh);});
+ V121_broadCluster(g,id,0,1.88*size,0,.98*size,autumn);
+ V121_broadCluster(g,id+2,-.62*size,1.58*size,.06*size,.82*size,autumn);
+ V121_broadCluster(g,id+4,.62*size,1.60*size,.10*size,.84*size,autumn);
+ V121_broadCluster(g,id+6,0,1.50*size,-.54*size,.74*size,autumn);
+}
 function v96TreeModel(parent,x,z,size,id,type,y){
- var g=new T.Group();g.position.set(x,y,z);parent.add(g);
- // Keep the decorative grass disk, stones and flowers on the ground group itself.
- // If attached to the GLB child, the GLB's axis correction rotates the base upright.
- v93TreeBase(g,size,id);
- var kind=type===0?'pine_tree':(type===2?'round_tree_autumn':'round_tree_green');
- var model=v10Make(kind,size*(kind==='pine_tree'?1.38:1.22));
- if(model){
-  // Randomize yaw on the parent group so the tree stays upright.
-  g.rotation.y=id*.73;
-  model.traverse(function(o){if(o&&o.isMesh){o.castShadow=!mobile;o.receiveShadow=!mobile;}});
-  g.add(model);
-  v99TreeAssetCounts[kind]++;
- }else{
-  // Safe fallback is confined to this tree group; terrain and other scene objects are untouched.
-  var isPine=type===0,autumn=type===2;
-  var trunk=new T.Mesh(new T.CylinderGeometry(.135*size,.205*size,1.24*size,11),V15_treeWood);
-  trunk.position.y=.62*size;trunk.castShadow=!mobile;g.add(trunk);
-  if(isPine){
-   for(var j=0;j<3;j++){
-    var layer=new T.Mesh(new T.ConeGeometry((.77-j*.11)*size,(1.23-j*.10)*size,14),V15_treeLeaves[j%2?4:0]);
-    layer.position.y=(1.31+j*.45)*size;layer.rotation.y=id*.18+j*.3;layer.castShadow=!mobile;g.add(layer);
-   }
-  }else{
-   for(var j=0;j<7;j++){
-    var angle=j*Math.PI*2/7,rad=j<5?.50:.22;
-    var ball=new T.Mesh(new T.SphereGeometry((.48+(j%3)*.06)*size,14,11),V15_treeLeaves[autumn?2+(j%2):(id+j)%V15_treeLeaves.length]);
-    ball.position.set(Math.cos(angle)*rad*size,(1.69+(j%3)*.21)*size,Math.sin(angle)*rad*size*.73);
-    ball.scale.y=.88;ball.castShadow=!mobile;g.add(ball);
-   }
-  }
-  v99TreeAssetCounts.fallback++;
- }
- var shade=new T.Mesh(new T.CircleGeometry(.62*size,20),new T.MeshBasicMaterial({color:'#235b35',transparent:true,opacity:.14,depthWrite:false,side:T.DoubleSide}));
+ var g=new T.Group();g.position.set(x,y,z);parent.add(g);v93TreeBase(g,size,id);g.rotation.y=id*.53;
+ if(type===0){V121_makePine(g,size,id);v99TreeAssetCounts.pine_tree++;}
+ else if(type===2){V121_makeBroad(g,size,id,true);v99TreeAssetCounts.round_tree_autumn++;}
+ else {V121_makeBroad(g,size,id,false);v99TreeAssetCounts.round_tree_green++;}
+ var shade=new T.Mesh(new T.CircleGeometry(.70*size,22),new T.MeshBasicMaterial({color:'#235b35',transparent:true,opacity:.14,depthWrite:false,side:T.DoubleSide}));
  shade.rotation.x=-Math.PI/2;shade.position.y=.037;g.add(shade);
  return g;
 }
@@ -1073,11 +1059,11 @@ if(!window.__v109DailyInfoLoaded){
  var v109AppBase=v109ScriptUrl?new URL('../../',v109ScriptUrl):new URL('./',document.baseURI);
  var v109InfoCss=document.createElement('link');
  v109InfoCss.rel='stylesheet';
- v109InfoCss.href=new URL('assets/css/daily-info-npc.css?v=120',v109AppBase).href;
+ v109InfoCss.href=new URL('assets/css/daily-info-npc.css?v=121',v109AppBase).href;
  v109InfoCss.onerror=function(){console.error('[COIN LAND] Daily info CSS failed:',v109InfoCss.href);};
  document.head.appendChild(v109InfoCss);
  var v109InfoScript=document.createElement('script');
- v109InfoScript.src=new URL('assets/js/daily-info-npc.js?v=120',v109AppBase).href;
+ v109InfoScript.src=new URL('assets/js/daily-info-npc.js?v=121',v109AppBase).href;
  v109InfoScript.async=false;
  v109InfoScript.onerror=function(){
   console.error('[COIN LAND] Daily info JS failed:',v109InfoScript.src);
