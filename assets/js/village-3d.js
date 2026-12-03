@@ -166,29 +166,63 @@ var boats=[];for(var j=0;j<3;j++){var a=1+j*2.14;var b=new T.Group();scene.add(b
 var roofColors=['#5a8fe0','#30b1ba','#ff9c49','#7c8fe8','#4f7fca'];
 var leaves=['#4c9861','#74b56c','#3da5ad','#f0a44a','#5fb6cc','#9dca59'];
 var matsLeaf=leaves.map(function(c){return M(c)}),trunk=M('#805131');
-// V15 physically shaded trees: dark layered crowns, rounded volume and varied silhouettes.
-var V15_leaves=['#399b51','#61b75d','#d98a2e','#e7aa46','#28896a','#7ebe4e'].map(function(c){return new T.MeshStandardMaterial({color:c,roughness:.82,metalness:0,flatShading:false})});
-var V15_wood=v90Bark;V15_leaves.forEach(function(m){v90Material(m,'leaf',.065)});
+// V93 tree style refresh: unify every island tree to the plush rounded look from the reference shots,
+// with a bright grass base, stones, mini grass tufts and small flowers around the trunk.
+var V15_leaves=['#99cb5d','#b8d46a','#65b5bd','#a9c2ac','#d0ba85','#f49b39','#f5c89d','#7ec78a'].map(function(c){
+ return new T.MeshStandardMaterial({color:c,roughness:.9,metalness:0,flatShading:false});
+});
+var V15_wood=v90Bark;V15_leaves.forEach(function(m){v90Material(m,'leaf',.055)});
+var V93_grassDisk=new T.MeshStandardMaterial({color:'#9fdd36',roughness:.96,metalness:0});
+var V93_detailStone=M('#bcc2c8');
+var V93_detailStem=M('#66a93b');
+var V93_detailFlower=[M('#fff8f0'),M('#ffe273'),M('#f6a4c2'),M('#ffd678')];
 var solidProps=[{x:-6.5,z:-5,r:.43},{x:6.5,z:-5,r:.43},{x:-6.5,z:5,r:.43},{x:6.5,z:5,r:.43},{x:-19.2,z:2,r:.19},{x:-14.8,z:2,r:.19}];
-function tree(x,z,size,id,type){
- solidProps.push({x:x,z:z,r:Math.max(.18,size*.24)});
- var g=new T.Group();g.position.set(x,.555,z);scene.add(g);v90Canopies.push({x:x,z:z,size:size,id:id,pine:type===0});
- var isPine=type===0,autumn=(id%7===0),mat0=V15_leaves[autumn?2:(id%V15_leaves.length)];
- var base=new T.Mesh(new T.CylinderGeometry(.135*size,.205*size,1.24*size,11),V15_wood);base.position.y=.62*size;base.castShadow=!mobile;g.add(base);
- if(isPine){
-   for(var j=0;j<3;j++){
-     var layer=new T.Mesh(new T.ConeGeometry((.77-j*.11)*size,(1.23-j*.10)*size,14),V15_leaves[j%2?4:0]);
-     layer.position.y=(1.31+j*.45)*size;layer.rotation.y=id*.18+j*.3;layer.castShadow=!mobile;g.add(layer);
-   }
- }else{
-   for(var j=0;j<7;j++){
-     var angle=j*Math.PI*2/7,rad=j<5?.50:.22;
-     var ball=new T.Mesh(new T.SphereGeometry((.48+(j%3)*.06)*size,14,11),V15_leaves[autumn?2+(j%2):(id+j)%V15_leaves.length]);
-     ball.position.set(Math.cos(angle)*rad*size,(1.69+(j%3)*.21)*size,Math.sin(angle)*rad*size*.73);
-     ball.scale.y=.88;ball.castShadow=!mobile;g.add(ball);
-   }
+function v93GrassTuft(parent,x,z,s){
+ for(var i=0;i<5;i++){
+  var a=(-.8+i*.4),h=s*(.16+(i%2)*.03),blade=new T.Mesh(new T.ConeGeometry(.03*s,h,5),V93_detailStem);
+  blade.position.set(x+Math.sin(a)*.04*s,.06+h/2,z+Math.cos(a)*.04*s);blade.rotation.z=.18*Math.sin(a*3);blade.castShadow=!mobile;parent.add(blade);
  }
- var shade=new T.Mesh(new T.CircleGeometry(.62*size,20),new T.MeshBasicMaterial({color:'#235b35',transparent:true,opacity:.14,depthWrite:false,side:T.DoubleSide}));
+}
+function v93Flower(parent,x,z,s,mat){
+ var stem=new T.Mesh(new T.CylinderGeometry(.012*s,.014*s,.12*s,5),V93_detailStem);stem.position.set(x,.11*s,z);parent.add(stem);
+ var petal=new T.Mesh(new T.SphereGeometry(.052*s,7,6),mat);petal.position.set(x,.18*s,z);petal.scale.y=.8;petal.castShadow=!mobile;parent.add(petal);
+}
+function v93TreeBase(g,size,id){
+ var disk=new T.Mesh(new T.CylinderGeometry(.56*size,.60*size,.05,18),V93_grassDisk);disk.position.y=.025;disk.receiveShadow=!mobile;g.add(disk);
+ var ringCount=3+(id%2),rockOffsets=[[ -.22,.12],[.2,.07],[.02,-.24],[.18,-.2]];
+ for(var r=0;r<ringCount;r++){
+  var ro=rockOffsets[r],stone=new T.Mesh(new T.SphereGeometry((.06+(r%2)*.014)*size,7,6),V93_detailStone);
+  stone.position.set(ro[0]*size,.055,ro[1]*size);stone.scale.y=.72;stone.castShadow=!mobile;g.add(stone);
+ }
+ var tuftOffsets=[[.23,.19],[-.26,.11],[.05,-.28]];
+ for(var t=0;t<tuftOffsets.length;t++)v93GrassTuft(g,tuftOffsets[t][0]*size,tuftOffsets[t][1]*size,1.2*size);
+ var flowerOffsets=[[.29,-.02],[-.08,.27],[-.28,-.02],[.08,.30]];
+ for(var f=0;f<flowerOffsets.length;f++)v93Flower(g,flowerOffsets[f][0]*size,flowerOffsets[f][1]*size,size*1.05,V93_detailFlower[(id+f)%V93_detailFlower.length]);
+}
+function tree(x,z,size,id,type){
+ solidProps.push({x:x,z:z,r:Math.max(.24,size*.27)});
+ var g=new T.Group();g.position.set(x,.555,z);scene.add(g);v90Canopies.push({x:x,z:z,size:size,id:id,pine:type===0});
+ var isPine=type===0, autumn=(id%7===0), trunkH=(isPine?1.35:1.18)*size;
+ var trunk=new T.Mesh(new T.CylinderGeometry(.16*size,.22*size,trunkH,10),V15_wood);trunk.position.y=trunkH/2+.03;trunk.castShadow=!mobile;g.add(trunk);
+ v93TreeBase(g,size,id);
+ if(isPine){
+  var pineCols=[V15_leaves[2],V15_leaves[0],V15_leaves[1]];
+  for(var j=0;j<3;j++){
+   var layer=new T.Mesh(new T.ConeGeometry((.62-j*.08)*size,(.84-j*.03)*size,16),pineCols[j%pineCols.length]);
+   layer.position.y=(1.05+j*.42)*size;layer.rotation.y=id*.21+j*.17;layer.castShadow=!mobile;g.add(layer);
+   var scallop=new T.Mesh(new T.SphereGeometry((.34-j*.02)*size,10,8),pineCols[(j+1)%pineCols.length]);
+   scallop.position.set(0,(.88+j*.42)*size,0);scallop.scale.y=.42;scallop.castShadow=!mobile;g.add(scallop);
+  }
+ }else{
+  var palette=autumn?[V15_leaves[5],V15_leaves[6],V15_leaves[4]]:[V15_leaves[id%4],V15_leaves[(id+1)%5],V15_leaves[(id+2)%5]];
+  var puffs=[[-.34,1.22,-.06,.46],[.34,1.24,.03,.42],[-.12,1.48,.25,.41],[.16,1.53,-.24,.40],[-.02,1.78,.02,.47],[-.47,1.50,.18,.29],[.47,1.47,.16,.28]];
+  for(var j=0;j<puffs.length;j++){
+   var puff=puffs[j],ball=new T.Mesh(new T.SphereGeometry(puff[3]*size,14,11),palette[j%palette.length]);
+   ball.position.set(puff[0]*size,puff[1]*size,puff[2]*size);
+   ball.scale.set(1.08,.86,1);ball.castShadow=!mobile;g.add(ball);
+  }
+ }
+ var shade=new T.Mesh(new T.CircleGeometry(.66*size,24),new T.MeshBasicMaterial({color:'#235b35',transparent:true,opacity:.13,depthWrite:false,side:T.DoubleSide}));
  shade.rotation.x=-Math.PI/2;shade.position.y=.037;g.add(shade);
  return g;
 }
@@ -232,9 +266,25 @@ for(var bi=0;bi<90;bi++){
  if(Math.hypot(bx-1.35,bz+1.45)<6.4||stage2RoadClear(bx,bz))continue;
  if(bi%3===0)bench(bx,bz,bi*.73);
 }
-// Decorative flower patches beside walking trails
-var flowers=new T.Group();scene.add(flowers);var geom=new T.IcosahedronGeometry(.082,0);var colors=['#fff0a8','#f6a8b8','#ffbf68','#9bc8ff','#fffbe8','#d6b3ff'];var flowerMaterial=colors.map(function(c){return M(c)});
-for(var j=0;j<(stage4Low?160:280);j++){var x=(rng(j+2000)*2-1)*45,z=(rng(j+1700)*2-1)*29;if(x*x/2500+z*z/1050>1||stage2RoadClear(x,z,.2))continue;if(POS.some(function(p){return Math.hypot(x-p[0],z-p[1])<3.8}))continue;var f=new T.Mesh(geom,flowerMaterial[j%6]);f.position.set(x,.65,z);flowers.add(f)}
+// Decorative ground clusters beside walking trails, aligned to the updated tree-base style.
+var flowers=new T.Group();scene.add(flowers);
+function v93GroundCluster(parent,x,z,seed,scale){
+ var g=new T.Group();g.position.set(x,.58,z);parent.add(g);
+ var n=3+seed%4;
+ for(var i=0;i<n;i++){
+  var a=i*2.399963,r=(.08+.06*(i%2))*scale,xx=Math.cos(a)*(.11+i*.04)*scale,zz=Math.sin(a)*(.11+i*.04)*scale;
+  var stem=new T.Mesh(new T.CylinderGeometry(.010*scale,.013*scale,.13*scale,5),V93_detailStem);stem.position.set(xx,.065*scale,zz);g.add(stem);
+  var bloom=new T.Mesh(new T.SphereGeometry(r,7,6),V93_detailFlower[(seed+i)%V93_detailFlower.length]);bloom.position.set(xx,.15*scale,zz);bloom.scale.y=.82;g.add(bloom);
+ }
+ if(seed%3===0){
+  var tuft=new T.Group();g.add(tuft);v93GrassTuft(tuft,.12*scale,-.06*scale,scale*.95);v93GrassTuft(tuft,-.10*scale,.08*scale,scale*.8);
+ }
+ if(seed%4===0){
+  var peb=new T.Mesh(new T.SphereGeometry(.055*scale,7,6),V93_detailStone);peb.position.set(-.18*scale,.04,.03*scale);peb.scale.y=.68;g.add(peb);
+ }
+ return g;
+}
+for(var j=0;j<(stage4Low?120:230);j++){var x=(rng(j+2000)*2-1)*45,z=(rng(j+1700)*2-1)*29;if(x*x/2500+z*z/1050>1||stage2RoadClear(x,z,.2))continue;if(POS.some(function(p){return Math.hypot(x-p[0],z-p[1])<3.8}))continue;v93GroundCluster(flowers,x,z,j,.9+.25*rng(j+3500));}
 // Distinctive business buildings for each project (all bespoke low-poly primitives)
 function logoSprite(s,label){var c=document.createElement('canvas');c.width=512;c.height=125;var x=c.getContext('2d');x.fillStyle='#fff9e8';x.beginPath();x.roundRect(5,5,502,114,22);x.fill();x.strokeStyle='#6f8262';x.lineWidth=7;x.stroke();x.fillStyle='#344936';var z=45;x.font='bold '+z+'px NanumSquare, Apple SD Gothic Neo, Malgun Gothic, sans-serif';while(x.measureText(label).width>460&&z>22){z-=2;x.font='bold '+z+'px NanumSquare, Apple SD Gothic Neo, Malgun Gothic, sans-serif'}x.textAlign='center';x.textBaseline='middle';x.fillText(label,256,65);var tx=new T.CanvasTexture(c),sp=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.1,depthTest:true,depthWrite:true,side:T.FrontSide,toneMapped:false}));sp.scale.set(3.35,.84,1);s.add(sp);return sp}
 function front(g,roof){var upper=cone(g,1.7,1.1,M(roof),0,2.55,0,4);upper.rotation.y=Math.PI/4;return upper}
