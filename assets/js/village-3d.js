@@ -1223,8 +1223,26 @@ var v62OriginalChildren=new Set(scene.children);try{(function(){
  function makeIsland(it,idx){var g=new T.Group();g.position.set(it.x,0,it.z);scene.add(g);it.props=[];
  function terrain(f,h,y,color){var sh=new T.Shape();for(var j=0;j<40;j++){var a=j*Math.PI/20,r=1+.035*Math.sin(a*5+idx);var x=Math.cos(a)*it.rx*f*r,z=Math.sin(a)*it.rz*f*r;j?sh.lineTo(x,z):sh.moveTo(x,z);}sh.closePath();var geo=new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});geo.rotateX(Math.PI/2);var mesh=new T.Mesh(geo,M(color));mesh.position.y=y;g.add(mesh);}
  terrain(1.04,1.25,.05,'#687d79');terrain(1,.28,.32,'#efd8a0');terrain(.96,.24,.58,'#70b94b');
- for(var j=0;j<3;j++){var x=(j-1)*it.rx*.38,z=-it.rz*.32,h=(idx===3?13:8)+j*2;var m=cone(g,5+j*1.1,h,M(j%2?'#648b69':'#4d805a'),x,.58+h/2,z,7);m.rotation.y=j;cone(g,2.4,h*.35,M('#a8b6a8'),x,.58+h*.82,z,7);it.props.push({x:x,z:z,r:5+j*1.1});}
- for(var j=0;j<6;j++){var a=j*2.4,x=Math.cos(a)*it.rx*.68,z=Math.sin(a)*it.rz*.65;if(z>5&&Math.abs(x)<4)continue;v96TreeModel(g,x,z,1.05,j+idx*6,j%4===0?0:(j%4===1?2:1),.58);it.props.push({x:x,z:z,r:.43});}
+ if(idx===5){
+  // COIN LAND: remove the oversized mountain cones and replace them with a landscaped tree belt.
+  // Trees are placed around the outer perimeter, leaving the midway, ride entrances and pier approach open.
+  var coinTreeSpots=[
+   [30.2,0],[27.3,7.2],[26.4,11.0],[23.8,14.4],[18.6,16.0],[15.4,19.3],
+   [10.6,21.0],[-9.9,19.7],[-15.6,19.5],[-19.5,16.8],[-22.3,13.5],
+   [-27.2,11.3],[-28.2,7.4],[-28.9,3.7],[-31.5,0],[-29.3,-3.7],
+   [-27.8,-7.3],[-27.3,-11.4],[-22.6,-13.7],[-19.2,-16.5],[-15.7,-19.7],
+   [-5.2,-21.4],[0,-22.7],[10.4,-20.6],[15.6,-19.5],[18.7,-16.1],
+   [23.5,-14.2],[26.9,-11.2],[27.2,-7.2],[30.4,-3.9]
+  ];
+  coinTreeSpots.forEach(function(p,j){
+   var x=p[0],z=p[1],scale=.92+(j%4)*.10;
+   v96TreeModel(g,x,z,scale,j+idx*40,j%5===0?0:(j%5===1?2:1),.58);
+   it.props.push({x:x,z:z,r:.55});
+  });
+ }else{
+  for(var j=0;j<3;j++){var x=(j-1)*it.rx*.38,z=-it.rz*.32,h=(idx===3?13:8)+j*2;var m=cone(g,5+j*1.1,h,M(j%2?'#648b69':'#4d805a'),x,.58+h/2,z,7);m.rotation.y=j;cone(g,2.4,h*.35,M('#a8b6a8'),x,.58+h*.82,z,7);it.props.push({x:x,z:z,r:5+j*1.1});}
+  for(var j=0;j<6;j++){var a=j*2.4,x=Math.cos(a)*it.rx*.68,z=Math.sin(a)*it.rz*.65;if(z>5&&Math.abs(x)<4)continue;v96TreeModel(g,x,z,1.05,j+idx*6,j%4===0?0:(j%4===1?2:1),.58);it.props.push({x:x,z:z,r:.43});}
+ }
  if(idx===4){var x=8,z=0;for(var j=0;j<6;j++)cyl(g,1.1-j*.07,1.17-j*.07,1.15,20,M(j%2?'#cf443b':'#fff5df'),x,1.15+j*1.15,z);cyl(g,1.05,1.05,.9,16,M('#f6cc6c'),x,7.9,z);cone(g,1.4,1.15,M('#bb332d'),x,8.9,z,20);it.props.push({x:x,z:z,r:1.4});}
  }
  function makeDock(it,idx){var g=new T.Group();g.position.set(it.x+it.dx,0,it.z+it.dz);g.rotation.y=it.angle;scene.add(g);it.end=idx?12:15;
