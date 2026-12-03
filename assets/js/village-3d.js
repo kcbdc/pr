@@ -1052,6 +1052,7 @@ npc.forEach(function(n){n.g.traverse(function(o){var m=o.material;if(!m||!m.colo
 
 // V92 resident navigation and two-way greetings. Residents always use main-island collision data.
 var v92Talk=document.createElement('div');v92Talk.id='v92-talk';v92Talk.hidden=true;v92Talk.innerHTML='<strong></strong><p></p><div><button type="button" data-msg="hello">안녕하세요!</button><button type="button" data-msg="well">잘 지내세요?</button><button type="button" data-msg="bye">다음에 봐요</button></div>';root.appendChild(v92Talk);
+var v103InfoScript=document.createElement('script');v103InfoScript.src='./assets/js/daily-info-npc.js?v=103';v103InfoScript.async=false;document.head.appendChild(v103InfoScript);
 var v92Names=Array.from({length:npc.length},function(_,i){return '마을 주민 '+(i+1)}),v92Current=-1,v92QuietUntil=0;
 v92Talk.addEventListener('click',function(e){var key=e.target.dataset.msg;if(!key||v92Current<0)return;var o=npc[v92Current];if(key==='bye'){v92QuietUntil=time+7;v92Current=-1;v92Talk.hidden=true;return;}o.greetUntil=time+4;v92Talk.querySelector('p').textContent=key==='hello'?'안녕하세요! 만나서 반가워요. 즐거운 마을 탐방 되세요!':'네, 잘 지내고 있어요. 오늘은 어떤 곳을 둘러보실 건가요?';});
 function v92NpcTick(time,dt){var nav=window.__v91Navigation;if(!nav)return;var active=(!window.__vIslands||window.__vIslands.active===0)&&!(window.__vIslands&&window.__vIslands.sailing)&&mode==='walk'&&!v80MiniGameActive;var nearest=-1,best=2.1;
@@ -1074,7 +1075,7 @@ if(mode==='overview'){/* V67: fixed overview heading; rotation only by user drag
 else if(mode==='tour'||mode==='focus'){var s=S[Math.max(0,selected)];var a=Math.atan2(1.35-s.x,-1.45-s.z)+.10;desiredPos.set(s.x+Math.sin(a)*(mobile?13.5:10.2),mobile?8.6:6.2,s.z+Math.cos(a)*(mobile?13.5:10.2));desiredLook.set(s.x,1.55,s.z);if(mode==='tour'){var r=Math.hypot(s.x,s.z)||1,goal=keepOnLand(s.x-s.x/r*3,s.z-s.z/r*3),ax=actor.g.position.x,az=actor.g.position.z,dx=goal.x-ax,dz=goal.z-az,d=Math.hypot(dx,dz);if(!window.stage3Paused){if(d>.25){tourTimer=0;var targetKey=selected+":"+goal.x+":"+goal.z;if(window.__v91Route&&window.__v92TourKey!==targetKey){window.__v92TourKey=targetKey;window.__v92TourRoute=window.__v91Route(ax,az,goal.x,goal.z);}var wp=window.__v92TourRoute&&window.__v92TourRoute[0];while(wp&&Math.hypot(wp.x-ax,wp.z-az)<.22){window.__v92TourRoute.shift();wp=window.__v92TourRoute[0];}if(wp){dx=wp.x-ax;dz=wp.z-az;}var len=Math.hypot(dx,dz)||1,step=Math.min(len,dt*7),q=window.__vIslandStep?window.__vIslandStep(ax+dx/len*step,az+dz/len*step):keepOnLand(ax+dx/len*step,az+dz/len*step);actor.g.position.x=q.x;actor.g.position.z=q.z;actor.g.rotation.y+=Math.atan2(Math.sin(Math.atan2(dx,dz)-actor.g.rotation.y),Math.cos(Math.atan2(dx,dz)-actor.g.rotation.y))*Math.min(1,dt*8);/* Keep camera facing selected building front throughout approach. */window.stage3Status('이동 중 · '+(selected+1)+' / 15');}else{if(stage3Arrived!==selected){stage3Arrived=selected;stage3Visit(selected);tourTimer=0;}tourTimer+=dt;window.stage3Status('시설 체험 · '+(selected+1)+' / 15');if(tourTimer>7){tourTimer=0;if(selected===S.length-1){switchMode('walk');window.stage3Status('전체 자동탐색 완료');}else next(1);}}}}}
 else{var vx=(window.__vIslands&&window.__vIslands.sailing)?0:moveX+(holdKeys['d']||holdKeys['arrowright']?1:0)-(holdKeys['a']||holdKeys['arrowleft']?1:0),vz=(window.__vIslands&&window.__vIslands.sailing)?0:moveZ+(holdKeys['s']||holdKeys['arrowdown']?1:0)-(holdKeys['w']||holdKeys['arrowup']?1:0),l=Math.hypot(vx,vz),walking=false,xx=0,zz=0;if(window.__vIslands&&window.__vIslands.sailing)moveTarget=null;if(l<=.06||blockGesture28)v70Auto=0;if(l>.06&&!blockGesture28){if(cinematic>=0){v35Dismissed=cinematic;cinematic=-1;nearPanel.style.display="none";}moveTarget=null;touchMarker.visible=false;vx/=Math.max(1,l);vz/=Math.max(1,l);var inY70=camYaw-v70Auto;xx=vx*Math.cos(inY70)+vz*Math.sin(inY70);zz=-vx*Math.sin(inY70)+vz*Math.cos(inY70);walking=true}else if(moveTarget){if(window.__v91Route&&window.__v91Target!==moveTarget){window.__v91Target=moveTarget;window.__v91Waypoints=window.__v91Route(actor.g.position.x,actor.g.position.z,moveTarget.x,moveTarget.z);}var wp=window.__v91Waypoints&&window.__v91Waypoints[0];while(wp&&Math.hypot(wp.x-actor.g.position.x,wp.z-actor.g.position.z)<.18){window.__v91Waypoints.shift();wp=window.__v91Waypoints[0];}var goal=wp||moveTarget;var dx=goal.x-actor.g.position.x,dz=goal.z-actor.g.position.z,dl=Math.hypot(dx,dz);if(dl>.14){xx=dx/dl;zz=dz/dl;walking=true;/* retain camera heading while moving to avoid camera flip */}else{moveTarget=null;touchMarker.visible=false}}stage3Speed+=( (walking?4.8:0)-stage3Speed)*Math.min(1,dt*7);if(walking){var nextLand=(window.__vIslandStep?window.__vIslandStep(actor.g.position.x+xx*dt*stage3Speed,actor.g.position.z+zz*dt*stage3Speed):keepOnLand(actor.g.position.x+xx*dt*stage3Speed,actor.g.position.z+zz*dt*stage3Speed));if(moveTarget&&Math.hypot(nextLand.x-actor.g.position.x,nextLand.z-actor.g.position.z)<.001){moveTarget=null;touchMarker.visible=false;}actor.g.position.x=nextLand.x;actor.g.position.z=nextLand.z;playerAngle=Math.atan2(xx,zz);actor.g.rotation.y+=Math.atan2(Math.sin(playerAngle-actor.g.rotation.y),Math.cos(playerAngle-actor.g.rotation.y))*Math.min(1,dt*10);actor.g.position.y=.58;for(var z=0;z<2;z++){actor.arms[z].rotation.x=Math.sin(time*11+z*Math.PI)*.45;actor.legs[z].rotation.x=Math.sin(time*11+z*Math.PI)*.32}}else actor.g.position.y=.58;
 if(window.__vIslandsTick)window.__vIslandsTick(now,dt);if(touchMarker.visible){touchMarker.material.opacity=.65;touchMarker.scale.setScalar(1)}
-if(window.__v48HeroBillboard){var bb=window.__v48HeroBillboard;bb.material.opacity=1;}if(window.__v44Board){var movingBoard=Math.hypot(actor.g.position.x-(window.__v44LastX??actor.g.position.x),actor.g.position.z-(window.__v44LastZ??actor.g.position.z));window.__v44LastX=actor.g.position.x;window.__v44LastZ=actor.g.position.z;window.__v44Board.wheels.forEach(function(w){w.rotation.x+=movingBoard*7});window.__v44Board.board.rotation.z=Math.sin(time*2)*.025;}var px=actor.g.position.x,pz=actor.g.position.z;if(!window.__vIslands||window.__vIslands.active===0)v34Proximity(px,pz);else if(window.__coinLandUpdate)window.__coinLandUpdate(px,pz);var rim=Math.hypot(px/43,pz/26),inward=Math.atan2(-px,-pz),yaw=camYaw;var v70Best=-1,v70D=1e9;S.forEach(function(q,qi){var dd=Math.hypot(px-q.x,pz-q.z);if(dd<v70D){v70D=dd;v70Best=qi}});var v70Target=0;if(v70Best>=0&&v70D<15){var q70=S[v70Best],fa70=Math.atan2(1.35-q70.x,-1.45-q70.z),side70=(px-q70.x)*Math.sin(fa70)+(pz-q70.z)*Math.cos(fa70);if(side70>-1){v70Idx=v70Best;var t70=Math.max(0,Math.min(1,(15-v70D)/9));v70Target=t70*t70*(3-2*t70);var toward70=walking&&(xx*(q70.x-px)+zz*(q70.z-pz))>0;if(toward70&&!pointer&&!blockGesture28&&performance.now()>v70Pause){var dY70=Math.atan2(Math.sin(fa70-camYaw),Math.cos(fa70-camYaw))*Math.min(1,dt*2.2*v70Target);camYaw+=dY70;if(l>.06)v70Auto+=dY70;}}}v70Frame+=(v70Target-v70Frame)*Math.min(1,dt*3);var dist70=18-3.5*v70Frame,hgt70=12-3*v70Frame,lx70=px,lz70=pz,ly70=.85;if(v70Idx>=0&&v70Frame>.001){var w70=S[v70Idx];lx70=px+(w70.x-px)*.4*v70Frame;lz70=pz+(w70.z-pz)*.4*v70Frame;ly70=.85+.95*v70Frame;}desiredPos.set(px+Math.sin(yaw)*dist70,hgt70,pz+Math.cos(yaw)*dist70);desiredLook.set(lx70,ly70,lz70);var nearest=-1,dist=2.6;S.forEach(function(s,i){var d=Math.hypot(px-s.x,pz-s.z);if(d<dist){dist=d;nearest=i}});if(nearest!==selected){selected=nearest;if(nearest>=0){/* keep walking uninterrupted; open cards by explicit tap only */}else pc.classList.remove('visible')}}
+if(window.__v48HeroBillboard){var bb=window.__v48HeroBillboard;bb.material.opacity=1;}if(window.__v44Board){var movingBoard=Math.hypot(actor.g.position.x-(window.__v44LastX??actor.g.position.x),actor.g.position.z-(window.__v44LastZ??actor.g.position.z));window.__v44LastX=actor.g.position.x;window.__v44LastZ=actor.g.position.z;window.__v44Board.wheels.forEach(function(w){w.rotation.x+=movingBoard*7});window.__v44Board.board.rotation.z=Math.sin(time*2)*.025;}var px=actor.g.position.x,pz=actor.g.position.z;if(!window.__vIslands||window.__vIslands.active===0)v34Proximity(px,pz);var rim=Math.hypot(px/43,pz/26),inward=Math.atan2(-px,-pz),yaw=camYaw;var v70Best=-1,v70D=1e9;S.forEach(function(q,qi){var dd=Math.hypot(px-q.x,pz-q.z);if(dd<v70D){v70D=dd;v70Best=qi}});var v70Target=0;if(v70Best>=0&&v70D<15){var q70=S[v70Best],fa70=Math.atan2(1.35-q70.x,-1.45-q70.z),side70=(px-q70.x)*Math.sin(fa70)+(pz-q70.z)*Math.cos(fa70);if(side70>-1){v70Idx=v70Best;var t70=Math.max(0,Math.min(1,(15-v70D)/9));v70Target=t70*t70*(3-2*t70);var toward70=walking&&(xx*(q70.x-px)+zz*(q70.z-pz))>0;if(toward70&&!pointer&&!blockGesture28&&performance.now()>v70Pause){var dY70=Math.atan2(Math.sin(fa70-camYaw),Math.cos(fa70-camYaw))*Math.min(1,dt*2.2*v70Target);camYaw+=dY70;if(l>.06)v70Auto+=dY70;}}}v70Frame+=(v70Target-v70Frame)*Math.min(1,dt*3);var dist70=18-3.5*v70Frame,hgt70=12-3*v70Frame,lx70=px,lz70=pz,ly70=.85;if(v70Idx>=0&&v70Frame>.001){var w70=S[v70Idx];lx70=px+(w70.x-px)*.4*v70Frame;lz70=pz+(w70.z-pz)*.4*v70Frame;ly70=.85+.95*v70Frame;}desiredPos.set(px+Math.sin(yaw)*dist70,hgt70,pz+Math.cos(yaw)*dist70);desiredLook.set(lx70,ly70,lz70);var nearest=-1,dist=2.6;S.forEach(function(s,i){var d=Math.hypot(px-s.x,pz-s.z);if(d<dist){dist=d;nearest=i}});if(nearest!==selected){selected=nearest;if(nearest>=0){/* keep walking uninterrupted; open cards by explicit tap only */}else pc.classList.remove('visible')}}
 // Stage 5: smooth approach shot and animated seasonal sprite.
 var traveled=Math.hypot(actor.g.position.x-lastActorX,actor.g.position.z-lastActorZ);lastActorX=actor.g.position.x;lastActorZ=actor.g.position.z;
 var motion=Math.min(1,traveled/Math.max(.001,dt*4));gait+=dt*(2+motion*10);
@@ -1166,8 +1167,7 @@ var v62OriginalChildren=new Set(scene.children);try{(function(){
  {name:'바람섬',x:-92,z:-73,rx:24,rz:17,dx:0,dz:12,angle:0},
  {name:'달빛섬',x:-34,z:-104,rx:19,rz:14,dx:0,dz:9,angle:0},
  {name:'푸른산섬',x:35,z:-108,rx:27,rz:18,dx:0,dz:13,angle:0},
- {name:'등대섬',x:101,z:-72,rx:23,rz:16,dx:0,dz:11,angle:0},
- {name:'COIN LAND',x:170,z:15,rx:36,rz:26,dx:0,dz:17,angle:0}
+ {name:'등대섬',x:101,z:-72,rx:23,rz:16,dx:0,dz:11,angle:0}
  ]};window.__vIslands=state;
  // Each pier uses local +Z toward the sea; land and deck form one walkable union.
  state.islands[0].dx=32;state.islands[0].dz=20;
@@ -1197,79 +1197,7 @@ var v62OriginalChildren=new Set(scene.children);try{(function(){
  var wood=v90Material(M('#b78348'),'wood',.055),dark=v90Material(M('#68462d'),'wood',.04);for(var i=-3;i<=it.end;i+=.7)box(g,3.2,.20,.72,wood,0,.49,i);
  for(var side of [-1,1])for(var j=0;j<=it.end;j+=2.1){cyl(g,.13,.17,1.65,8,dark,side*1.5,-.15,j);cyl(g,.10,.12,.78,8,dark,side*1.5,.91,j);}
  var boat=new T.Group();g.add(boat);boat.position.set(0,-.32,it.end+3);var hull=sphere(boat,1,M('#b23c30'),0,.1,0);hull.scale.set(1.25,.48,2.65);var deck=sphere(boat,1,M('#f6e0b5'),0,.49,0);deck.scale.set(1.08,.14,2.35);box(boat,1.5,.9,1.5,M('#fff4df'),0,1.02,-.75);box(boat,1.7,.12,1.7,M('#287caa'),0,1.55,-.75);box(boat,1.25,.35,.04,M('#387c9b'),0,1.18,.02);return {group:g,boat:boat,deck:deck};}
- 
-state.islands.forEach(function(it,i){if(i)makeIsland(it,i)});state.docks=state.islands.map(makeDock);
-// COIN LAND: a dedicated sixth island with twelve walk-up arcade attractions.
-(function(){
- var it=state.islands[5],rides=[],park=new T.Group();park.position.set(it.x,0,it.z);scene.add(park);
- var gold=M('#f6c945'),gold2=M('#d98b1e'),red=M('#e85b4d'),blue=M('#4e9ed8'),pink=M('#e77fb4'),white=M('#fff2d2'),purple=M('#8060c5'),green=M('#61b86b'),dark=M('#554334');
- function addRide(i,x,z){
-  var g=new T.Group();g.position.set(x,.62,z);park.add(g);
-  function B(w,h,d,m,xx,yy,zz){return box(g,w,h,d,m,xx,yy,zz)}
-  function C(rt,rb,h,m,xx,yy,zz,n){return cyl(g,rt,rb,h,n||16,m,xx,yy,zz)}
-  function S(r,m,xx,yy,zz){return sphere(g,r,m,xx,yy,zz,1)}
-  function tor(r,t,m,xx,yy,zz){var o=new T.Mesh(new T.TorusGeometry(r,t,8,32),m);o.position.set(xx,yy,zz);g.add(o);return o}
-  // Common coin-shaped entrance plinth and attraction sign.
-  C(2.25,2.45,.36,gold,0,.18,0,24);C(1.92,1.92,.12,gold2,0,.42,0,24);
-  switch(i){
-   case 0: // jump tower
-    C(.72,.9,7,blue,0,4,0);C(1.25,1.25,.35,gold,0,7.7,0);for(var a=0;a<8;a++){var q=a*Math.PI/4;S(.27,red,Math.cos(q)*1.1,1.2,Math.sin(q)*1.1)}break;
-   case 1: // savings cups
-    C(1.35,1.35,.35,gold2,0,1.0,0);for(var a=0;a<5;a++){var q=a*Math.PI*2/5;var cup=S(.62,pink,Math.cos(q)*1.2,1.75,Math.sin(q)*1.2);cup.scale.set(1,.72,1)}break;
-   case 2: // carousel
-    C(.18,.3,4,gold2,0,2,0);C(1.9,1.9,.2,red,0,4,0);for(var a=0;a<8;a++){var q=a*Math.PI/4;C(.13,.13,1.8,blue,Math.cos(q)*1.45,3.1,Math.sin(q)*1.45)}C(1.95,1.95,.16,gold,0,4.05,0);break;
-   case 3: // ferris wheel
-    B(.28,6,.28,dark,0,3,0);var wh=tor(2.8,.17,gold,0,5.2,0);for(var a=0;a<8;a++){var q=a*Math.PI/4;B(.12,5.5,.12,blue,Math.cos(q)*1.4,5.2+Math.sin(q)*1.4,0);B(.65,.5,.55,red,Math.cos(q)*2.8,5.2+Math.sin(q)*2.8,0)}break;
-   case 4: // detective house
-    B(3.1,2.6,2.8,purple,0,1.7,0);var roof=new T.Mesh(new T.ConeGeometry(2.5,1.8,4),red);roof.position.set(0,3.9,0);roof.rotation.y=Math.PI/4;g.add(roof);B(.65,1.2,.12,gold,0,1.3,1.45);break;
-   case 5: // roller coaster
-    for(var a=0;a<3;a++){var rail=tor(1.1+a*.65,.12,red,0,1.5+a*.35,0);rail.rotation.x=Math.PI/2}B(2.8,.25,.25,blue,0,2.2,0);B(.7,.6,.8,gold,0,2.7,0);break;
-   case 6: // stack drop
-    C(.24,.32,6.5,gold2,0,3.6,0);for(var a=0;a<5;a++)B(1.2,.32,1.2,a%2?red:blue,0,1+a*1.05,0);break;
-   case 7: // swing
-    C(.2,.25,4,gold2,0,2.3,0);C(1.8,1.8,.18,purple,0,4.35,0);for(var a=0;a<8;a++){var q=a*Math.PI/4;B(.12,2.3,.12,gold,Math.cos(q)*1.35,3.2,Math.sin(q)*1.35);S(.3,pink,Math.cos(q)*1.8,2.1,Math.sin(q)*1.8)}break;
-   case 8: // water raft
-    C(2,2,.28,blue,0,.65,0,24);tor(1.35,.2,white,0,1.05,0);S(.48,gold,0,1.25,0);break;
-   case 9: // pirate ship
-    B(2.9,.35,1.3,dark,0,1.2,0);B(.22,3.8,.22,gold2,0,3,0);var sail=new T.Mesh(new T.ConeGeometry(1.35,2.6,3),white);sail.position.set(0,4.5,0);g.add(sail);break;
-   case 10: // UFO
-    S(1.25,purple,0,2.1,0);var disc=new T.Mesh(new T.CylinderGeometry(2,2,.28,24),gold);disc.position.y=1.8;g.add(disc);S(.62,blue,0,2.85,0);for(var a=0;a<6;a++){var q=a*Math.PI/3;S(.16,green,Math.cos(q)*1.65,1.95,Math.sin(q)*1.65)}break;
-   case 11: // bumper cars
-    tor(1.65,.18,gold,0,1.0,0);for(var a=0;a<4;a++){var q=a*Math.PI/2;var car=B(.72,.42,.95,a%2?blue:red,Math.cos(q)*1.05,1.15,Math.sin(q)*1.05);car.rotation.y=-q}break;
-  }
-  // Decorative signpost and floating coin marker.
-  B(1.45,.58,.12,white,0,2.05,-2.35);var coin=C(.48,.12,.16,gold,0,2.55,-2.4,24);coin.rotation.x=Math.PI/2;
-  rides.push({id:i,x:x,z:z,group:g,name:['코인 토스 타워','코인 저금통 컵','코인 캐러셀','코인 휠','코인 탐정 라이드','코인 러시 코스터','코인 스택 드롭','코인 플립 스윙','코인 폴스 래프트','더블룬 해적선','코인 UFO','코인 범퍼'][i]});
-  it.props.push({x:x,z:z,r:2.15});
- }
- // Broad central plaza and radial midway; attraction locations remain within the island footprint.
- var plaza=new T.Mesh(new T.CircleGeometry(7,40),M('#e9d19b'));plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.62,0);park.add(plaza);
- torusPath();
- function torusPath(){var p=new T.Mesh(new T.RingGeometry(13.7,15.2,64),M('#e6c995'));p.rotation.x=-Math.PI/2;p.position.y=.61;park.add(p);}
- var coords=[[-17,-10],[-8,-16],[2,-18],[13,-13],[19,-2],[17,10],[8,17],[-3,18],[-14,12],[-19,2],[-10,3],[3,5]];
- coords.forEach(function(p,i){addRide(i,p[0],p[1]);});
- // Welcome arch at the pier end.
- var arch=new T.Group();arch.position.set(0,.65,18);park.add(arch);Barch();
- function Barch(){var m=new T.MeshStandardMaterial({color:'#f6c945'});[-2.5,2.5].forEach(function(x){var q=new T.Mesh(new T.BoxGeometry(.45,4,.45),m);q.position.set(x,2,0);arch.add(q)});var h=new T.Mesh(new T.BoxGeometry(5.5,.55,.55),m);h.position.y=4;arch.add(h);}
- state.coinLandRides=rides;
-})();
- // COIN LAND interaction panel and embedded arcade launcher.
- var clUi=document.createElement('div');clUi.id='coinland-ui';
- clUi.innerHTML='<div id="coinland-near" aria-live="polite"><span class="cl-kicker">COIN LAND · ARCADE</span><b id="coinland-ride-name">놀이기구</b><span>가까이 다가가 E 키 또는 버튼을 눌러 게임을 시작하세요.</span><button id="coinland-start" type="button">🎮 게임 시작하기</button></div><div id="coinland-game"><div class="cl-game-head"><b>COIN LAND ARCADE</b><button id="coinland-exit" type="button">✕ 나가기</button></div><iframe id="coinland-frame" title="COIN LAND 아케이드 게임" allow="autoplay"></iframe></div>';
- root.appendChild(clUi);
- var clStyle=document.createElement('style');clStyle.textContent='#coinland-ui{position:absolute;inset:0;z-index:95;pointer-events:none;font-family:inherit}#coinland-near{display:none;position:absolute;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(340px,calc(100% - 24px));padding:15px 17px;border:2px solid #f7ce55;border-radius:19px;background:linear-gradient(145deg,#24165feF,#4b2678f2);color:#fff;box-shadow:0 12px 35px #0007;text-align:center;pointer-events:auto}#coinland-near.show{display:grid;gap:5px}#coinland-near .cl-kicker{font-size:10px;letter-spacing:.15em;color:#ffe18b}#coinland-near b{font-size:21px;color:#ffd43b}#coinland-near span:not(.cl-kicker){font-size:12px;color:#f8e9c5}#coinland-near button,#coinland-exit{border:0;border-radius:24px;padding:11px 18px;background:#ffd43b;color:#352052;font-weight:900;font-size:15px;margin-top:5px}#coinland-game{display:none;position:absolute;inset:0;background:#120c2b;pointer-events:auto}#coinland-game.show{display:flex;flex-direction:column}.cl-game-head{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:5px 12px;background:#24165f;color:#ffd43b}.cl-game-head button{margin:0;padding:7px 14px}#coinland-frame{border:0;display:block;width:100%;height:calc(100% - 48px);background:#21154e}';
- document.head.appendChild(clStyle);
- var clNear=clUi.querySelector('#coinland-near'),clName=clUi.querySelector('#coinland-ride-name'),clStart=clUi.querySelector('#coinland-start'),clGame=clUi.querySelector('#coinland-game'),clFrame=clUi.querySelector('#coinland-frame'),clExit=clUi.querySelector('#coinland-exit'),clCurrent=-1,clDismiss=-1;
- function clOpen(){if(clCurrent<0)return;clFrame.src='./assets/coinland-arcade.html?game='+clCurrent;clNear.classList.remove('show');clGame.classList.add('show');}
- function clClose(){clGame.classList.remove('show');clFrame.src='about:blank';clDismiss=clCurrent;clCurrent=-1;}
- clStart.addEventListener('click',clOpen);clExit.addEventListener('click',clClose);
- window.addEventListener('keydown',function(e){if((e.key==='e'||e.key==='E'||e.key==='Enter')&&clCurrent>=0&&!clGame.classList.contains('show')&&mode==='walk'&&state.active===5){e.preventDefault();clOpen();}},true);
- window.__coinLandUpdate=function(px,pz){
-  if(mode!=='walk'||state.active!==5||state.sailing||clGame.classList.contains('show')){clNear.classList.remove('show');return;}
-  var best=null,dist=1e9;rides.forEach(function(r){var d=Math.hypot(px-(it.x+r.x),pz-(it.z+r.z));if(d<dist){dist=d;best=r;}});
-  if(best&&dist<5.2){clCurrent=best.id;clName.textContent=best.name;clNear.classList.add('show');}else{clNear.classList.remove('show');if(dist>7)clDismiss=-1;}
- };
-
+ state.islands.forEach(function(it,i){if(i)makeIsland(it,i)});state.docks=state.islands.map(makeDock);
  // Dock approach and boarding UI.
  var ui=document.createElement('div');ui.id='v62-boat-ui';ui.innerHTML='<div class="v62-boat-card"><small>ISLAND FERRY</small><b id="v62-boat-title">선착장</b><span id="v62-boat-copy">이동할 섬을 선택하세요.</span><div id="v62-destinations"></div><button id="v62-close" type="button" style="margin-top:8px">닫기</button></div><div id="v62-sailing-caption">바다를 건너는 중…</div>';
  root.appendChild(ui);
@@ -1284,7 +1212,7 @@ state.islands.forEach(function(it,i){if(i)makeIsland(it,i)});state.docks=state.i
   var routeZ=40,routeX=75;var points=[s.fromPos];if(s.from===0){points.push(new T.Vector3(routeX,-.32,routeZ),new T.Vector3(routeX,-.32,-43));}else if(s.to===0){points.push(new T.Vector3(routeX,-.32,-43),new T.Vector3(routeX,-.32,routeZ));}points.push(s.toPos);var lengths=[],total=0;for(var i=1;i<points.length;i++){total+=points[i].distanceTo(points[i-1]);lengths.push(total);}var dist=ease*total,k=lengths.findIndex(function(v){return v>=dist});if(k<0)k=lengths.length-1;var prev=k?lengths[k-1]:0;p.lerpVectors(points[k],points[k+1],(dist-prev)/Math.max(.001,lengths[k]-prev));p.y=-.32+Math.sin(now*.004)*.06;s.boat.position.copy(p);s.boat.rotation.y=Math.atan2(points[k+1].x-points[k].x,points[k+1].z-points[k].z);actor.g.position.set(p.x,p.y+.6,p.z);actor.g.visible=true;
   if(t>=1){state.active=s.to;var dest=state.islands[s.to],dock=state.docks[s.to],old=state.docks[s.from];old.group.add(s.boat);s.boat.position.set(0,-.32,state.islands[s.from].end+3);s.boat.rotation.set(0,0,0);dock.boat.visible=true;var q=world(dest,0,dest.end-1);actor.g.position.set(q.x,.60,q.z);actor.g.rotation.y=dest.angle+Math.PI;camYaw=actor.g.rotation.y;state.sailing=null;state.nearDock=null;dismissedDock=s.to;caption.classList.remove('show');}
   }return;}
-  var px=actor.g.position.x,pz=actor.g.position.z;if(window.__coinLandUpdate)window.__coinLandUpdate(px,pz);var idx=nearestDock(px,pz);state.nearDock=idx;if(idx===null)dismissedDock=null;
+  var px=actor.g.position.x,pz=actor.g.position.z,idx=nearestDock(px,pz);state.nearDock=idx;if(idx===null)dismissedDock=null;
   if(idx!==null&&idx!==dismissedDock){if(card.classList.contains('show')&&card.dataset.dock===String(idx))return;card.dataset.dock=String(idx);ui.querySelector('#v62-boat-title').textContent=state.islands[idx].name+' 선착장';ui.querySelector('#v62-boat-copy').textContent='이동할 섬을 선택하면 배가 해당 선착장까지 이동합니다.';destinations.replaceChildren();state.islands.forEach(function(dest,destIdx){if(destIdx===state.active)return;var b=document.createElement('button');b.type='button';b.textContent='🚤 '+dest.name+'으로 이동';b.addEventListener('click',function(){beginVoyage(destIdx)});destinations.appendChild(b)});card.classList.add('show');}
   else card.classList.remove('show');
  };
