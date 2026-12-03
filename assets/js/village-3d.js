@@ -1052,6 +1052,20 @@ npc.forEach(function(n){n.g.traverse(function(o){var m=o.material;if(!m||!m.colo
 
 // V92 resident navigation and two-way greetings. Residents always use main-island collision data.
 var v92Talk=document.createElement('div');v92Talk.id='v92-talk';v92Talk.hidden=true;v92Talk.innerHTML='<strong></strong><p></p><div><button type="button" data-msg="hello">안녕하세요!</button><button type="button" data-msg="well">잘 지내세요?</button><button type="button" data-msg="bye">다음에 봐요</button></div>';root.appendChild(v92Talk);
+// V107: explicitly load the daily information panel assets after the NPC panel exists.
+if(!window.__v107DailyInfoLoaded){
+ window.__v107DailyInfoLoaded=true;
+ var v107InfoCss=document.createElement('link');
+ v107InfoCss.rel='stylesheet';
+ v107InfoCss.href='./assets/css/daily-info-npc.css?v=107';
+ document.head.appendChild(v107InfoCss);
+ var v107InfoScript=document.createElement('script');
+ v107InfoScript.src='./assets/js/daily-info-npc.js?v=107';
+ v107InfoScript.async=false;
+ v107InfoScript.onerror=function(){console.error('Daily information panel script failed to load:',v107InfoScript.src);};
+ document.head.appendChild(v107InfoScript);
+}
+
 var v92Names=Array.from({length:npc.length},function(_,i){return '마을 주민 '+(i+1)}),v92Current=-1,v92QuietUntil=0;
 v92Talk.addEventListener('click',function(e){var key=e.target.dataset.msg;if(!key||v92Current<0)return;var o=npc[v92Current];if(key==='bye'){v92QuietUntil=time+7;v92Current=-1;v92Talk.hidden=true;return;}o.greetUntil=time+4;v92Talk.querySelector('p').textContent=key==='hello'?'안녕하세요! 만나서 반가워요. 즐거운 마을 탐방 되세요!':'네, 잘 지내고 있어요. 오늘은 어떤 곳을 둘러보실 건가요?';});
 function v92NpcTick(time,dt){var nav=window.__v91Navigation;if(!nav)return;var active=(!window.__vIslands||window.__vIslands.active===0)&&!(window.__vIslands&&window.__vIslands.sailing)&&mode==='walk'&&!v80MiniGameActive;var nearest=-1,best=2.1;
