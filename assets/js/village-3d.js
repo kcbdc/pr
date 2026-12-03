@@ -202,22 +202,42 @@ var v96Trunks=[false,true].map(function(pine){var p=[];v96Branch(p,[0,.06,0],[0,
 // These are the exact authored round_tree_green / pine_tree / round_tree_autumn models,
 // not procedural approximations. The V93-style grass, stones and flowers remain at each base.
 var v99TreeAssetCounts={round_tree_green:0,pine_tree:0,round_tree_autumn:0,fallback:0};
+// V15 tree renderer: same three embedded GLB assets, with the reference's scale and fallback silhouette.
+var V15_treeLeaves=['#399b51','#61b75d','#d98a2e','#e7aa46','#28896a','#7ebe4e'].map(function(c){
+ return new T.MeshStandardMaterial({color:c,roughness:.82,metalness:0,flatShading:false});
+});
+var V15_treeWood=new T.MeshStandardMaterial({color:'#815438',roughness:.88});
 function v96TreeModel(parent,x,z,size,id,type,y){
- var kind=type===0?'pine_tree':(type===2?'round_tree_autumn':'round_tree_green');
- var model=v10Make(kind,size*1.5);
- if(model){
-  model.position.set(x,y,z);
-  parent.add(model);
-  v93TreeBase(model,size,id);
-  v99TreeAssetCounts[kind]++;
-  return model;
- }
- // Safe fallback only if an embedded GLB is missing or fails to decode.
  var g=new T.Group();g.position.set(x,y,z);parent.add(g);
- var pine=type===0;
- v96Mesh(g,v96Trunks[pine?1:0],v96White,0,0,0,size,size,size);
- v96Mesh(g,pine?v96PineCrown:v96Crowns[type===2?1:0],v96White,0,0,0,size,size,size);
- v93TreeBase(g,size,id);v99TreeAssetCounts.fallback++;
+ var kind=type===0?'pine_tree':(type===2?'round_tree_autumn':'round_tree_green');
+ var model=v10Make(kind,size*(kind==='pine_tree'?1.38:1.22));
+ if(model){
+  model.rotation.y=id*.73;
+  model.traverse(function(o){if(o&&o.isMesh){o.castShadow=!mobile;o.receiveShadow=!mobile;}});
+  g.add(model);
+  v99TreeAssetCounts[kind]++;
+ }else{
+  // Safe fallback is confined to this tree group; terrain and other scene objects are untouched.
+  var isPine=type===0,autumn=type===2;
+  var trunk=new T.Mesh(new T.CylinderGeometry(.135*size,.205*size,1.24*size,11),V15_treeWood);
+  trunk.position.y=.62*size;trunk.castShadow=!mobile;g.add(trunk);
+  if(isPine){
+   for(var j=0;j<3;j++){
+    var layer=new T.Mesh(new T.ConeGeometry((.77-j*.11)*size,(1.23-j*.10)*size,14),V15_treeLeaves[j%2?4:0]);
+    layer.position.y=(1.31+j*.45)*size;layer.rotation.y=id*.18+j*.3;layer.castShadow=!mobile;g.add(layer);
+   }
+  }else{
+   for(var j=0;j<7;j++){
+    var angle=j*Math.PI*2/7,rad=j<5?.50:.22;
+    var ball=new T.Mesh(new T.SphereGeometry((.48+(j%3)*.06)*size,14,11),V15_treeLeaves[autumn?2+(j%2):(id+j)%V15_treeLeaves.length]);
+    ball.position.set(Math.cos(angle)*rad*size,(1.69+(j%3)*.21)*size,Math.sin(angle)*rad*size*.73);
+    ball.scale.y=.88;ball.castShadow=!mobile;g.add(ball);
+   }
+  }
+  v99TreeAssetCounts.fallback++;
+ }
+ var shade=new T.Mesh(new T.CircleGeometry(.62*size,20),new T.MeshBasicMaterial({color:'#235b35',transparent:true,opacity:.14,depthWrite:false,side:T.DoubleSide}));
+ shade.rotation.x=-Math.PI/2;shade.position.y=.037;g.add(shade);
  return g;
 }
 function tree(x,z,size,id,type){
