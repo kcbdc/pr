@@ -324,7 +324,7 @@ T.TextureLoader.prototype.load=function(url,onLoad,onProgress,onError){
   return v30OriginalLoad.call(this,url,function(texture){
     try{
       var image=texture.image, iw=image&&(image.naturalWidth||image.width),ih=image&&(image.naturalHeight||image.height);
-      var limit=mobile?1024:2048;
+      var limit=mobile?768:1536;
       if(iw&&ih&&Math.max(iw,ih)>limit){
         var ratio=limit/Math.max(iw,ih),c=document.createElement('canvas');
         c.width=Math.max(1,Math.round(iw*ratio));c.height=Math.max(1,Math.round(ih*ratio));
@@ -339,7 +339,7 @@ T.TextureLoader.prototype.load=function(url,onLoad,onProgress,onError){
   },onProgress,onError);
 };
 
-var stage4Low=mobile&&((navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4),stage4Cap=stage4Low?1:mobile?1.5:2,stage4Ratio=Math.min(devicePixelRatio||1,stage4Cap),stage4FPS=mobile?30:60,stage4Last=0,stage4Sample=0,stage4Count=0,stage4Slow=0,stage4InView=true;
+var stage4Low=mobile&&((navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4),stage4Cap=stage4Low?1:mobile?1.25:1.5,stage4Ratio=Math.min(devicePixelRatio||1,stage4Cap),stage4FPS=mobile?30:45,stage4Last=0,stage4Sample=0,stage4Count=0,stage4Slow=0,stage4InView=true;
 var renderer=new T.WebGLRenderer({canvas:cv,antialias:!stage4Low,alpha:false,powerPreference:mobile?'default':'high-performance',preserveDrawingBuffer:false});
 renderer.setPixelRatio(stage4Ratio);renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.NoToneMapping;renderer.toneMappingExposure=1.02;
 renderer.shadowMap.enabled=false;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -595,7 +595,7 @@ S.forEach(function(s,i){s.x=POS[i][0];s.z=POS[i][1];var group=new T.Group();grou
    var l=im.width,r=0,top=im.height,bot=0;for(var yy=0;yy<im.height;yy++)for(var xx=0;xx<im.width;xx++){if(px[(yy*im.width+xx)*4+3]>96){l=Math.min(l,xx);r=Math.max(r,xx);top=Math.min(top,yy);bot=Math.max(bot,yy);}}
    if(r<=l||bot<=top){l=0;top=0;r=im.width-1;bot=im.height-1;}
    var crop=document.createElement('canvas');crop.width=r-l+1;crop.height=bot-top+1;crop.getContext('2d').drawImage(canvas,l,top,crop.width,crop.height,0,0,crop.width,crop.height);
-   var faceTex=new T.CanvasTexture(crop);faceTex.encoding=T.sRGBEncoding;
+   var faceTex=new T.CanvasTexture(crop);faceTex.encoding=T.sRGBEncoding;faceTex.generateMipmaps=false;faceTex.minFilter=T.LinearFilter;faceTex.magFilter=T.LinearFilter;faceTex.needsUpdate=true;v59FacadeTextures.push(faceTex);
    var w=height*crop.width/crop.height, depth=2.35;
    var material=new T.MeshBasicMaterial({map:faceTex,transparent:true,alphaTest:.12,depthTest:true,depthWrite:true,side:T.FrontSide,toneMapped:false});
    var facade=new T.Mesh(new T.PlaneGeometry(w,height),material);facade.position.set(0,height/2,depth/2+.012);facade.userData.project=i;group.add(facade);fallback.visible=false;
@@ -776,7 +776,7 @@ var glbSign=v10Make('signboard',1.15);if(glbSign){glbSign.position.set(-16,.61,1
 // V15 PREMIUM 3D SCENE: actual camera orbit and GLB world coordinates with
 // high-resolution concept-art LOD facades (camera-facing only, not reconstructed geometry).
 // GLB primitives remain embedded, individually inspectable and available if the image has not loaded.
-var v12ThreeFacades=[],v12ThreeProps=[],v12ThreeTextures=new T.TextureLoader();
+var v12ThreeFacades=[],v12ThreeProps=[],v12ThreeTextures=new T.TextureLoader(),v59FacadeTextures=[];
 var v12GLBGroups=targets.slice();
 // Stage 2 uses native mesh exhibition halls; no camera-facing building overlays.
 var v12ThreePropData=[
@@ -943,14 +943,154 @@ nearPanel.querySelector('#v35-dismiss').addEventListener('click',function(){
  cinematic=-1;v35Dismissed=v35NearIndex;v35NearIndex=-1;v35Expanded=false;
  nearPanel.style.display='none';
 });
-function v34Proximity(px,pz){
- if(mode!=='walk'){
-  nearPanel.style.display='none';v35NearIndex=-1;v35Dismissed=-1;return;
+
+/* V80.1: Plaza mini-games ported from 3D-main.
+   Walk close to the fountain/pagoda to reveal an interaction prompt; start with the button or E.
+   Daily limits and best records are stored locally so this works without the other project's backend. */
+var v80MiniGameLimit=5,v80MiniGameActive=false,v80MiniGameSpot=null,v80MiniGamePrompt=null;
+var v80MiniGameFrame=null,v80MiniGameMessage=null,v80MemoryOverlay=null,v80MemoryTimer=null;
+var v80MiniGameStats={date:'',plays:{fountain:0,monument:0},best:{fountain:0,monument:0},points:0};
+function v80MiniDay(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function v80MiniLoadStats(){
+ try{var raw=JSON.parse(localStorage.getItem('pr-main-minigames-v1')||'{}');if(raw&&typeof raw==='object')v80MiniGameStats=Object.assign(v80MiniGameStats,raw)}catch(e){}
+ if(v80MiniGameStats.date!==v80MiniDay()){v80MiniGameStats.date=v80MiniDay();v80MiniGameStats.plays={fountain:0,monument:0};}
+ if(!v80MiniGameStats.plays)v80MiniGameStats.plays={fountain:0,monument:0};
+ if(!v80MiniGameStats.best)v80MiniGameStats.best={fountain:0,monument:0};
+ if(!Number.isFinite(v80MiniGameStats.points))v80MiniGameStats.points=0;
+ ['fountain','monument'].forEach(function(k){if(!Number.isFinite(v80MiniGameStats.plays[k]))v80MiniGameStats.plays[k]=0;if(!Number.isFinite(v80MiniGameStats.best[k]))v80MiniGameStats.best[k]=0});
+}
+function v80MiniSaveStats(){try{v80MiniGameStats.date=v80MiniDay();localStorage.setItem('pr-main-minigames-v1',JSON.stringify(v80MiniGameStats))}catch(e){console.warn('Mini-game stats could not be saved',e)}}
+function v80MiniRemaining(k){v80MiniLoadStats();return Math.max(0,v80MiniGameLimit-v80MiniGameStats.plays[k])}
+function v80MiniPromptText(k){
+ var left=v80MiniRemaining(k),best=v80MiniGameStats.best[k],bestText=k==='fountain'?(best?best.toLocaleString()+'점':'기록 없음'):(best?best+'회':'기록 없음');
+ return '오늘 남은 횟수 '+left+'/'+v80MiniGameLimit+' · 최고 기록 '+bestText+' · 누적 포인트 '+v80MiniGameStats.points.toLocaleString()+'P';
+}
+function v80MiniEnsurePrompt(){
+ if(v80MiniGamePrompt)return;
+ v80MiniGamePrompt=document.createElement('section');v80MiniGamePrompt.id='v80-minigame-prompt';
+ v80MiniGamePrompt.style.cssText='position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(94%,520px);box-sizing:border-box;padding:15px 17px;border:1px solid #b9e4ed;border-radius:18px;background:rgba(7,35,52,.96);color:#fff;z-index:10020;box-shadow:0 12px 34px #001b2c80;display:none;font-family:Arial,"Malgun Gothic",sans-serif;pointer-events:auto;touch-action:pan-y';
+ v80MiniGamePrompt.innerHTML='<div style="display:flex;align-items:center;gap:12px"><div id="v80-mini-icon" style="font-size:30px;flex:0 0 auto">⛲</div><div style="min-width:0;flex:1"><div id="v80-mini-title" style="font-size:17px;font-weight:900;margin-bottom:4px">동전 던지기</div><div id="v80-mini-desc" style="font-size:12px;line-height:1.45;color:#d7edf6">분수대 광장에 도착했습니다.</div><div id="v80-mini-stats" style="font-size:11px;color:#9fc9d8;margin-top:6px"></div></div></div><div style="display:flex;gap:8px;margin-top:12px"><button id="v80-mini-start" type="button" style="flex:1;border:0;border-radius:11px;padding:11px 14px;background:#ffd66b;color:#173044;font-weight:900;font-size:14px">게임 시작 · E</button><button id="v80-mini-close" type="button" style="border:1px solid #8aaab7;border-radius:11px;padding:11px 14px;background:#173f56;color:#fff;font-weight:800;font-size:13px">닫기</button></div>';
+ root.appendChild(v80MiniGamePrompt);
+ ['pointerdown','pointerup','click'].forEach(function(t){v80MiniGamePrompt.addEventListener(t,function(e){e.stopPropagation()})});
+ v80MiniGamePrompt.querySelector('#v80-mini-start').addEventListener('click',function(){v80MiniStart(v80MiniGameSpot)});
+ v80MiniGamePrompt.querySelector('#v80-mini-close').addEventListener('click',function(){v80MiniDismissed=v80MiniGameSpot;v80MiniHide()});
+}
+var v80MiniDismissed=null;
+function v80MiniShow(k){
+ v80MiniEnsurePrompt();v80MiniGameSpot=k;nearPanel.style.display='none';v35NearIndex=-1;cinematic=-1;
+ var isF=k==='fountain';
+ v80MiniGamePrompt.querySelector('#v80-mini-icon').textContent=isF?'⛲':'🗿';
+ v80MiniGamePrompt.querySelector('#v80-mini-title').textContent=isF?'분수대 · 동전 던지기':'석탑 · 기억력 카드';
+ v80MiniGamePrompt.querySelector('#v80-mini-desc').textContent=isF?'동전을 던져 분수대 안에 안착시키고 점수를 획득하세요.':'같은 그림의 카드 6쌍을 찾아 최소 횟수로 완성하세요.';
+ v80MiniGamePrompt.querySelector('#v80-mini-stats').textContent=v80MiniPromptText(k);
+ var b=v80MiniGamePrompt.querySelector('#v80-mini-start');b.disabled=v80MiniRemaining(k)<=0;b.textContent=b.disabled?'오늘 이용 횟수 완료':'게임 시작 · E';b.style.opacity=b.disabled?'.55':'1';b.style.cursor=b.disabled?'not-allowed':'pointer';
+ v80MiniGamePrompt.style.display='block';
+}
+function v80MiniHide(){if(v80MiniGamePrompt)v80MiniGamePrompt.style.display='none';v80MiniGameSpot=null}
+function v80MiniRefreshPrompt(){if(v80MiniGameSpot&&v80MiniGamePrompt){v80MiniGamePrompt.querySelector('#v80-mini-stats').textContent=v80MiniPromptText(v80MiniGameSpot);var b=v80MiniGamePrompt.querySelector('#v80-mini-start');b.disabled=v80MiniRemaining(v80MiniGameSpot)<=0;b.textContent=b.disabled?'오늘 이용 횟수 완료':'다시 시작 · E';b.style.opacity=b.disabled?'.55':'1'}}
+function v80MiniStart(k){
+ if(!k||v80MiniGameActive)return;
+ if(v80MiniRemaining(k)<=0){v80MiniRefreshPrompt();return}
+ v80MiniGameActive=true;v80MiniHide();stage4Last=0;stage4Sample=0;
+ if(k==='fountain')v80MiniOpenCoin();else v80MiniOpenMemory();
+}
+function v80MiniCloseCoin(){
+ if(v80MiniGameMessage){removeEventListener('message',v80MiniGameMessage);v80MiniGameMessage=null}
+ if(v80MiniGameFrame){v80MiniGameFrame.remove();v80MiniGameFrame=null}
+ v80MiniGameActive=false;stage4Last=0;stage4Sample=0;v80MiniRefreshPrompt();
+}
+function v80MiniOpenCoin(){
+ var frame=document.createElement('iframe');frame.src='./minigames/fountain-coin-toss-3d/index.html';frame.title='분수대 동전 던지기';
+ frame.allow='autoplay';frame.setAttribute('allowfullscreen','');frame.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;border:0;z-index:12000;background:#071522';
+ document.body.appendChild(frame);v80MiniGameFrame=frame;
+ v80MiniGameMessage=function(e){
+  if(!v80MiniGameFrame||e.source!==v80MiniGameFrame.contentWindow||!e.data||e.data.source!=='fountainCoinToss3D')return;
+  if(e.data.type==='finished'){
+   if(v80MiniGameStats.plays.fountain>=v80MiniGameLimit)return;
+   v80MiniGameStats.plays.fountain++;
+   var score=Math.max(0,Number(e.data.score)||0),reward=Math.min(600,Math.max(20,Math.round(score*.4)));
+   v80MiniGameStats.best.fountain=Math.max(v80MiniGameStats.best.fountain,score);
+   v80MiniGameStats.points+=reward;v80MiniSaveStats();
+   if(v80MiniGameStats.plays.fountain>=v80MiniGameLimit){
+    setTimeout(function(){if(v80MiniGameFrame){v80MiniCloseCoin();v80MiniGameSpot='fountain';v80MiniRefreshPrompt()}},1800);
+   }
+  }else if(e.data.type==='exit'){v80MiniCloseCoin()}
+ };
+ addEventListener('message',v80MiniGameMessage);
+}
+function v80MiniEnsureMemoryOverlay(){
+ if(v80MemoryOverlay)return;
+ v80MemoryOverlay=document.createElement('div');v80MemoryOverlay.id='v80-memory-overlay';
+ v80MemoryOverlay.style.cssText='position:fixed;inset:0;z-index:12001;display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(3,15,29,.88);backdrop-filter:blur(8px);font-family:Arial,"Malgun Gothic",sans-serif;color:#fff';
+ v80MemoryOverlay.innerHTML='<style>#v80-memory-panel{width:min(100%,560px);max-height:calc(100dvh - 28px);overflow:auto;box-sizing:border-box;padding:20px;border:1px solid #a8c8df;border-radius:22px;background:linear-gradient(155deg,#123b59,#071b31);box-shadow:0 24px 70px #0009}#v80-memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0}#v80-memory-grid button{aspect-ratio:1/1;border:1px solid #78b7d4;border-radius:13px;background:linear-gradient(145deg,#1e6288,#123d60);color:#fff;font-size:clamp(24px,7vw,38px);font-weight:900;box-shadow:0 4px 0 #08253b;cursor:pointer;touch-action:manipulation}#v80-memory-grid button.flipped{background:#f7e6b8;color:#17344b;border-color:#fff0c4}#v80-memory-grid button.matched{background:#8ed6b3;color:#123b30;border-color:#c9ffe3;opacity:.82}#v80-memory-grid button:disabled{cursor:default}@media(max-width:420px){#v80-memory-panel{padding:14px}#v80-memory-grid{gap:7px}}</style><div id="v80-memory-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-size:12px;color:#a8d8f1;font-weight:800">STONE PAGODA · MEMORY MATCH</div><h2 style="font-size:23px;margin:5px 0 0">🗿 기억력 카드 짝맞추기</h2></div><button id="v80-memory-close" type="button" style="border:1px solid #8fb4cb;border-radius:99px;background:#1c4d6d;color:#fff;padding:9px 13px;font-weight:800">닫기</button></div><p id="v80-memory-desc" style="font-size:13px;color:#d7eaf5;line-height:1.5;margin:10px 0">같은 그림의 카드 6쌍을 찾아보세요.</p><div id="v80-memory-grid"></div><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#c7e2f1"><b id="v80-memory-moves">시도: 0회</b><span id="v80-memory-left"></span></div><div id="v80-memory-result" style="display:none;text-align:center;margin-top:16px;padding:14px;border-radius:14px;background:#ffffff12"></div><div style="display:flex;gap:8px;margin-top:14px"><button id="v80-memory-again" type="button" style="display:none;flex:1;border:0;border-radius:12px;background:#ffd66b;color:#173044;padding:12px;font-weight:900">다시 도전</button><button id="v80-memory-return" type="button" style="flex:1;border:1px solid #8fb4cb;border-radius:12px;background:#1c4d6d;color:#fff;padding:12px;font-weight:900">마을로 돌아가기</button></div></div>';
+ document.body.appendChild(v80MemoryOverlay);
+ v80MemoryOverlay.querySelector('#v80-memory-close').addEventListener('click',v80MiniCloseMemory);
+ v80MemoryOverlay.querySelector('#v80-memory-return').addEventListener('click',v80MiniCloseMemory);
+ v80MemoryOverlay.querySelector('#v80-memory-again').addEventListener('click',function(){v80MiniStartMemoryRound()});
+}
+function v80MiniCloseMemory(){
+ if(v80MemoryTimer){clearTimeout(v80MemoryTimer);v80MemoryTimer=null}
+ if(v80MemoryOverlay)v80MemoryOverlay.style.display='none';
+ v80MiniGameActive=false;stage4Last=0;stage4Sample=0;v80MiniRefreshPrompt();
+}
+function v80MiniOpenMemory(){v80MiniEnsureMemoryOverlay();v80MemoryOverlay.style.display='flex';v80MiniStartMemoryRound()}
+function v80MiniStartMemoryRound(){
+ if(v80MemoryTimer){clearTimeout(v80MemoryTimer);v80MemoryTimer=null}
+ if(v80MiniRemaining('monument')<=0){
+  var desc=v80MemoryOverlay.querySelector('#v80-memory-desc');desc.textContent='오늘 이용 횟수를 모두 사용했습니다.';
+  v80MemoryOverlay.querySelector('#v80-memory-grid').replaceChildren();
+  v80MemoryOverlay.querySelector('#v80-memory-result').style.display='block';
+  v80MemoryOverlay.querySelector('#v80-memory-result').textContent='오늘 남은 횟수 0/5 · 누적 포인트 '+v80MiniGameStats.points.toLocaleString()+'P';
+  v80MemoryOverlay.querySelector('#v80-memory-again').style.display='none';return;
  }
+ var symbols=['🪙','💵','📜','🏛️','🖋️','🎖️'],cards=symbols.concat(symbols);for(var sh=cards.length-1;sh>0;sh--){var sj=Math.floor(Math.random()*(sh+1)),sv=cards[sh];cards[sh]=cards[sj];cards[sj]=sv;}
+ var grid=v80MemoryOverlay.querySelector('#v80-memory-grid'),movesText=v80MemoryOverlay.querySelector('#v80-memory-moves'),leftText=v80MemoryOverlay.querySelector('#v80-memory-left'),result=v80MemoryOverlay.querySelector('#v80-memory-result'),again=v80MemoryOverlay.querySelector('#v80-memory-again');
+ var flipped=[],matched=new Set(),moves=0,locked=false;
+ grid.innerHTML='';movesText.textContent='시도: 0회';leftText.textContent='오늘 남은 횟수 '+v80MiniRemaining('monument')+'/'+v80MiniGameLimit;result.style.display='none';again.style.display='none';
+ cards.forEach(function(symbol,index){var b=document.createElement('button');b.type='button';b.textContent='❔';b.setAttribute('aria-label','카드 '+(index+1));grid.appendChild(b);
+  b.addEventListener('click',function(){
+   if(locked||matched.has(index)||flipped.some(function(f){return f.index===index}))return;
+   b.textContent=symbol;b.classList.add('flipped');flipped.push({index:index,button:b});
+   if(flipped.length<2)return;
+   moves++;movesText.textContent='시도: '+moves+'회';locked=true;
+   var a=flipped[0],c=flipped[1];
+   if(cards[a.index]===cards[c.index]){
+    matched.add(a.index);matched.add(c.index);a.button.classList.add('matched');c.button.classList.add('matched');flipped=[];locked=false;
+    if(matched.size===cards.length)v80MemoryTimer=setTimeout(function(){v80MiniFinishMemory(moves)},450);
+   }else{
+    v80MemoryTimer=setTimeout(function(){a.button.classList.remove('flipped');a.button.textContent='❔';c.button.classList.remove('flipped');c.button.textContent='❔';flipped=[];locked=false;},720);
+   }
+  });
+ });
+}
+function v80MiniFinishMemory(moves){
+ v80MemoryTimer=null;v80MiniGameStats.plays.monument++;
+ var tier=moves<=8?{label:'🌟 완벽해요!',points:220}:moves<=12?{label:'👏 훌륭해요!',points:140}:moves<=18?{label:'🙂 좋아요',points:70}:{label:'수고하셨어요',points:30};
+ var best=v80MiniGameStats.best.monument;if(!best||moves<best)v80MiniGameStats.best.monument=moves;
+ v80MiniGameStats.points+=tier.points;v80MiniSaveStats();
+ var remaining=v80MiniRemaining('monument'),result=v80MemoryOverlay.querySelector('#v80-memory-result'),again=v80MemoryOverlay.querySelector('#v80-memory-again');
+ result.style.display='block';result.innerHTML='<div style="font-size:20px;font-weight:900">'+tier.label+'</div><div style="margin:8px 0">'+moves+'회 만에 완료</div><div style="font-size:22px;color:#ffe18b;font-weight:900">+'+tier.points+'P</div><div style="font-size:12px;color:#c9e2ef;margin-top:6px">오늘 남은 횟수 '+remaining+'/'+v80MiniGameLimit+' · 최고 기록 '+v80MiniGameStats.best.monument+'회</div>';
+ again.style.display=remaining>0?'block':'none';
+}
+window.addEventListener('keydown',function(e){if(e.key&&e.key.toLowerCase()==='e'&&mode==='walk'&&v80MiniGameSpot&&!v80MiniGameActive){e.preventDefault();v80MiniStart(v80MiniGameSpot)}},true);
+window.addEventListener('keydown',function(e){if(e.key==='Escape'&&v80MemoryOverlay&&v80MemoryOverlay.style.display==='flex'){e.preventDefault();e.stopImmediatePropagation();v80MiniCloseMemory()}},true);
+
+function v34Proximity(px,pz){
+ if(mode!=='walk'||v80MiniGameActive){
+  nearPanel.style.display='none';v35NearIndex=-1;if(mode!=='walk')v80MiniHide();return;
+ }
+ var fountainDistance=Math.hypot(px+5,pz-7),pagodaDistance=Math.hypot(px-v80PagodaPos[0],pz-v80PagodaPos[1]);
+ var miniSpot=fountainDistance<4.7?'fountain':pagodaDistance<4.8?'monument':null;
+ if((v80MiniDismissed==='fountain'&&fountainDistance>6.5)||(v80MiniDismissed==='monument'&&pagodaDistance>6.5))v80MiniDismissed=null;
+ if(miniSpot&&v80MiniDismissed!==miniSpot){if(v80MiniDismissed&&v80MiniDismissed!==miniSpot)v80MiniDismissed=null;
+  nearPanel.style.display='none';v35NearIndex=-1;cinematic=-1;
+  if(v80MiniGameSpot!==miniSpot||!v80MiniGamePrompt||v80MiniGamePrompt.style.display==='none')v80MiniShow(miniSpot);
+  return;
+ }
+ if(!miniSpot&&v80MiniGameSpot)v80MiniHide();
  var ni=-1,nd=3.8;
  S.forEach(function(p,i){var d=Math.hypot(px-p.x,pz-p.z);if(d<nd){nd=d;ni=i;}});
  // The prompt is armed again as soon as the character leaves the interaction radius.
- // No permanent suppression after a first visit, and no visit-count dependency.
  if(v35Dismissed>=0){
   var dismissedDistance=Math.hypot(px-S[v35Dismissed].x,pz-S[v35Dismissed].z);
   if(dismissedDistance>=7.5 || (ni>=0&&ni!==v35Dismissed))v35Dismissed=-1;
@@ -967,7 +1107,7 @@ $('visited').textContent=visited.size;
 var stage3Speed=0,stage3Arrived=-1;
 function stage3Go(i){switchMode('walk');var q=S[i],r=Math.hypot(q.x,q.z)||1,p=keepOnLand(q.x-q.x/r*3,q.z-q.z/r*3);moveTarget=new T.Vector3(p.x,.58,p.z);touchMarker.position.set(p.x,.72,p.z);touchMarker.visible=true;}
 function choose(i,modeChoice){i=(i+S.length)%S.length;selected=i;if(mode!=='tour')stage3Visit(i);var s=S[i];$('pc-index').textContent=('0'+(i+1)).slice(-2);$('pc-tag').textContent=GN[s.G]+' · '+(i+1)+' / '+S.length;$('pc-name').textContent=s.n;$('pc-desc').textContent=s.d;$('pc-link').href=s.u;pc.classList.add('visible');if(modeChoice==='focus'){switchMode('focus')}tone()}
-var v48PreviousMode='overview';function switchMode(m){v48PreviousMode=mode;mode=m;if(v48PreviousMode!==m){targetZoom28=1;zoom28=1;}if(m!=='walk'){cinematic=-1;nearPanel.style.display='none';v35NearIndex=-1;v35Dismissed=-1;}root.className=m;document.body.classList.toggle('immersive',m==='walk'||m==='tour'||m==='focus');actor.g.visible=m==='walk'||m==='tour';touchMarker.visible=false;moveTarget=null;if(m==='overview'){selected=-1;pc.classList.remove('visible')}if(m==='walk'){if(v48PreviousMode==='overview'){actor.g.position.set(-.6,.58,-2.8);camYaw=0;}else if(v48PreviousMode!=='walk'){camYaw=Math.atan2(camPos.x-look.x,camPos.z-look.z);}selected=-1;pc.classList.remove('visible');nearPanel.style.display='none';v35NearIndex=-1;v35Dismissed=-1;}if(m==='tour'){tourTimer=0;stage3Arrived=-1;window.stage3Paused=false;choose(0);if(v48PreviousMode==='overview')actor.g.position.set(-16,.58,2)}if(window.v48UpdateMode)window.v48UpdateMode(m);resize()}
+var v48PreviousMode='overview';function switchMode(m){v48PreviousMode=mode;mode=m;if(v48PreviousMode!==m){targetZoom28=1;zoom28=1;}if(m!=='walk'){cinematic=-1;nearPanel.style.display='none';v35NearIndex=-1;v35Dismissed=-1;v80MiniHide();v80MiniDismissed=null;}root.className=m;document.body.classList.toggle('immersive',m==='walk'||m==='tour'||m==='focus');actor.g.visible=m==='walk'||m==='tour';touchMarker.visible=false;moveTarget=null;if(m==='overview'){selected=-1;pc.classList.remove('visible')}if(m==='walk'){if(v48PreviousMode==='overview'){actor.g.position.set(-.6,.58,-2.8);camYaw=0;}else if(v48PreviousMode!=='walk'){camYaw=Math.atan2(camPos.x-look.x,camPos.z-look.z);}selected=-1;pc.classList.remove('visible');nearPanel.style.display='none';v35NearIndex=-1;v35Dismissed=-1;}if(m==='tour'){tourTimer=0;stage3Arrived=-1;window.stage3Paused=false;choose(0);if(v48PreviousMode==='overview')actor.g.position.set(-16,.58,2)}if(window.v48UpdateMode)window.v48UpdateMode(m);resize()}
 function next(n){choose((selected<0?0:selected+n+S.length)%S.length)}
 $('tour').onclick=function(){switchMode('tour')};$('walk').onclick=function(){switchMode('walk')};$('back').onclick=function(){switchMode('overview')};$('pc-close').onclick=function(){pc.classList.remove('visible');if(mode==='focus')switchMode('overview')};$('pc-prev').onclick=function(){next(-1);if(mode==='tour')tourTimer=0};$('pc-next').onclick=function(){next(1);if(mode==='tour')tourTimer=0};
 $('audio').onclick=function(){sound=!sound;this.textContent=sound?'🔊':'🔇';this.setAttribute('aria-label',sound?'효과음 끄기':'효과음 켜기');if(sound)tone()};
@@ -1108,7 +1248,7 @@ cv.addEventListener('wheel',function(e){if(mode!=='overview'){setZoom28(targetZo
 // Explicitly color all NPC clothing, preserving original head textures.
 npc.forEach(function(n){n.g.traverse(function(o){var m=o.material;if(!m||!m.color||m.map||m.vertexColors)return;var h=m.color.getHSL({});if(h.s>.22){m.color.setHSL(h.h,Math.min(.95,Math.max(.65,h.s*1.25)),Math.min(.38,h.l*.78));m.needsUpdate=true;}});});
 
-function render(now){frameId=requestAnimationFrame(render);now=now||performance.now();if(document.hidden||!visible||!stage4InView||(root.dataset.view==='illustration'&&mode==='overview')){stage4Last=0;stage4Sample=0;stage4Count=0;return;}if(stage4Last&&now-stage4Last<1000/stage4FPS-2)return;var dt=stage4Last?Math.min((now-stage4Last)/1000,.06):.016;stage4Last=now;time+=dt;if(!stage4Sample)stage4Sample=now;stage4Count++;if(now-stage4Sample>=3000){var fps=stage4Count*1000/(now-stage4Sample);stage4Slow=fps<stage4FPS*.72?stage4Slow+1:0;if(stage4Slow>=2&&stage4Ratio>.75){stage4Ratio=Math.max(.75,stage4Ratio-.25);renderer.setPixelRatio(stage4Ratio);stage4Slow=0;}stage4Sample=now;stage4Count=0;}
+function render(now){frameId=requestAnimationFrame(render);try{now=now||performance.now();if(document.hidden||!visible||!stage4InView||v80MiniGameActive||(root.dataset.view==='illustration'&&mode==='overview')){stage4Last=0;stage4Sample=0;stage4Count=0;return;}if(stage4Last&&now-stage4Last<1000/stage4FPS-2)return;var dt=stage4Last?Math.min((now-stage4Last)/1000,.06):.016;stage4Last=now;time+=dt;if(!stage4Sample)stage4Sample=now;stage4Count++;if(now-stage4Sample>=3000){var fps=stage4Count*1000/(now-stage4Sample);stage4Slow=fps<stage4FPS*.72?stage4Slow+1:0;if(stage4Slow>=2&&stage4Ratio>.75){stage4Ratio=Math.max(.75,stage4Ratio-.25);renderer.setPixelRatio(stage4Ratio);stage4Slow=0;}stage4Sample=now;stage4Count=0;}
 if(mode==='overview'){/* V67: fixed overview heading; rotation only by user drag. */var ang=orbitAngle;var fit60=Math.max(.84,Math.min(1.65,.83/Math.max(.35,cam.aspect)));desiredPos.set(Math.sin(ang)*zoom*fit60,zoom*.79*fit60,Math.cos(ang)*zoom*fit60);desiredLook.set(0,.2,0)}
 else if(mode==='tour'||mode==='focus'){var s=S[Math.max(0,selected)];var a=Math.atan2(1.35-s.x,-1.45-s.z)+.10;desiredPos.set(s.x+Math.sin(a)*(mobile?13.5:10.2),mobile?8.6:6.2,s.z+Math.cos(a)*(mobile?13.5:10.2));desiredLook.set(s.x,1.55,s.z);if(mode==='tour'){var r=Math.hypot(s.x,s.z)||1,goal=keepOnLand(s.x-s.x/r*3,s.z-s.z/r*3),ax=actor.g.position.x,az=actor.g.position.z,dx=goal.x-ax,dz=goal.z-az,d=Math.hypot(dx,dz);if(!window.stage3Paused){if(d>.25){tourTimer=0;var step=Math.min(d,dt*7);actor.g.position.x+=dx/d*step;actor.g.position.z+=dz/d*step;landPosition(actor.g);actor.g.rotation.y+=Math.atan2(Math.sin(Math.atan2(dx,dz)-actor.g.rotation.y),Math.cos(Math.atan2(dx,dz)-actor.g.rotation.y))*Math.min(1,dt*8);/* Keep camera facing selected building front throughout approach. */window.stage3Status('이동 중 · '+(selected+1)+' / 15');}else{if(stage3Arrived!==selected){stage3Arrived=selected;stage3Visit(selected);tourTimer=0;}tourTimer+=dt;window.stage3Status('시설 체험 · '+(selected+1)+' / 15');if(tourTimer>7){tourTimer=0;if(selected===S.length-1){switchMode('walk');window.stage3Status('전체 자동탐색 완료');}else next(1);}}}}}
 else{var vx=moveX+(holdKeys['d']||holdKeys['arrowright']?1:0)-(holdKeys['a']||holdKeys['arrowleft']?1:0),vz=moveZ+(holdKeys['s']||holdKeys['arrowdown']?1:0)-(holdKeys['w']||holdKeys['arrowup']?1:0),l=Math.hypot(vx,vz),walking=false,xx=0,zz=0;if(l<=.06||blockGesture28)v70Auto=0;if(l>.06&&!blockGesture28){if(cinematic>=0){v35Dismissed=cinematic;cinematic=-1;nearPanel.style.display="none";}moveTarget=null;touchMarker.visible=false;vx/=Math.max(1,l);vz/=Math.max(1,l);var inY70=camYaw-v70Auto;xx=vx*Math.cos(inY70)+vz*Math.sin(inY70);zz=-vx*Math.sin(inY70)+vz*Math.cos(inY70);walking=true}else if(moveTarget){var dx=moveTarget.x-actor.g.position.x,dz=moveTarget.z-actor.g.position.z,dl=Math.hypot(dx,dz);if(dl>.14){xx=dx/dl;zz=dz/dl;walking=true;/* retain camera heading while moving to avoid camera flip */}else{moveTarget=null;touchMarker.visible=false}}stage3Speed+=( (walking?4.8:0)-stage3Speed)*Math.min(1,dt*7);if(walking){var nextLand=keepOnLand(actor.g.position.x+xx*dt*stage3Speed,actor.g.position.z+zz*dt*stage3Speed);actor.g.position.x=nextLand.x;actor.g.position.z=nextLand.z;landPosition(actor.g);playerAngle=Math.atan2(xx,zz);actor.g.rotation.y+=Math.atan2(Math.sin(playerAngle-actor.g.rotation.y),Math.cos(playerAngle-actor.g.rotation.y))*Math.min(1,dt*10);actor.g.position.y=.58;for(var z=0;z<2;z++){actor.arms[z].rotation.x=Math.sin(time*11+z*Math.PI)*.45;actor.legs[z].rotation.x=Math.sin(time*11+z*Math.PI)*.32}}else actor.g.position.y=.58;
@@ -1150,12 +1290,60 @@ for(var ri=0;ri<ripples.length;ri++){var rp=ripples[ri], swell29=1+.18*Math.sin(
 clouds28.forEach(function(c,i){var sp=c.userData.speed||.6;var pulse29=(c.userData.pulse||1)*(1+.04*Math.sin(time*.7+i));c.position.x=((time*sp*1.05+i*11)%240)-120;c.position.y=(c.userData.baseY||15)+Math.sin(time*.55+i)*.55;c.position.z=(c.userData.baseZ||0)+Math.sin(time*.18+i*.7)*(c.userData.drift||4);c.scale.set((c.userData.baseSX||20)*pulse29,(c.userData.baseSY||10)*pulse29,1);c.material.opacity=weather<2?(.66+.12*Math.sin(time*.35+i)):.0;c.visible=weather<2;});
 gulls28.forEach(function(b,i){var a=time*.14+i*Math.PI*2/gulls28.length;b.g.position.set(Math.cos(a)* (59+i%2*5),5+i%3*1.6+Math.sin(time+i)*.5,Math.sin(a)*40);b.g.rotation.y=Math.atan2(-59*Math.sin(a),40*Math.cos(a));b.w[0].rotation.z=Math.sin(time*5+i)*.48;b.w[1].rotation.z=-b.w[0].rotation.z;});
 if(weather>=2){rain.visible=true;pmat.color.set(weather===2?'#dbf8ff':'#ffffff');pmat.size=weather===2?.075:.15;for(var j=0;j<pp;j++){pos[j*3+1]-=dt*(weather===2?9:2);if(pos[j*3+1]<.3)pos[j*3+1]=22}pgeom.attributes.position.needsUpdate=true}else rain.visible=false;
-mailNear29.style.display=mode==='walk'&&Math.hypot(actor.g.position.x-5,actor.g.position.z+4)<3.5?'block':'none';renderer.setClearColor(scene.background,1);renderer.render(scene,cam);v30FrameCount++}
-// Pause GPU when the section is offscreen; avoids unnecessary mobile heat.
-visible=true;if('IntersectionObserver' in window){new IntersectionObserver(function(entries){stage4InView=entries[0].isIntersecting;stage4Last=0;},{threshold:0}).observe(cv);}document.addEventListener('visibilitychange',function(){stage4Last=0;stage4Sample=0;stage4Count=0;});window.stage4Diagnostics=function(){return {pixelRatio:stage4Ratio,targetFPS:stage4FPS,lowPower:stage4Low,inView:stage4InView,frames:v30FrameCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries};};
-cv.addEventListener('webglcontextlost',function(e){e.preventDefault();visible=false;v30ContextLosses++;console.warn('WebGL context lost, count:',v30ContextLosses)});cv.addEventListener('webglcontextrestored',function(){visible=true;resize();console.info('WebGL restored')});
-window.villageV31Diagnostics=function(){var r=cv.getBoundingClientRect();return {contextLosses:v30ContextLosses,frames:v30FrameCount,mode:mode,visible:visible,canvasSize:[cv.width,cv.height],cssSize:[Math.round(r.width),Math.round(r.height)],devicePixelRatio:devicePixelRatio,background:scene.background.getHexString(),webgl:!!renderer.getContext(),lastFrame:window.__v31LastFrame||0}};
-var __v31Frames=0;setInterval(function(){window.__v31LastFrame=v30FrameCount-__v31Frames;__v31Frames=v30FrameCount},1000);
+mailNear29.style.display=mode==='walk'&&Math.hypot(actor.g.position.x-5,actor.g.position.z+4)<3.5?'block':'none';renderer.setClearColor(scene.background,1);renderer.render(scene,cam);v30FrameCount++;v30LastGoodFrame=now;v30RenderErrors=0;}catch(renderError){v30RenderErrors++;stage4Last=0;if(v30RenderErrors===1)console.warn('3D render frame recovered',renderError);try{if(renderer.getContext().isContextLost())visible=false;else if(v30RenderErrors>=6){renderer.resetState();v30RestoreTextures();renderer.setSize(viewW||root.clientWidth,viewH||root.clientHeight,false);v30RenderErrors=0;}}catch(recoveryError){console.warn('3D renderer recovery deferred',recoveryError)}}}
+// V80.1 stability: restore retained image/canvas textures after a WebGL context reset.
+function v30RestoreTextures(){
+ try{
+  renderer.resetState();
+  scene.traverse(function(obj){
+   if(!obj.material)return;
+   var mats=Array.isArray(obj.material)?obj.material:[obj.material];
+   mats.forEach(function(m){
+    if(!m)return;
+    ['map','alphaMap','aoMap','emissiveMap','normalMap','roughnessMap','metalnessMap','bumpMap','displacementMap','lightMap','envMap'].forEach(function(k){
+     var t=m[k];if(t&&t.isTexture&&t.image){t.needsUpdate=true;}
+    });
+    m.needsUpdate=true;
+   });
+  });
+  if(Array.isArray(v59FacadeTextures))v59FacadeTextures.forEach(function(t){if(t&&t.image)t.needsUpdate=true});
+ }catch(e){console.warn('Texture restoration skipped',e)}
+}
+var v30LastGoodFrame=performance.now(),v30RenderErrors=0,v30StallTicks=0,v30RecoveryCount=0;
+function v30RecoverScene(reason){
+ if(document.hidden||!stage4InView)return;
+ try{
+  if(renderer.getContext().isContextLost()){
+   if(typeof renderer.forceContextRestore==='function')renderer.forceContextRestore();
+  }else{
+   renderer.resetState();v30RestoreTextures();
+   var w=root.clientWidth||viewW,h=root.clientHeight||viewH;
+   if(w&&h){renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  }
+  stage4Last=0;stage4Sample=0;visible=true;v30RecoveryCount++;
+  console.info('3D scene recovery requested:',reason,'count:',v30RecoveryCount);
+ }catch(e){console.warn('3D scene recovery failed',e)}
+}
+visible=true;if('IntersectionObserver' in window){new IntersectionObserver(function(entries){stage4InView=entries[0].isIntersecting;stage4Last=0;stage4Sample=0;},{threshold:0}).observe(cv);}
+document.addEventListener('visibilitychange',function(){stage4Last=0;stage4Sample=0;stage4Count=0;if(!document.hidden){setTimeout(function(){v30RecoverScene('tab-visible')},250)}});
+window.addEventListener('pageshow',function(){stage4Last=0;setTimeout(function(){v30RecoverScene('pageshow')},250)});
+window.stage4Diagnostics=function(){return {pixelRatio:stage4Ratio,targetFPS:stage4FPS,lowPower:stage4Low,inView:stage4InView,frames:v30FrameCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,recoveries:v30RecoveryCount,renderErrors:v30RenderErrors};};
+cv.addEventListener('webglcontextcreationerror',function(e){console.warn('WebGL context creation error',e.statusMessage||'unknown')});
+cv.addEventListener('webglcontextlost',function(e){e.preventDefault();visible=false;v30ContextLosses++;stage4Last=0;console.warn('WebGL context lost, count:',v30ContextLosses)});
+cv.addEventListener('webglcontextrestored',function(){
+ try{v30RestoreTextures();visible=true;viewW=0;viewH=0;resize();stage4Last=0;stage4Sample=0;renderer.render(scene,cam);v30FrameCount++;v30LastGoodFrame=performance.now();console.info('WebGL restored; scene textures re-uploaded')}
+ catch(e){visible=false;console.warn('WebGL restore pass failed',e)}
+});
+window.villageV31Diagnostics=function(){var r=cv.getBoundingClientRect();return {contextLosses:v30ContextLosses,frames:v30FrameCount,mode:mode,visible:visible,canvasSize:[cv.width,cv.height],cssSize:[Math.round(r.width),Math.round(r.height)],devicePixelRatio:devicePixelRatio,background:scene.background.getHexString(),webgl:!!renderer.getContext(),contextLost:renderer.getContext().isContextLost(),lastFrame:window.__v31LastFrame||0,recoveries:v30RecoveryCount,renderErrors:v30RenderErrors};};
+var __v31Frames=0;setInterval(function(){
+ window.__v31LastFrame=v30FrameCount-__v31Frames;__v31Frames=v30FrameCount;
+ var shouldRun=!document.hidden&&stage4InView&&!(root.dataset.view==='illustration'&&mode==='overview')&&!v80MiniGameActive;
+ if(!shouldRun){v30StallTicks=0;return}
+ if(window.__v31LastFrame>0){v30StallTicks=0;v30LastGoodFrame=performance.now();return}
+ v30StallTicks++;
+ if(v30StallTicks===3){v30RecoverScene('frame-watchdog');}
+ if(v30StallTicks>=6){v30StallTicks=0;stage4Last=0;try{if(!renderer.getContext().isContextLost()){v30RestoreTextures();renderer.render(scene,cam);v30FrameCount++}}catch(e){console.warn('Watchdog render retry failed',e)}}
+},2000);
 cv.style.touchAction='none';cv.style.transition='none';cv.style.filter='none';$('loading-world').classList.add('off');render();
 })();
 </script>
