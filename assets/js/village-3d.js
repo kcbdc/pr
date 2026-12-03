@@ -212,7 +212,10 @@ function v96TreeModel(parent,x,z,size,id,type,y){
  var kind=type===0?'pine_tree':(type===2?'round_tree_autumn':'round_tree_green');
  var model=v10Make(kind,size*(kind==='pine_tree'?1.38:1.22));
  if(model){
-  model.rotation.y=id*.73;
+  // Apply variation as a yaw on the upright parent group. The GLB itself is Z-up
+  // and v10Make converts it to Y-up with rotation.x=-PI/2; yawing that child
+  // after conversion tilts its vertical axis. Rotating the parent keeps every tree upright.
+  g.rotation.y=id*.73;
   model.traverse(function(o){if(o&&o.isMesh){o.castShadow=!mobile;o.receiveShadow=!mobile;}});
   g.add(model);
   v99TreeAssetCounts[kind]++;
