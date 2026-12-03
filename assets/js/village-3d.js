@@ -195,7 +195,17 @@ var v96FlowerMaterials=new Map();function v96FlowerMat(mat){var c=mat.color.getH
 var v96TuftGeo=(function(){var p=[];for(var i=0;i<5;i++){var a=i*2.39996,q=new T.Quaternion().setFromAxisAngle(new T.Vector3(Math.sin(a),0,-Math.cos(a)),.45);p.push(v96Part(v96Unit,Math.cos(a)*.055,.105,Math.sin(a)*.055,.055,.15,.045,i%2?'#78c72c':'#3d9a25',q));}return v96Merge(p);})();
 function v93GrassTuft(parent,x,z,s,raise){v96Mesh(parent,v96TuftGeo,v96White,x,(raise||0)+.035,z,s,s,s);}
 function v93Flower(parent,x,z,s,mat,raise){raise=raise||0;v96Mesh(parent,v96StemGeo,v96Blade,x,raise+.065*s,z,s,s,s);v96Mesh(parent,v96FlowerGeo,v96FlowerMat(mat),x,raise+.14*s,z,.10*s,.10*s,.10*s);}
-function v93TreeBase(g,size,id){v96Mesh(g,v96Disk,v96Grass,0,.035,0,size,size,size);v96Mesh(g,v96RockGeo,v96Stone,-.39*size,.115*size,.27*size,.18*size,.12*size,.145*size);v96Mesh(g,v96RockGeo,v96Stone,-.57*size,.075*size,.16*size,.065*size,.045*size,.06*size);for(var i=0;i<3;i++){var a=i*2.1+.7;v93GrassTuft(g,Math.cos(a)*.48*size,Math.sin(a)*.48*size,size,.06*size);}for(var i=0;i<2;i++)v93Flower(g,(i?-.32:.42)*size,(i?-.40:.27)*size,.92*size,V93_detailFlower[0],.06*size);}
+function v93TreeBase(g,size,id){v96Mesh(g,v96Disk,v96Grass,0,.035,0,size,size,size);v96Mesh(g,v96RockGeo,v96Stone,-.39*size,.115*size,.27*size,.18*size,.12*size,.145*size);v96Mesh(g,v96RockGeo,v96Stone,-.57*size,.075*size,.16*size,.065*size,.045*size,.06*size);for(var i=0;i<3;i++){var a=i*2.1+.7;v93GrassTuft(g,Math.cos(a)*.48*size,Math.sin(a)*.48*size,size,.06*size);}for(var i=0;i<2;i++)v93Flower(g,(i?-.32:.42)*size,(i?-.40:.27)*size,.92*size,V93_detailFlower[0],.06*size);} 
+// V128: one merged decorative base per tree so the whole archipelago gets the same flower/grass/stone style
+// without exploding draw calls on mobile. Each tree now receives a shared stylized ground ornament.
+function v128PushTuft(parts,x,z,s,shade){for(var i=0;i<4;i++){var a=i*Math.PI*.5+shade*.45,q=new T.Quaternion().setFromAxisAngle(new T.Vector3(Math.sin(a),0,-Math.cos(a)),.44);parts.push(v96Part(v96Unit,x+Math.cos(a)*.028*s,.085*s,z+Math.sin(a)*.028*s,.048*s,.135*s,.040*s,i%2?'#6fbe2f':'#4ca32b',q));}}
+function v128PushFlower(parts,x,z,s,petal,center){parts.push(v96Part(v96StemGeo,x,.060*s,z,.78*s,.78*s,.78*s,'#69ac41'));for(var i=0;i<5;i++){var a=i*Math.PI*2/5;parts.push(v96Part(v96Unit,x+Math.cos(a)*.046*s,.158*s,z+Math.sin(a)*.046*s,.030*s,.015*s,.030*s,petal));}parts.push(v96Part(v96Unit,x,.165*s,z,.018*s,.015*s,.018*s,center||'#ffd85b'));}
+function v128BaseGeo(kind){var p=[],disk=kind==='pine'?.90:1,grass=kind==='autumn'?'#a3dc30':'#98d92b';p.push(v96Part(v96Disk,0,.035,0,disk,disk,disk,grass));if(kind==='pine'){p.push(v96Part(v96RockGeo,-.30,.110,.23,.15,.10,.12,'#d5d2c8'));p.push(v96Part(v96RockGeo,.34,.075,-.02,.09,.06,.07,'#c8c5bb'));[[.34,-.32,.82],[-.24,-.42,.72],[.00,.43,.75]].forEach(function(t,i){v128PushTuft(p,t[0],t[1],t[2],i+1)});v128PushFlower(p,-.34,.22,.74,'#fff8ef','#ffd85b');}
+ else if(kind==='autumn'){p.push(v96Part(v96RockGeo,-.39,.115,.27,.18,.12,.145,'#d8d5cc'));p.push(v96Part(v96RockGeo,-.57,.075,.16,.065,.045,.06,'#c6c1b6'));p.push(v96Part(v96RockGeo,.43,.072,-.17,.08,.05,.07,'#d3d0c5'));[[.46,.29,.90],[-.36,-.41,.86],[-.07,.48,.80],[.10,-.49,.70]].forEach(function(t,i){v128PushTuft(p,t[0],t[1],t[2],i+2)});v128PushFlower(p,.42,.28,.88,'#fff8ef','#ffd861');v128PushFlower(p,-.31,-.38,.84,'#ffe9a5','#ffc53e');v128PushFlower(p,.02,-.18,.70,'#fff1d0','#ffd15b');}
+ else {p.push(v96Part(v96RockGeo,-.39,.115,.27,.18,.12,.145,'#d8d5cc'));p.push(v96Part(v96RockGeo,-.57,.075,.16,.065,.045,.06,'#c9c6bc'));p.push(v96Part(v96RockGeo,.36,.070,-.16,.08,.05,.07,'#d6d2c8'));[[.48,.28,.92],[-.33,-.39,.86],[-.02,.48,.82],[.18,-.48,.73]].forEach(function(t,i){v128PushTuft(p,t[0],t[1],t[2],i)});v128PushFlower(p,.41,.26,.90,'#fff9f1','#ffd85b');v128PushFlower(p,-.30,-.38,.86,'#fff9f1','#ffd85b');v128PushFlower(p,.10,-.14,.72,'#f7f3ff','#ffd85b');}
+ return v96Merge(p);} 
+var v128BaseGeos={broad:v128BaseGeo('broad'),autumn:v128BaseGeo('autumn'),pine:v128BaseGeo('pine')};
+function v128AttachBase(parent,size,key){var deco=new T.Mesh(v128BaseGeos[key]||v128BaseGeos.broad,v96White);deco.position.y=0;deco.scale.set(size,size,size);deco.castShadow=!mobile;deco.receiveShadow=!mobile;parent.add(deco);return deco;}
 // Scalloped dome, with a soft rounded perimeter and layered petal-like foliage.
 function v96Scallop(pine){var geo=new T.SphereGeometry(1,stage4Low?32:48,stage4Low?14:22),a=geo.attributes.position;for(var i=0;i<a.count;i++){var x=a.getX(i),y=a.getY(i),z=a.getZ(i),theta=Math.atan2(z,x),t=(y+1)/2,r=Math.hypot(x,z),l=.5+.5*Math.cos(theta*(pine?9:8));if(pine){var h=Math.pow(t,.75);var rad=(1-h)*1.04*Math.pow(Math.min(1,t*12),.3);rad*=1+.11*l*Math.pow(1-t,3);var yy=h-.10*l*Math.exp(-Math.pow((t-.12)*7,2));a.setXYZ(i,Math.cos(theta)*rad,yy,Math.sin(theta)*rad);}else{var k=1+.16*l*Math.pow(r,2)+.05*Math.cos(theta*8+y*8)*r;a.setXYZ(i,x*k,y*.72,z*k);}}geo.computeVertexNormals();geo.computeBoundingSphere();return geo;}
 var v96Dome=v96Scallop(false),v96Pine=v96Scallop(true);
@@ -214,9 +224,6 @@ var V15_treeLeaves=['#399b51','#61b75d','#d98a2e','#e7aa46','#28896a','#7ebe4e']
 var V15_treeWood=new T.MeshStandardMaterial({color:'#815438',roughness:.88});
 function v127LegacyTree(parent,x,z,size,id,type,y){
  var g=new T.Group();g.position.set(x,y,z);parent.add(g);
- // Keep the decorative grass disk, stones and flowers on the ground group itself.
- // If attached to the GLB child, the GLB's axis correction rotates the base upright.
- v93TreeBase(g,size,id);
  var kind=type===0?'pine_tree':(type===2?'round_tree_autumn':'round_tree_green');
  var model=v10Make(kind,size*(kind==='pine_tree'?1.38:1.22));
  if(model){
@@ -262,7 +269,7 @@ function v127Fallback(g,size,id,type,key){
   if(Number.isFinite(height)&&height>0){
    model.scale.multiplyScalar(2.82*size/height);model.updateMatrixWorld(true);bounds.setFromObject(model);
    model.position.set(-(bounds.min.x+bounds.max.x)/2,-bounds.min.y,-(bounds.min.z+bounds.max.z)/2);
-   g.add(model);v93TreeBase(g,size,id);v99TreeAssetCounts.fallback++;return;
+   g.add(model);v99TreeAssetCounts.fallback++;return;
   }
  }
  v127LegacyTree(g,0,0,size,id,type,0);
@@ -284,7 +291,8 @@ function v127Texture(key){
 }
 function v96TreeModel(parent,x,z,size,id,type,y){
  var key=type===0?'pine':type===2?'autumn':'broad',asset=v127Assets[key];
- var g=new T.Group();g.position.set(x,y,z);parent.add(g);g.name='V127_tree_'+key;
+ var g=new T.Group();g.position.set(x,y,z);parent.add(g);g.name='V128_tree_'+key;
+ v128AttachBase(g,size,key);
  v127Stats[key]++;
  var entry=v127Texture(key);
  function attach(ok){
