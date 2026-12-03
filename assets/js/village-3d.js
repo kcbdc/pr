@@ -284,37 +284,66 @@ function stage2RoadClear(x,z){if(v80StreamNear(x,z,2.1)||v80ZoneHit(x,z))return 
 for(var j=0;j<440;j++){var x=(rng(j+17)*2-1)*43,z=(rng(j+600)*2-1)*27;if((x*x/(49*49)+z*z/(31*31))>.94)continue;if(POS.some(function(p){return Math.hypot(p[0]-x,p[1]-z)<4.1}))continue;if(Math.hypot(x/39,z/24)<.92||stage2RoadClear(x,z)||v70FrontBlocked(x,z))continue;
 if(Math.abs(z)<1.15||Math.abs(z+3)<.9&&Math.abs(x)<12||Math.abs(z-5)<.75&&Math.abs(x)<10||Math.abs(x-1)<1.2)continue;
 if(rng(j+3)<.5){tree(x,z,.45+rng(j+100)*.55,j,rng(j+80)<.28?0:(rng(j+180)<.42?2:1))}else if(rng(j+16)<.15){var fc=M(['#f9f3d2','#e9a9b8','#f4be78','#a1bfdd'][j%4]);sphere(scene,.075,fc,x,.61,z,0)}}
-// V120: place a signature autumn maple beside the central fountain, matching the visual reference.
-// V122: exactly two reference-style specimens; all other trees retain V120 models.
-function v122Specimen(x,z,size,id,autumn){
- var g=new T.Group();g.position.set(x,.555,z);g.rotation.y=.25;scene.add(g);
- solidProps.push({x:x,z:z,r:size*.34});v90Canopies.push({x:x,z:z,size:size,id:id,pine:false});
+// V123: two high-fidelity specimen trees only. All other village trees stay on the standard V120 models.
+function v123Specimen(x,z,size,id,kind){
+ var g=new T.Group();g.position.set(x,.555,z);g.rotation.y=(kind==='broad'?.12:.18);scene.add(g);
+ solidProps.push({x:x,z:z,r:size*.36});v90Canopies.push({x:x,z:z,size:size,id:id,pine:false});
  v93TreeBase(g,size,id);
- var parts=[],lo=new T.Color(autumn?'#d94c0b':'#398c16').convertSRGBToLinear(),hi=new T.Color(autumn?'#ffdb19':'#c8ef25').convertSRGBToLinear();
- function shade(v){return lo.clone().lerp(hi,Math.max(0,Math.min(1,(v.y-1.06)/1.36)));}
- var leaf=new T.SphereGeometry(1,20,14);
- [[0,1.94,0,.68],[-.59,1.48,.18,.60],[.59,1.49,.18,.60],[0,1.46,-.48,.52]].forEach(function(c){
-  var x=c[0],y=c[1],z=c[2],r=c[3];
-  parts.push(v96Part(v96Dome,x,y,z,r,r,r,shade));
-  // Rounded overlapping petals follow the dome, rather than floating above it.
-  for(var row=0;row<2;row++){var n=row?6:9,theta=row?.52:1.03;for(var j=0;j<n;j++){
-   var a=j*2*Math.PI/n+row*.32,normal=new T.Vector3(Math.sin(theta)*Math.cos(a),Math.cos(theta),Math.sin(theta)*Math.sin(a));
-   var q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),normal);
-   parts.push(v96Part(leaf,x+normal.x*r*.81,y+normal.y*r*.60,z+normal.z*r*.81,r*.40,r*.17,r*.46,shade,q));
-  }}
-  parts.push(v96Part(leaf,x,y+r*.68,z,r*.31,r*.16,r*.31,shade));
- });
- var crown=v96Merge(parts);leaf.dispose();
- var foliage=v96Mat(0xffffff,true);foliage.roughness=.84;
- v96Mesh(g,crown,foliage,0,0,0,size,size,size);
- var bark=v96Mat(0xffffff,true);bark.roughness=.88;
- v96Mesh(g,v96Trunks[0],bark,0,0,0,size,size,size);
+ function barkMat(){var m=v96Mat('#b36420');m.roughness=.88;return m;}
+ function leafMat(hex){var m=v96Mat(hex);m.roughness=.83;return m;}
+ function addCylinder(a,b,r1,r2,mat){var delta=b.clone().sub(a),mid=a.clone().add(b).multiplyScalar(.5),mesh=new T.Mesh(new T.CylinderGeometry(r2,r1,delta.length(),12),mat);mesh.position.copy(mid);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.clone().normalize());mesh.castShadow=!mobile;mesh.receiveShadow=!mobile;g.add(mesh);return mesh;}
+ function addBlob(x,y,z,sx,sy,sz,mat,geo){var mesh=new T.Mesh(geo||v96Dome,mat);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=!mobile;mesh.receiveShadow=!mobile;g.add(mesh);return mesh;}
+ function addPetal(x,y,z,sx,sy,sz,mat,rotY){var mesh=new T.Mesh(v96Unit,mat);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.rotation.y=rotY||0;mesh.castShadow=!mobile;mesh.receiveShadow=!mobile;g.add(mesh);return mesh;}
+ function addFlowerCrown(cx,cy,cz,scale,topMat,underMat){
+   addBlob(cx,cy,cz,.88*scale,.74*scale,.88*scale,underMat,v96Dome);
+   for(var j=0;j<5;j++){
+    var a=j*Math.PI*2/5;
+    addPetal(cx+Math.cos(a)*.29*scale,cy+.23*scale,cz+Math.sin(a)*.29*scale,.29*scale,.11*scale,.29*scale,topMat,a*.12);
+   }
+   addPetal(cx,cy+.29*scale,cz,.24*scale,.10*scale,.24*scale,topMat,0);
+ }
+ var bark=barkMat();
+ if(kind==='broad'){
+   // Branching trunk close to the reference broadleaf tree.
+   addCylinder(new T.Vector3(0,.10,0),new T.Vector3(0,1.10,0),.24*size,.16*size,bark);
+   addCylinder(new T.Vector3(0,1.03,0),new T.Vector3(-.34,1.58,.02),.12*size,.075*size,bark);
+   addCylinder(new T.Vector3(0,1.03,0),new T.Vector3(.34,1.58,.04),.12*size,.075*size,bark);
+   addCylinder(new T.Vector3(0,1.06,0),new T.Vector3(0,1.78,-.16),.10*size,.06*size,bark);
+   addCylinder(new T.Vector3(-.26,1.46,.02),new T.Vector3(-.46,1.84,.10),.065*size,.042*size,bark);
+   addCylinder(new T.Vector3(.26,1.46,.04),new T.Vector3(.47,1.85,.10),.065*size,.042*size,bark);
+   var dark=leafMat('#47b82c'),mid=leafMat('#81e12a'),light=leafMat('#c9f516');
+   // Under-canopy volume.
+   addBlob(0,1.76,-.22,.82*size,.58*size,.62*size,dark,v96Dome);
+   addBlob(-.72,1.47,.10,.78*size,.54*size,.68*size,dark,v96Dome);
+   addBlob(.72,1.48,.12,.79*size,.54*size,.69*size,dark,v96Dome);
+   addBlob(0,2.03,.06,.95*size,.66*size,.85*size,dark,v96Dome);
+   // Petal-topped visible crowns.
+   addFlowerCrown(0,2.00,.08,.97*size,light,mid);
+   addFlowerCrown(-.72,1.63,.12,.88*size,mid,dark);
+   addFlowerCrown(.74,1.64,.14,.88*size,light,mid);
+   // Soft outer leaf pads around the silhouette.
+   [[-.98,1.30,.10,.25,.10,.20,mid],[.98,1.31,.10,.25,.10,.20,mid],[-.42,1.14,.30,.20,.08,.16,dark],[.40,1.13,.28,.20,.08,.16,dark],[0,2.43,.05,.22,.08,.22,light]].forEach(function(c){addPetal(c[0]*size,c[1]*size,c[2]*size,c[3]*size,c[4]*size,c[5]*size,c[6],0);});
+   v93Flower(g,.34*size,-.30*size,.90*size,V93_detailFlower[0],.06*size);
+ } else {
+   // Maple-like trunk with warm autumn canopy layers.
+   addCylinder(new T.Vector3(0,.10,0),new T.Vector3(0,1.02,0),.22*size,.15*size,bark);
+   addCylinder(new T.Vector3(0,1.00,0),new T.Vector3(-.30,1.52,.02),.11*size,.07*size,bark);
+   addCylinder(new T.Vector3(0,1.00,0),new T.Vector3(.30,1.52,.02),.11*size,.07*size,bark);
+   addCylinder(new T.Vector3(0,1.05,0),new T.Vector3(0,1.70,-.12),.10*size,.06*size,bark);
+   var orange=leafMat('#f16c10'),amber=leafMat('#f9a41f'),yellow=leafMat('#ffd627');
+   // Lower orange body similar to the reference maple.
+   [[-.84,1.40,.08,.64,.48,.56],[0,1.48,.00,.76,.52,.62],[.84,1.40,.08,.64,.48,.56],[-.42,1.72,.08,.56,.42,.48],[.42,1.72,.08,.56,.42,.48]].forEach(function(c){addBlob(c[0]*size,c[1]*size,c[2]*size,c[3]*size,c[4]*size,c[5]*size,orange,v96Dome);});
+   // Bright yellow top petals.
+   [[-.56,1.86,.10,.54],[0,1.98,.02,.63],[.56,1.86,.10,.54],[-.12,2.18,.06,.42],[.18,2.14,.06,.38]].forEach(function(c){addFlowerCrown(c[0]*size,c[1]*size,c[2]*size,c[3]*size,yellow,amber);});
+   // Outer scallops along the lower edge.
+   for(var j=0;j<6;j++){var a=j*Math.PI*2/6;addPetal(Math.cos(a)*.84*size,1.24*size,Math.sin(a)*.12*size,.24*size,.09*size,.18*size,amber,a*.18)}
+ }
  return g;
 }
-v122Specimen(-6.4,-1.8,1.28,12001,true);
+v123Specimen(-6.4,-1.8,1.28,12301,'autumn');
 // Choose a clear lawn position near the fountain, away from paths and existing trunks.
-var v122Candidates=[[-5,4],[-5,-6],[5,-7],[-8,5],[-9,-5],[6,5]],v122Spot=v122Candidates.find(function(p){return !stage2RoadClear(p[0],p[1])&&!solidProps.some(function(o){return Math.hypot(o.x-p[0],o.z-p[1])<2;})&&Math.hypot(p[0]-1.35,p[1]+1.45)>5;})||[-8,5];
-v122Specimen(v122Spot[0],v122Spot[1],1.28,12202,false);
+var v123Candidates=[[-5,4],[-5,-6],[5,-7],[-8,5],[-9,-5],[6,5]],v123Spot=v123Candidates.find(function(p){return !stage2RoadClear(p[0],p[1])&&!solidProps.some(function(o){return Math.hypot(o.x-p[0],o.z-p[1])<2;})&&Math.hypot(p[0]-1.35,p[1]+1.45)>5;})||[-8,5];
+v123Specimen(v123Spot[0],v123Spot[1],1.28,12302,'broad');
 var V15_woodBench=new T.MeshStandardMaterial({color:'#c36b0c',roughness:.49,metalness:.02});
 var V15_metal=new T.MeshStandardMaterial({color:'#07536a',metalness:.15,roughness:.46});
 var V15_lampGlass=new T.MeshStandardMaterial({color:'#ebd49d',emissive:'#d6a755',emissiveIntensity:night?.7:.20,roughness:.18,metalness:0});
