@@ -149,7 +149,7 @@ turfMesh.rotation.x=Math.PI/2;turfMesh.position.y=.561;turfMesh.receiveShadow=!m
 
 // Visible routes that wind through the island. Thick curved strips with outlines and moving guide dots.
 var guideRoutes=[],guideDots=[];
-var v90Pave=document.createElement('canvas');v90Pave.width=v90Pave.height=256;var v90pc=v90Pave.getContext('2d');v90pc.fillStyle='#8b7862';v90pc.fillRect(0,0,256,256);for(var y=0;y<8;y++)for(var x=-1;x<8;x++){var xx=x*32+(y%2)*16,yy=y*32,n=185+Math.floor(rng(x+9+y*19)*35);v90pc.fillStyle='rgb('+n+','+(n-11)+','+(n-31)+')';v90pc.fillRect(xx+1,yy+1,30,30);v90pc.strokeStyle='#f4e3bc88';v90pc.strokeRect(xx+2,yy+2,28,28);}var v90Paving=new T.CanvasTexture(v90Pave);v90Paving.wrapS=v90Paving.wrapT=T.RepeatWrapping;v90Paving.encoding=T.sRGBEncoding;mat.path.color.set(v114MobileSafe?'#d6bc8c':'#ffffff');mat.path.map=v114MobileSafe?null:v90Paving;mat.path.bumpMap=v114MobileSafe?null:v90Paving;mat.path.bumpScale=v114MobileSafe?0:.025;
+var v90Pave=document.createElement('canvas');v90Pave.width=v90Pave.height=256;var v90pc=v90Pave.getContext('2d');v90pc.fillStyle='#cfb288';v90pc.fillRect(0,0,256,256);for(var y=0;y<12;y++)for(var x=-1;x<12;x++){var bw=22,bh=22,xx=x*bw+(y%2)*11,yy=y*bh,n=198+Math.floor(rng(x+13+y*29)*24),r=n,g=n-15,b=n-36;v90pc.fillStyle='rgb('+r+','+g+','+b+')';v90pc.fillRect(xx+1,yy+1,20,20);v90pc.strokeStyle='rgba(246,233,202,.75)';v90pc.strokeRect(xx+1.5,yy+1.5,19,19);v90pc.fillStyle='rgba(104,81,48,.10)';v90pc.fillRect(xx+2,yy+2,18,3);v90pc.fillRect(xx+2,yy+2,3,18);}for(var i=0;i<65;i++){var px=Math.floor(rng(i+401)*256),py=Math.floor(rng(i+551)*256),rad=.6+rng(i+601)*1.2;v90pc.fillStyle='rgba(145,118,84,.12)';v90pc.beginPath();v90pc.arc(px,py,rad,0,Math.PI*2);v90pc.fill();}var v90Paving=new T.CanvasTexture(v90Pave);v90Paving.wrapS=v90Paving.wrapT=T.RepeatWrapping;v90Paving.encoding=T.sRGBEncoding;mat.path.color.set(v114MobileSafe?'#ead5ae':'#ffffff');mat.path.map=v90Paving;mat.path.bumpMap=v114MobileSafe?null:v90Paving;mat.path.bumpScale=v114MobileSafe?0:.022;mat.path.roughness=.92;
 
 function path(points,w){var pts=points.map(function(p){return new T.Vector3(p[0],.55,p[1])});var c=new T.CatmullRomCurve3(pts);c.roadWidth=w;guideRoutes.push(c);for(var border=0;border<2;border++){var ma=border?mat.path:mat.pathBorder,wide=w+(border?0:.28),geo=new T.BufferGeometry(),vs=[],ix=[],N=Math.max(40,pts.length*15);for(var k=0;k<=N;k++){var t=k/N,pos=c.getPoint(t),v=c.getTangent(t).normalize(),px=-v.z,pz=v.x;vs.push(pos.x+px*wide/2,.575+(border?.034:0),pos.z+pz*wide/2,pos.x-px*wide/2,.575+(border?.034:0),pos.z-pz*wide/2);if(k<N){var b=k*2;ix.push(b,b+2,b+1,b+1,b+2,b+3)}}geo.setAttribute('position',new T.Float32BufferAttribute(vs,3));var v90uv=[];for(var k=0;k<vs.length;k+=3)v90uv.push(vs[k]/3.2,vs[k+2]/3.2);geo.setAttribute('uv',new T.Float32BufferAttribute(v90uv,2));geo.setIndex(ix);geo.computeVertexNormals();ma.side=T.DoubleSide;var mesh=new T.Mesh(geo,ma);mesh.receiveShadow=false;scene.add(mesh)}}
 path([[-17,2],[-12,1],[-7,0],[-2,1],[4,0],[9,1],[16,2]],1.5);
@@ -284,6 +284,8 @@ function stage2RoadClear(x,z){if(v80StreamNear(x,z,2.1)||v80ZoneHit(x,z))return 
 for(var j=0;j<440;j++){var x=(rng(j+17)*2-1)*43,z=(rng(j+600)*2-1)*27;if((x*x/(49*49)+z*z/(31*31))>.94)continue;if(POS.some(function(p){return Math.hypot(p[0]-x,p[1]-z)<4.1}))continue;if(Math.hypot(x/39,z/24)<.92||stage2RoadClear(x,z)||v70FrontBlocked(x,z))continue;
 if(Math.abs(z)<1.15||Math.abs(z+3)<.9&&Math.abs(x)<12||Math.abs(z-5)<.75&&Math.abs(x)<10||Math.abs(x-1)<1.2)continue;
 if(rng(j+3)<.5){tree(x,z,.45+rng(j+100)*.55,j,rng(j+80)<.28?0:(rng(j+180)<.42?2:1))}else if(rng(j+16)<.15){var fc=M(['#f9f3d2','#e9a9b8','#f4be78','#a1bfdd'][j%4]);sphere(scene,.075,fc,x,.61,z,0)}}
+// V120: place a signature autumn maple beside the central fountain, matching the visual reference.
+tree(-6.4,-1.8,1.28,12001,2);
 var V15_woodBench=new T.MeshStandardMaterial({color:'#c36b0c',roughness:.49,metalness:.02});
 var V15_metal=new T.MeshStandardMaterial({color:'#07536a',metalness:.15,roughness:.46});
 var V15_lampGlass=new T.MeshStandardMaterial({color:'#ebd49d',emissive:'#d6a755',emissiveIntensity:night?.7:.20,roughness:.18,metalness:0});
@@ -997,12 +999,12 @@ function v19ApplyFullPalette(){
 }
 try{v19ApplyFullPalette()}catch(e){console.warn("palette fallback",e)}
 // Stage 27: explicit scenery colors in linear-light workflow, with local contact shadows.
-mat.grass.color.set('#82b92e');mat.land.color.set('#477b23');if(v114MobileSafe){
- // Untextured mobile surfaces use linear-light colors; avoid the double sRGB brightening.
- mat.path.color.set('#d6bc8c').convertSRGBToLinear();
- turfMesh.material.color.set('#93bd36').convertSRGBToLinear();
- mat.grass.color.set('#82b92e').convertSRGBToLinear();
- mat.land.color.set('#477b23').convertSRGBToLinear();
+mat.grass.color.set('#5ca52a');mat.land.color.set('#356f20');if(v114MobileSafe){
+ // Mobile-safe mode keeps a stronger village green and visible paving pattern.
+ mat.path.color.set('#caa574').convertSRGBToLinear();
+ turfMesh.material.color.set('#6cab38').convertSRGBToLinear();
+ mat.grass.color.set('#5ca52a').convertSRGBToLinear();
+ mat.land.color.set('#356f20').convertSRGBToLinear();
 }
 V15_woodBench.color.set('#cf7010');V15_metal.color.set('#07516a');V15_lampGlass.color.set('#ffc746');
 scene.fog.density=0;
@@ -1016,7 +1018,8 @@ stage27Targets.forEach(function(o){stage27Bounds.setFromObject(o);stage27Bounds.
 
 // Stage 28: ocean, moving clouds, coastal wildlife and gesture camera.
 mat.water.color.set('#087eb9');mat.water.roughness=.65;
-mat.grass.color.set('#70a72b');
+mat.grass.color.set('#4f9829');
+if(v114MobileSafe&&turfMesh&&turfMesh.material&&turfMesh.material.color)turfMesh.material.color.set('#67a938').convertSRGBToLinear();
 var oceanMat=new T.ShaderMaterial({uniforms:{uTime:{value:0},uNight:{value:0}},vertexShader:`varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec3 wp;uniform float uTime,uNight;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float shore(vec2 p,vec2 c,vec2 sz){vec2 q=(p-c)/sz;float a=atan(q.y,q.x);return (length(q)-1.-.022*sin(a*5.)-.017*cos(a*9.))*min(sz.x,sz.y);}
@@ -1070,11 +1073,11 @@ if(!window.__v109DailyInfoLoaded){
  var v109AppBase=v109ScriptUrl?new URL('../../',v109ScriptUrl):new URL('./',document.baseURI);
  var v109InfoCss=document.createElement('link');
  v109InfoCss.rel='stylesheet';
- v109InfoCss.href=new URL('assets/css/daily-info-npc.css?v=119',v109AppBase).href;
+ v109InfoCss.href=new URL('assets/css/daily-info-npc.css?v=120',v109AppBase).href;
  v109InfoCss.onerror=function(){console.error('[COIN LAND] Daily info CSS failed:',v109InfoCss.href);};
  document.head.appendChild(v109InfoCss);
  var v109InfoScript=document.createElement('script');
- v109InfoScript.src=new URL('assets/js/daily-info-npc.js?v=119',v109AppBase).href;
+ v109InfoScript.src=new URL('assets/js/daily-info-npc.js?v=120',v109AppBase).href;
  v109InfoScript.async=false;
  v109InfoScript.onerror=function(){
   console.error('[COIN LAND] Daily info JS failed:',v109InfoScript.src);
