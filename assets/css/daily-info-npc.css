@@ -323,3 +323,14 @@ html,body{max-width:100vw!important;overflow-x:hidden!important;overscroll-behav
 @media (max-width:420px){
   #v92-talk.v113-compact{max-width:calc(100vw - 8px)!important;width:calc(100vw - 8px)!important;}
 }
+
+/* V118: native vertical scrolling, including immersive mode. */
+body.immersive #world:has(#v92-talk.v113-compact:not([hidden])),
+body #world.walk:has(#v92-talk.v113-compact:not([hidden])),
+body #world.tour:has(#v92-talk.v113-compact:not([hidden])),
+body #world.focus:has(#v92-talk.v113-compact:not([hidden])){touch-action:pan-y!important;}
+#world #v92-talk.v113-compact{position:absolute!important;left:0!important;right:0!important;inset-inline:0!important;margin-inline:auto!important;transform:none!important;width:calc(100% - 16px)!important;max-width:720px!important;overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch;}
+#world #v92-talk.v113-compact #v113-body,#world #v92-talk.v113-compact #v103-info-content,#world #v92-talk.v113-compact #v111-chat-dock{overflow:clip!important;flex-shrink:0!important;}
+#world #v92-talk.v113-compact #v111-chat-dock .v111-chat-log{max-height:none!important;overflow:visible!important;}
+#world #v92-talk.v113-compact *{overflow-wrap:anywhere;}
+#world #v92-talk.v113-compact::before,#world #v92-talk.v113-compact::after{display:none!important;content:none!important;}
