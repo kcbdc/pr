@@ -2,16 +2,19 @@
 (function(){
 'use strict';
 var panel=document.getElementById('v92-talk');
-if(!panel||panel.dataset.dailyInfo==='118')return;
-panel.dataset.dailyInfo='118';
+if(!panel||panel.dataset.dailyInfo==='119')return;
+panel.dataset.dailyInfo='119';
 panel.classList.add('v109-premium-panel','v113-compact');
 panel.style.left='50%';panel.style.right='auto';panel.style.transform='translateX(-50%)';
-panel.style.position='absolute';
+panel.style.position='fixed';
 panel.style.marginLeft='0';
 panel.style.marginRight='0';
 
 
 var root=panel.parentElement||document.body;
+// Isolate the information panel from the WebGL gesture surface.
+document.body.appendChild(panel);
+panel.classList.add("v119-portal");
 var title=panel.querySelector('strong');
 var intro=panel.querySelector('p');
 var actions=panel.querySelector('div');
@@ -96,7 +99,7 @@ panel.appendChild(tabs);
 var body=document.createElement('div');body.id='v113-body';body.tabIndex=0;body.setAttribute('aria-label','생활정보 및 대화 내용');
 body.appendChild(content);body.appendChild(chatDock);panel.appendChild(body);
 var chatToggle=document.createElement('button');chatToggle.type='button';chatToggle.className='v113-chat-toggle';chatToggle.textContent='대화하기';chatToggle.setAttribute('aria-expanded','false');chatDock.hidden=true;
-chatToggle.addEventListener('click',function(){chatDock.hidden=!chatDock.hidden;chatToggle.setAttribute('aria-expanded',String(!chatDock.hidden));if(!chatDock.hidden){try{chatDock.scrollIntoView({block:'nearest',inline:'nearest'});}catch(_e){}}});
+chatToggle.addEventListener('click',function(){chatDock.hidden=!chatDock.hidden;chatToggle.setAttribute('aria-expanded',String(!chatDock.hidden));if(!chatDock.hidden){panel.scrollTop=Math.max(0,chatDock.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop-12);}});
 var briefButton=document.createElement('button');briefButton.type='button';briefButton.textContent='오늘 브리핑';briefButton.addEventListener('click',function(){current='brief';render();});
 var dismiss=document.createElement('button');dismiss.type='button';dismiss.textContent='닫기';dismiss.dataset.msg='bye';
 tools.appendChild(briefButton);tools.appendChild(chatToggle);tools.appendChild(dismiss);panel.appendChild(tools);
@@ -129,8 +132,10 @@ function updatePanelBounds(){
  var top=Math.max(8,viewTop-r.top+8),bottom=Math.min(root.clientHeight,viewBottom-r.top)-8;
  ['#back','#v48-explore','.world-ui.hud-top','#stage3-tour'].forEach(function(sel){document.querySelectorAll(sel).forEach(function(el){if(!isVisible(el))return;var b=el.getBoundingClientRect();if(b.top>=r.top-5&&b.top<r.top+Math.min(150,root.clientHeight*.35))top=Math.max(top,b.bottom-r.top+8);});});
  if(bottom-top<180)top=Math.max(8,viewTop-r.top+8);
- panel.style.setProperty('--v92-safe-top',Math.round(top)+'px');
+ panel.style.setProperty('--v92-safe-top',Math.round(r.top+top)+'px');
  panel.style.setProperty('--v92-max-height',Math.max(0,Math.floor(bottom-top))+'px');
+ panel.style.setProperty('--v119-width',Math.max(0,Math.min(720,r.width-16,(vv?vv.width:window.innerWidth)-16))+'px');
+ panel.style.setProperty('--v119-left',Math.round(r.left+r.width/2)+'px');
 }
 function applyTheme(meta){
  panel.dataset.topic=meta.key;
@@ -155,6 +160,7 @@ function setGuide(meta){
 }
 requestAnimationFrame(updatePanelBounds);
 window.addEventListener('resize',updatePanelBounds,{passive:true});
+window.addEventListener('scroll',updatePanelBounds,{passive:true});
 window.addEventListener('orientationchange',function(){setTimeout(updatePanelBounds,50);},{passive:true});
 if('ResizeObserver' in window){
  var ro=new ResizeObserver(function(){updatePanelBounds();});
