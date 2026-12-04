@@ -3,14 +3,15 @@ var dlg=document.getElementById('glb-asset-modal');if(!dlg)return;
 var openBtn=document.getElementById('glb-preview-btn'),closeBtn=document.getElementById('glb-close'),
  select=document.getElementById('glb-model-select'),canvas=document.getElementById('glb-live-canvas'),
  lightSlider=document.getElementById('glb-light'),spinBtn=document.getElementById('glb-spin');
-var assets=JSON.parse(document.getElementById('embedded-glbs').textContent);
+var assets;let initPromise=null;const originalLabel=openBtn.textContent;
+function initialize(loaded){assets=loaded;
 var labels={research_center:'AI 연구센터',data_center:'데이터 연구동',cbdc_center:'CBDC 연구센터',
  k_wallet_building:'K Wallet',quality_village_hall:'품질 마을',safepass_tower:'보안 인증탑',
  dome_atrium:'돔형 연구 아트리움',public_service_center:'공공서비스관',library_hall:'문서·도서관',
  science_hall:'과학기술관',history_hall:'역사인물관',project_01:'01 · AI 위임연구 3D 건물',project_02:'02 · CBDC 저널 3D 건물',project_03:'03 · FIFA 네트워크 3D 건물',project_04:'04 · CBDC 워룸 3D 건물',project_05:'05 · K Wallet 3D 건물',project_06:'06 · 관리자콘솔 3D 건물',project_07:'07 · SafePass 3D 건물',project_08:'08 · 계약 AI 3D 건물',project_09:'09 · 품질 마을 3D 건물',project_10:'10 · 문서 AI 3D 건물',project_11:'11 · KOIN OTP 3D 건물',project_12:'12 · 조팸스런 3D 건물',project_13:'13 · 조팸스 내비 3D 건물',project_14:'14 · 조팸스 GO 3D 건물',project_15:'15 · 조팸스 가든 3D 건물',mascot_green:'초록 한복 GLB',mascot_orange:'주황 헤드폰 GLB',mascot_black:'검정 한복 GLB',ai_monument:'AI 중앙 상징물',fountain:'중앙 분수',
  round_tree_green:'둥근 활엽수',round_tree_autumn:'가을 단풍나무',pine_tree:'침엽수',
  streetlamp:'스마트 가로등',bench:'공원 벤치',footbridge:'보행교',signboard:'마을 안내판',planter:'꽃 화단'};
-Object.keys(assets).forEach(function(key){var opt=document.createElement('option');opt.value=key;opt.textContent=labels[key]||key;select.appendChild(opt)});
+select.replaceChildren();Object.keys(assets).forEach(function(key){var opt=document.createElement('option');opt.value=key;opt.textContent=labels[key]||key;select.appendChild(opt)});
 select.value='project_01';
 var gl=canvas.getContext('webgl',{antialias:true,alpha:false,depth:true,preserveDrawingBuffer:false}) || canvas.getContext('experimental-webgl');
 if(!gl){v10SoftwareViewer();return;}
@@ -60,7 +61,7 @@ function paint(ts){if(!dlg.classList.contains('open'))return;
  if(vertCount)gl.drawArrays(gl.TRIANGLES,0,vertCount);
  raf=requestAnimationFrame(paint);
 }
-function open(){dlg.classList.add('open');dlg.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';change();last=performance.now();raf=requestAnimationFrame(paint)}
+function open(){if(dlg.classList.contains('open'))return;dlg.classList.add('open');dlg.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';change();last=performance.now();raf=requestAnimationFrame(paint)}
 function close(){dlg.classList.remove('open');dlg.setAttribute('aria-hidden','true');document.body.style.overflow='';cancelAnimationFrame(raf)}
 openBtn.addEventListener('click',open);closeBtn.addEventListener('click',close);select.addEventListener('change',change);
 function v12SyncPreview(){var names=['research_center','cbdc_center','data_center','data_center','k_wallet_building','k_wallet_building','safepass_tower','research_center','quality_village_hall','library_hall','safepass_tower','data_center','public_service_center','k_wallet_building','dome_atrium'];var i=names.indexOf(select.value),im=document.getElementById('v12-glb-preview'),src=select.value==='mascot_green'?document.getElementById('hero-avatar-image'):select.value==='mascot_orange'?document.getElementById('orange-avatar-image'):select.value==='mascot_black'?document.getElementById('black-avatar-image'):document.getElementById('v12-b'+Math.max(0,i));if(im&&src)im.src=src.src;}select.addEventListener('change',v12SyncPreview);openBtn.addEventListener('click',v12SyncPreview);v12SyncPreview();
@@ -96,7 +97,7 @@ function v10SoftwareViewer(){
  polys.sort(function(a,b){return b.d-a.d});
  for(var j=0;j<polys.length;j++){var tri=polys[j],p=tri.p;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);ctx.lineTo(p[1][0],p[1][1]);ctx.lineTo(p[2][0],p[2][1]);ctx.closePath();ctx.fillStyle=tri.c;ctx.fill();ctx.strokeStyle=tri.c;ctx.lineWidth=.35;ctx.stroke();}
  }
- function open(){dlg.classList.add('open');dlg.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';load();lastFrame=0;frame=requestAnimationFrame(paint)}
+ function open(){if(dlg.classList.contains('open'))return;dlg.classList.add('open');dlg.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';load();lastFrame=0;frame=requestAnimationFrame(paint)}
  function close(){dlg.classList.remove('open');dlg.setAttribute('aria-hidden','true');document.body.style.overflow='';cancelAnimationFrame(frame)}
  openBtn.addEventListener('click',open);closeBtn.addEventListener('click',close);select.addEventListener('change',load);
  spinBtn.addEventListener('click',function(){rotating=!rotating;spinBtn.textContent=rotating?'자동 회전 켜짐':'자동 회전 꺼짐';spinBtn.setAttribute('aria-pressed',String(rotating))});
@@ -107,4 +108,8 @@ function v10SoftwareViewer(){
  dlg.addEventListener('click',function(e){if(e.target===dlg)close()});window.addEventListener('keydown',function(e){if(e.key==='Escape'&&dlg.classList.contains('open'))close()});
 }
 
+}
+window.openVillageModel147=function(key){if(!initPromise){openBtn.disabled=true;openBtn.textContent='모델 불러오는 중…';initPromise=window.loadVillageModels().then(initialize).catch(err=>{initPromise=null;document.getElementById('glb-viewer-status').textContent='모델 로딩 실패: '+err.message;throw err;}).finally(()=>{openBtn.disabled=false;openBtn.textContent=originalLabel;});}return initPromise.then(()=>{if(key){select.value=key;select.dispatchEvent(new Event('change',{bubbles:true}));}if(!dlg.classList.contains('open'))openBtn.click();}).catch(err=>{console.warn(err);openBtn.textContent='모델 로딩 실패 · 다시 시도';});};
+function firstOpen(e){if(initPromise)return;e.stopImmediatePropagation();window.openVillageModel147();}
+openBtn.addEventListener('click',firstOpen,true);
 })();

@@ -30,13 +30,13 @@
  photo.addEventListener('click',function(){setMode(!active)});
  real3d.addEventListener('click',function(){setMode(false);document.getElementById('art-view-three').click()});
  models.addEventListener('click',function(){
-  document.getElementById('glb-preview-btn').click();
   var activePin=area.querySelector('.art-pin.active');
   if(activePin){
     var keys=['project_01','project_02','project_03','project_04','project_05','project_06','project_07','project_08','project_09','project_10','project_11','project_12','project_13','project_14','project_15'];
     var select=document.getElementById('glb-model-select');var idx=+activePin.dataset.project;
-    if(select&&keys[idx]){select.value=keys[idx];select.dispatchEvent(new Event('change',{bubbles:true}));}
+    if(keys[idx]){window.openVillageModel147(keys[idx]);return;}
   }
+  window.openVillageModel147();
 });
  area.addEventListener('pointerdown',function(e){if(e.target.closest('button')){down=null;return}down={x:e.clientX,y:e.clientY,when:Date.now()}});
  area.addEventListener('pointerup',function(e){if(!down)return;var delta=Math.hypot(e.clientX-down.x,e.clientY-down.y);if(delta<10&&active&&!e.target.closest('button'))turn(e);down=null});
