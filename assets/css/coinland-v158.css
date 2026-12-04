@@ -1,0 +1,23 @@
+/* Scoped to Coin Land: no world geometry or navigation changes. */
+#world #v136-exhibits[hidden]{display:none!important}
+#world #v136-exhibits:not([hidden]){left:50%;right:auto;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(340px,calc(100% - 24px));max-width:none;box-sizing:border-box;text-align:center;padding:16px 18px;border:1px solid var(--hall-accent,#79d5ee);border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#304e76,#111a36 65%);box-shadow:0 12px 34px #0008;color:#fff}
+#v136-exhibits .v158-emblem{width:44px;height:44px;margin:8px auto 2px;border:1px solid var(--hall-accent,#79d5ee);border-radius:50%;display:grid;place-items:center;color:var(--hall-accent,#79d5ee);font-size:29px;box-shadow:0 0 20px #78dbff38}
+#v136-exhibits strong{color:var(--hall-accent,#79d5ee);font-size:22px}
+#v136-exhibits button{background:linear-gradient(125deg,#fff,var(--hall-accent,#79d5ee));color:#10243a;min-height:46px;margin:12px 0 0}
+#v136-exhibit-dialog .v156-ex-body{grid-template-columns:minmax(0,1fr);overflow:visible}
+#v136-exhibit-dialog .v156-ex-shell{display:block;min-height:0}
+#v136-exhibit-dialog{overflow:auto!important;overscroll-behavior:contain;touch-action:pan-y}
+#v136-exhibit-dialog .v156-ex-summary{display:flex;flex-direction:column;min-width:0}
+#v136-exhibit-dialog [data-interior]{order:-1;background:#101f2e;color:#e8f5ff;border:1px solid #3d6076;padding:12px;min-width:0}
+#v136-exhibit-dialog [data-interior] p{color:#d1e5f2;font-size:13px;line-height:1.6;margin:12px 0}
+#v136-exhibit-dialog [data-interior] button{background:#203b52;color:#eaf8ff;border:1px solid #50738a;border-radius:10px;padding:8px 10px;min-width:0;min-height:44px;white-space:normal;font:600 13px/1.35 system-ui,sans-serif;cursor:pointer;margin:0}
+#v136-exhibit-dialog [data-interior] button[aria-pressed=true]{background:#91e3f4;color:#10243a;border-color:#91e3f4}
+#v136-exhibit-dialog [data-interior] button:focus-visible{outline:2px solid #9ceaff;outline-offset:2px}
+#v136-exhibit-dialog .v158-interior-controls,#v136-exhibit-dialog .v158-interior-tabs,#v136-exhibit-dialog .v158-interior-actions{display:grid;gap:8px;margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#v136-exhibit-dialog .v158-interior-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#v136-exhibit-dialog [data-interior] canvas{max-width:100%;border:1px solid #42627a;box-sizing:border-box}
+@media(min-width:800px){#v136-exhibit-dialog .v158-interior-controls{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-height:450px){#world #v136-exhibits:not([hidden]){bottom:64px;padding:8px 12px}#v136-exhibits .v158-emblem{display:none}#v136-exhibits button{margin-top:6px}}
+#v136-exhibit-dialog .v156-ex-summary{grid-row:1}
+#v136-exhibit-dialog .v156-ex-media{grid-row:2}
+#v136-exhibit-dialog [data-interior] [aria-live]{background:#182e40;color:#e5f4ff;border-color:#50738a!important;line-height:1.65}
