@@ -1,0 +1,5 @@
+const assert=require('node:assert/strict');require('./test-v143.cjs');
+const {sweepGrid,mergePresets,validateCondition}=require('../assets/js/research-v140.js');
+const c={version:1,args:[92,20,60,10],required:false,axes:['q','d','s','m'],step:5};
+let progress=[];assert.equal(sweepGrid(...c.args,c.required,c.axes,c.step,(...p)=>progress.push(p)).length,101871);assert.deepEqual(progress.map(p=>p[0]),[1,2,3,4]);assert.equal(progress[3][2],101871);
+const p={name:'A',condition:c},backup=presets=>({format:'pr-research-presets',version:1,presets});assert.equal(mergePresets([p],backup([p])).length,1);assert.equal(mergePresets([p],backup([{name:'B',condition:{...c,step:10}}])).length,2);assert.throws(()=>mergePresets([p],backup([{name:'bad',condition:{...c,args:[NaN,0,0,0]}}])));assert.throws(()=>validateCondition({...c,axes:['q','q','','']}));const full=Array.from({length:20},(_,i)=>({name:String(i),condition:{...c,args:[50+i,20,60,10]}}));assert.throws(()=>mergePresets(full,backup([p])));assert.equal(full.length,20);console.log('PASS progress, validation, merge, capacity');
