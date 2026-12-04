@@ -17,3 +17,7 @@
 #plan nav[aria-label="연구실 바로가기"] a{font-weight:650;text-decoration:none;min-height:44px;box-sizing:border-box;align-items:center;display:inline-flex;padding:0 12px;border:1px solid var(--research-line);border-radius:8px}
 #plan .r148-shortcuts{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 16px} #plan .r148-shortcuts a{font-weight:650;color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
 #plan :is(#pn,#r134-model,#research-gt,#research-cost-title,#r134-lab,#r134-results,#r142-sweep){scroll-margin-top:100px}
+/* V149 research navigation */
+#plan [hidden]{display:none!important}
+#plan nav[aria-label="연구실 바로가기"] a[aria-current="page"]{background:#245c70;color:#fff;border-color:#245c70}
+#plan nav[aria-label="연구실 바로가기"] a:focus-visible{outline:2px solid #287b87;outline-offset:3px}

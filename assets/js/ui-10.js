@@ -18,10 +18,10 @@ if(!gl){v10SoftwareViewer();return;}
 var VS='attribute vec3 a_pos;attribute vec3 a_col;attribute vec3 a_nor;uniform vec3 u_eye,u_forward,u_right,u_up,u_light;uniform vec2 u_wh;uniform float u_brightness;varying vec3 v_color;void main(){vec3 v=a_pos-u_eye;float d=max(0.1,dot(v,u_forward));float focal=u_wh.y*0.92;gl_Position=vec4(dot(v,u_right)*2.0*focal/u_wh.x,dot(v,u_up)*2.0*focal/u_wh.y,d-0.12,d);float lum=0.62+0.64*max(0.0,dot(normalize(a_nor),normalize(u_light)));v_color=clamp(a_col*lum*u_brightness,0.0,1.0);}',
  FS='precision mediump float;varying vec3 v_color;void main(){gl_FragColor=vec4(v_color,1.0);}';
 function shader(type,code){var sh=gl.createShader(type);gl.shaderSource(sh,code);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh}
-var program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,VS));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+var program=gl.createProgram(),vs=shader(gl.VERTEX_SHADER,VS),fs=shader(gl.FRAGMENT_SHADER,FS);gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.detachShader(program,vs);gl.detachShader(program,fs);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
 var locs={};for(var nm of ['a_pos','a_col','a_nor'])locs[nm]=gl.getAttribLocation(program,nm);
 for(var nm of ['u_eye','u_forward','u_right','u_up','u_light','u_wh','u_brightness'])locs[nm]=gl.getUniformLocation(program,nm);
-var buf=gl.createBuffer(),vertCount=0,center=[0,0,1],baseDistance=8,zoom=1,yaw=3.14,pitch=.16,spinning=true,pointer=null,raf=0,last=0;
+var buf=null,vertCount=0,center=[0,0,1],baseDistance=8,zoom=1,yaw=3.14,pitch=.16,spinning=true,pointer=null,raf=0,last=0;
 function readAsset(name){
  var raw=atob(assets[name]),bytes=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
  var dv=new DataView(bytes.buffer),p=12,obj=null,bin=null;
@@ -45,11 +45,11 @@ function readAsset(name){
  center=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2];baseDistance=Math.max(4,Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])*2.65);
  return {vertices:new Float32Array(floats),parts:parts};
 }
-function change(){try{var v=readAsset(select.value);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,v.vertices,gl.STATIC_DRAW);vertCount=v.vertices.length/9;document.getElementById('glb-viewer-status').textContent=(labels[select.value]||select.value)+' · '+v.parts+'개 메시 · '+Math.floor(vertCount/3).toLocaleString()+'개 삼각형 · 실제 회전 가능';yaw=3.14;pitch=.16;zoom=1;}catch(err){document.getElementById('glb-viewer-status').textContent='모델 열기 오류: '+err.message;vertCount=0}}
+function change(){if(!dlg.classList.contains('open')||gl.isContextLost())return;try{if(!buf)buf=gl.createBuffer();var v=readAsset(select.value);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,v.vertices,gl.STATIC_DRAW);vertCount=v.vertices.length/9;document.getElementById('glb-viewer-status').textContent=(labels[select.value]||select.value)+' · '+v.parts+'개 메시 · '+Math.floor(vertCount/3).toLocaleString()+'개 삼각형 · 실제 회전 가능';yaw=3.14;pitch=.16;zoom=1;}catch(err){document.getElementById('glb-viewer-status').textContent='모델 열기 오류: '+err.message;vertCount=0}}
 function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]}
 function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
 function normal(a){var l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l]}
-function paint(ts){if(!dlg.classList.contains('open'))return;
+function paint(ts){if(!dlg.classList.contains('open')||gl.isContextLost())return;
  if(document.hidden){last=ts;raf=requestAnimationFrame(paint);return;}
  if(spinning&&!pointer)yaw+=(Math.min(.05,(ts-last)/1000))*0.26;last=ts;
  var bounds=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.7),w=Math.round(Math.max(1,bounds.width)*dpr),h=Math.round(Math.max(1,bounds.height)*dpr);
@@ -62,9 +62,9 @@ function paint(ts){if(!dlg.classList.contains('open'))return;
  if(vertCount)gl.drawArrays(gl.TRIANGLES,0,vertCount);
  raf=requestAnimationFrame(paint);
 }
-function open(){if(dlg.classList.contains('open'))return;dlg.classList.add('open');dlg.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';change();last=performance.now();raf=requestAnimationFrame(paint)}
-function close(){pointer=null;dlg.classList.remove('open');dlg.setAttribute('aria-hidden','true');document.body.style.overflow='';cancelAnimationFrame(raf)}
-openBtn.addEventListener('click',open);closeBtn.addEventListener('click',close);select.addEventListener('change',change);
+function open(){if(dlg.classList.contains('open'))return;if(gl.isContextLost()){document.getElementById('glb-viewer-status').textContent='그래픽 연결이 끊겼습니다. 페이지를 새로고침하세요.';return;}dlg.classList.add('open');dlg.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';change();last=performance.now();raf=requestAnimationFrame(paint)}
+function close(){pointer=null;dlg.classList.remove('open');dlg.setAttribute('aria-hidden','true');document.body.style.overflow='';cancelAnimationFrame(raf);if(buf&&!gl.isContextLost())gl.deleteBuffer(buf);buf=null;vertCount=0;}
+canvas.addEventListener('webglcontextlost',function(){close();openBtn.textContent='그래픽 연결 끊김 · 새로고침 필요';});openBtn.addEventListener('click',open);closeBtn.addEventListener('click',close);select.addEventListener('change',change);
 function v12SyncPreview(){var names=['research_center','cbdc_center','data_center','data_center','k_wallet_building','k_wallet_building','safepass_tower','research_center','quality_village_hall','library_hall','safepass_tower','data_center','public_service_center','k_wallet_building','dome_atrium'];var i=names.indexOf(select.value),im=document.getElementById('v12-glb-preview'),src=select.value==='mascot_green'?document.getElementById('hero-avatar-image'):select.value==='mascot_orange'?document.getElementById('orange-avatar-image'):select.value==='mascot_black'?document.getElementById('black-avatar-image'):document.getElementById('v12-b'+Math.max(0,i));if(im&&src)im.src=src.src;}select.addEventListener('change',v12SyncPreview);openBtn.addEventListener('click',v12SyncPreview);v12SyncPreview();
 spinBtn.addEventListener('click',function(){spinning=!spinning;spinBtn.setAttribute('aria-pressed',String(spinning));spinBtn.textContent=spinning?'자동 회전 켜짐':'자동 회전 꺼짐'});
 canvas.addEventListener('pointerdown',function(e){pointer={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId)});
@@ -78,7 +78,7 @@ function v10SoftwareViewer(){
  function norm(x){var l=Math.hypot(x[0],x[1],x[2])||1;return [x[0]/l,x[1]/l,x[2]/l]}
  function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
  function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
- function load(){try{var mod=readAsset(select.value);triangles=mod.vertices;eyeDist=baseDistance;viewCenter=center.slice();swYaw=3.14;swPitch=.16;swZoom=1;
+ function load(){if(!dlg.classList.contains('open'))return;try{var mod=readAsset(select.value);triangles=mod.vertices;eyeDist=baseDistance;viewCenter=center.slice();swYaw=3.14;swPitch=.16;swZoom=1;
  document.getElementById('glb-viewer-status').textContent=(labels[select.value]||select.value)+' · '+mod.parts+'개 실제 GLB 메시 · '+Math.floor(triangles.length/27).toLocaleString()+'개 삼각형 · 소프트웨어 입체 렌더링';
  }catch(err){triangles=null;document.getElementById('glb-viewer-status').textContent='모델을 불러올 수 없습니다: '+err.message}}
  function paint(time){if(!dlg.classList.contains('open'))return;frame=requestAnimationFrame(paint);if(document.hidden){lastFrame=time;return;}if(time-lastFrame<32)return;var dt=Math.min(.05,(time-lastFrame)/1000||0);lastFrame=time;if(rotating&&!ptr)swYaw+=dt*.28;
