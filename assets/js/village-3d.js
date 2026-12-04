@@ -314,6 +314,7 @@ function v96TreeModel(parent,x,z,size,id,type,y){
  return g;
 }
 function tree(x,z,size,id,type){
+ var spot=v132Grass(x,z,size*.85);if(!spot)return null;x=spot.x;z=spot.z;v132Furniture.push({x:x,z:z,r:size*.85});
  solidProps.push({x:x,z:z,r:Math.max(.24,size*.29)});
  v90Canopies.push({x:x,z:z,size:size,id:id,pine:type===0});
  return v96TreeModel(scene,x,z,size,id,type,.555);
@@ -343,13 +344,18 @@ function v80Width(u){var w=1.2+.14*Math.sin(u*21+1.3);if(u<.06)w=.95+(w-.95)*(u/
 function v80Top(u,L,R){var a=Math.abs(u),h=L/2;if(a<=h)return .745+.16*(1-Math.pow(u/h,2));return .625+.12*Math.max(0,1-(a-h)/R)}
 function v80BridgeLift(x,z){for(var i=0;i<v80Bridges.length;i++){var b=v80Bridges[i],rx=x-b.x,rz=z-b.z;if(Math.abs(rx)>7||Math.abs(rz)>7)continue;var u=rx*b.dx+rz*b.dz,v=-rx*b.dz+rz*b.dx;if(Math.abs(u)<=b.L/2+b.R&&Math.abs(v)<=b.W/2)return Math.max(0,v80Top(u,b.L,b.R)-.609)}return 0}
 function v80Animate(time,dt){if(v80WaterMat){v80WaterMat.uniforms.uTime.value=time;v80WaterMat.uniforms.uNight.value=night?1:0}if(v80FountainJets)v80FountainJets.update(time)}
-function stage2RoadClear(x,z){if(v80StreamNear(x,z,2.1)||v80ZoneHit(x,z))return true;return guideRoutes.some(function(c){for(var k=0;k<=32;k++){var p=c.getPoint(k/32);if(Math.hypot(x-p.x,z-p.z)<1.65)return true;}return false;});}
+var v132RoadSegments=guideRoutes.flatMap(function(c){var n=Math.max(20,Math.ceil(c.getLength()/.35)),out=[],a=c.getPointAt(0);for(var k=1;k<=n;k++){var b=c.getPointAt(k/n);out.push({a:a,b:b,w:(c.roadWidth+.28)/2});a=b;}return out;});
+function stage2RoadClear(x,z,r){r=r===undefined?.65:r;if(v80StreamNear(x,z,Math.max(2.1,r+1))||v80ZoneHit(x,z))return true;return v132RoadSegments.some(function(o){var dx=o.b.x-o.a.x,dz=o.b.z-o.a.z,h=dx*dx+dz*dz,t=h?Math.max(0,Math.min(1,((x-o.a.x)*dx+(z-o.a.z)*dz)/h)):0;return Math.hypot(x-o.a.x-t*dx,z-o.a.z-t*dz)<o.w+r;});}
+var v132Furniture=[];
+function v132Grass(x,z,r){function ok(a,b){return Math.hypot(a/49,b/31)<.95&&!stage2RoadClear(a,b,r+.18)&&!v70FrontBlocked(a,b)&&Math.hypot(a-1.35,b+1.45)>4+r&&Math.hypot(a+1,b-5)>2.8+r&&POS.every(function(p){return Math.hypot(a-p[0],b-p[1])>4+r;})&&solidProps.every(function(o){return Math.hypot(a-o.x,b-o.z)>r+(o.r||Math.hypot(o.w||0,o.d||0))+.12;})&&v132Furniture.every(function(o){return Math.hypot(a-o.x,b-o.z)>r+o.r+.15;});}if(ok(x,z))return {x:x,z:z};for(var d=.5;d<=12;d+=.5)for(var k=0;k<24;k++){var a=x+d*Math.cos(k*Math.PI/12),b=z+d*Math.sin(k*Math.PI/12);if(ok(a,b))return {x:a,z:b};}return null;}
+
 
 for(var j=0;j<440;j++){var x=(rng(j+17)*2-1)*43,z=(rng(j+600)*2-1)*27;if((x*x/(49*49)+z*z/(31*31))>.94)continue;if(POS.some(function(p){return Math.hypot(p[0]-x,p[1]-z)<4.1}))continue;if(Math.hypot(x/39,z/24)<.92||stage2RoadClear(x,z)||v70FrontBlocked(x,z))continue;
 if(Math.abs(z)<1.15||Math.abs(z+3)<.9&&Math.abs(x)<12||Math.abs(z-5)<.75&&Math.abs(x)<10||Math.abs(x-1)<1.2)continue;
 if(rng(j+3)<.5){tree(x,z,.45+rng(j+100)*.55,j,rng(j+80)<.28?0:(rng(j+180)<.42?2:1))}else if(rng(j+16)<.15){var fc=['#f9f3d2','#e9a9b8','#f4be78','#a1bfdd'][j%4];v96Mesh(scene,v129FlowerHead(fc),v96White,x,.64,z,.075,.075,.075)}}
 // V127: retain the two specimen locations and use the common tree renderer.
 function v125Specimen(x,z,size,id,kind){
+ var spot=v132Grass(x,z,size*.85);if(!spot)return null;x=spot.x;z=spot.z;v132Furniture.push({x:x,z:z,r:size*.85});
  solidProps.push({x:x,z:z,r:size*.37});v90Canopies.push({x:x,z:z,size:size,id:id,pine:false});
  return v96TreeModel(scene,x,z,size,id,kind==='autumn'?2:1,.555);
 }
@@ -670,6 +676,7 @@ var v12ThreePropData=[
 var decoWood=M('#7a7166'),decoStone=M('#d6dde4'),decoCream=M('#f5f7f8');
 // V15 rebuilt street furniture as native, rotatable 3D geometry with solid materials.
 function bench(x,z,rotation){
+ var spot=v132Grass(x,z,.85);if(!spot)return null;x=spot.x;z=spot.z;v132Furniture.push({x:x,z:z,r:.85});
  /* V91: benches are decorative, not colliders. */
  var g=new T.Group();g.position.set(x,.58,z);g.rotation.y=rotation||0;scene.add(g);
  for(var i=0;i<4;i++)box(g,1.25,.056,.075,V15_woodBench,0,.48,-.10+i*.09);
@@ -686,9 +693,9 @@ function bench(x,z,rotation){
  function v94Idx(v,n){return ((Math.floor(v)%n)+n)%n;}
  function v94PlantPad(g,r,seed,raise){raise=raise||0;cyl(g,r*1.04,r*1.08,.05,18,v94GrassPad,0,raise+.025,0);for(var i=0;i<3;i++){var a=seed*.7+i*2.2,px=Math.cos(a)*r*.55,pz=Math.sin(a)*r*.48;var peb=sphere(g,.055+rng(seed+i)*.02,v94Pebble,px,raise+.05,pz,0);peb.scale.y=.7;}for(var i=0;i<2;i++)v93GrassTuft(g,Math.cos(seed+i*2.4)*r*.38,Math.sin(seed*1.7+i)*r*.34,.9,raise);for(var i=0;i<3;i++)v93Flower(g,Math.cos(seed*1.31+i*2.09)*r*.46,Math.sin(seed*.83+i*1.7)*r*.44,.9,v94BloomMats[v94Idx(seed+i,v94BloomMats.length)],raise);}
  function v94ShrubCluster(parent,x,y,z,s,seed,colorOffset){var cols=[v94ShrubMats[v94Idx(seed+colorOffset,v94ShrubMats.length)],v94ShrubMats[v94Idx(seed+1+colorOffset,v94ShrubMats.length)],v94ShrubMats[v94Idx(seed+2+colorOffset,v94ShrubMats.length)]];var puffs=[[-.22,.12,.33],[.22,.10,.31],[0,.23,.37],[-.12,.29,.25],[.12,.31,.23]];for(var i=0;i<puffs.length;i++){var q=puffs[i],m=new T.Mesh(v96Dome,cols[i%cols.length]);m.position.set(x+q[0]*s,y+q[1]*s,z+(i%2?-.08:.08)*s);m.scale.set(q[2]*s,q[2]*s,q[2]*s);m.castShadow=!mobile;parent.add(m);}}
-function planter(x,z,seed){solidProps.push({x:x,z:z,r:.40});var group=new T.Group();group.position.set(x,.57,z);scene.add(group);cyl(group,.38,.42,.28,14,v94Pot,0,.14,0);cyl(group,.44,.46,.07,14,v94PotRim,0,.30,0);cyl(group,.31,.35,.08,14,v94GrassPad,0,.34,0);v94ShrubCluster(group,0,.34,0,.72,seed,0);for(var i=0;i<4;i++)v93Flower(group,Math.cos(i*Math.PI/2+.3)*.20,Math.sin(i*Math.PI/2+.3)*.20,.84,v94BloomMats[v94Idx(seed+i,v94BloomMats.length)]);for(var i=0;i<2;i++)v93GrassTuft(group,(i?-.12:.14),i?-.06:.10,.78);return group}
+function planter(x,z,seed){var spot=v132Grass(x,z,.46);if(!spot)return null;x=spot.x;z=spot.z;solidProps.push({x:x,z:z,r:.40});var group=new T.Group();group.position.set(x,.57,z);scene.add(group);cyl(group,.38,.42,.28,14,v94Pot,0,.14,0);cyl(group,.44,.46,.07,14,v94PotRim,0,.30,0);cyl(group,.31,.35,.08,14,v94GrassPad,0,.34,0);v94ShrubCluster(group,0,.34,0,.72,seed,0);for(var i=0;i<4;i++)v93Flower(group,Math.cos(i*Math.PI/2+.3)*.20,Math.sin(i*Math.PI/2+.3)*.20,.84,v94BloomMats[v94Idx(seed+i,v94BloomMats.length)]);for(var i=0;i<2;i++)v93GrassTuft(group,(i?-.12:.14),i?-.06:.10,.78);return group}
 function lamp(x,z){
- solidProps.push({x:x,z:z,r:.22});
+ var spot=v132Grass(x,z,.25);if(!spot)return null;x=spot.x;z=spot.z;solidProps.push({x:x,z:z,r:.22});
  var g=new T.Group();g.position.set(x,.58,z);scene.add(g);
  cyl(g,.043,.071,1.72,16,V15_metal,0,.86,0);
  cyl(g,.15,.17,.12,16,V15_metal,0,.065,0);
@@ -1419,12 +1426,19 @@ state.islands.forEach(function(it,i){if(i)makeIsland(it,i)});state.docks=state.i
  var style=document.createElement('style');style.textContent='#v62-boat-ui{position:absolute;inset:0;z-index:80;pointer-events:none;font-family:inherit}.v62-boat-card{display:none;position:absolute;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(360px,calc(100% - 28px));padding:16px 18px;border:1px solid #ffffff70;border-radius:18px;background:#102f2beF;color:#fff;box-shadow:0 12px 35px #0005;pointer-events:auto}.v62-boat-card.show{display:block}.v62-boat-card small{display:block;color:#9edbc4;font-size:10px;font-weight:900;letter-spacing:.12em}.v62-boat-card b{display:block;font-size:19px;margin:3px 0}.v62-boat-card span{display:block;font-size:12px;color:#d6e9df;margin-bottom:12px}.v62-boat-card div{display:flex;gap:8px;flex-wrap:wrap}.v62-boat-card button{border:0;border-radius:24px;padding:10px 15px;font-weight:900;background:#f3d48a;color:#213a2c}.v62-boat-card button+button{background:#ffffff20;color:#fff;border:1px solid #ffffff55}#v62-sailing-caption{display:none;position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:11px 18px;border-radius:30px;background:#102f2bd9;color:white;font-weight:900;white-space:nowrap}#v62-sailing-caption.show{display:block}';document.head.appendChild(style);
  var card=ui.querySelector('.v62-boat-card'),destinations=ui.querySelector('#v62-destinations'),close=ui.querySelector('#v62-close'),caption=ui.querySelector('#v62-sailing-caption'),dismissedDock=null;
  function nearestDock(x,z){var it=state.islands[state.active],p=local(it,x,z);return Math.abs(p.x)<1.4&&p.z>it.end-2?state.active:null;}
- function beginVoyage(to){if(state.sailing||state.nearDock===null||to===state.active||!state.islands[to])return;var from=state.active,fd=state.docks[from],td=state.docks[to],fp=new T.Vector3(),tp=new T.Vector3();fd.boat.getWorldPosition(fp);td.boat.getWorldPosition(tp);scene.attach(fd.boat);td.boat.visible=false;state.sailing={from:from,to:to,start:performance.now(),duration:7500,fromPos:fp,toPos:tp,boat:fd.boat};card.classList.remove('show');caption.classList.add('show');moveX=moveZ=0;moveTarget=null;}
+ function seaRoute(islands, start, end){
+  var nodes=[start,end], obstacles=islands.map(function(it){return {x:it.x,z:it.z,rx:it.rx*1.085+2.7,rz:it.rz*1.085+2.7};});
+  obstacles.forEach(function(o){for(var j=0;j<48;j++){var a=j*Math.PI/24;nodes.push({x:o.x+o.rx*1.018*Math.cos(a),z:o.z+o.rz*1.018*Math.sin(a)});}});
+  function clear(a,b){return obstacles.every(function(o){var x=(a.x-o.x)/o.rx,z=(a.z-o.z)/o.rz,dx=(b.x-a.x)/o.rx,dz=(b.z-a.z)/o.rz,h=dx*dx+dz*dz,t=h?Math.max(0,Math.min(1,-(x*dx+z*dz)/h)):0;return (x+t*dx)**2+(z+t*dz)**2>=1-1e-9;});}
+  var n=nodes.length,d=Array(n).fill(Infinity),prev=Array(n).fill(-1),done=Array(n).fill(false);d[0]=0;
+  for(var k=0;k<n;k++){var u=-1;for(var i=0;i<n;i++)if(!done[i]&&(u<0||d[i]<d[u]))u=i;if(u<0||!Number.isFinite(d[u])||u===1)break;done[u]=true;for(var j=0;j<n;j++){if(done[j]||!clear(nodes[u],nodes[j]))continue;var w=d[u]+Math.hypot(nodes[u].x-nodes[j].x,nodes[u].z-nodes[j].z);if(w<d[j]){d[j]=w;prev[j]=u;}}}
+  if(!Number.isFinite(d[1]))return null;var out=[];for(var v=1;v!==-1;v=prev[v])out.unshift(nodes[v]);return out;
+ }
+ function beginVoyage(to){if(state.sailing||state.nearDock===null||to===state.active||!state.islands[to])return;var from=state.active,fd=state.docks[from],td=state.docks[to],fp=new T.Vector3(),tp=new T.Vector3();fd.boat.getWorldPosition(fp);td.boat.getWorldPosition(tp);var raw=seaRoute(state.islands,fp,tp);if(!raw){ui.querySelector("#v62-boat-copy").textContent="안전한 항로를 찾지 못했습니다. 다른 목적지를 선택하세요.";return;}var points=raw.map(function(p){return new T.Vector3(p.x,-.32,p.z)}),lengths=[],total=0;for(var i=1;i<points.length;i++){total+=points[i].distanceTo(points[i-1]);lengths.push(total);}scene.attach(fd.boat);td.boat.visible=false;state.sailing={from:from,to:to,start:performance.now(),duration:Math.max(5000,total*43),points:points,lengths:lengths,total:total,boat:fd.boat};if(window.__coinLandUpdate)window.__coinLandUpdate(0,0);card.classList.remove('show');caption.classList.add('show');moveX=moveZ=0;moveTarget=null;}
  close.addEventListener('click',function(){dismissedDock=state.nearDock;card.classList.remove('show')});
  window.addEventListener('keydown',function(e){if((e.key==='e'||e.key==='E')&&state.nearDock!==null&&!state.sailing&&card.classList.contains('show')){var first=destinations.querySelector('button');if(first)first.click();}});
  window.__vIslandsTick=function(now,dt){
-  if(mode!=='walk'||state.sailing){card.classList.remove('show');if(state.sailing){var s=state.sailing,t=Math.max(0,Math.min(1,(now-s.start)/s.duration)),ease=t*t*(3-2*t);var p=new T.Vector3().lerpVectors(s.fromPos,s.toPos,ease); // route around the east coast instead of crossing the main island
-  var routeZ=40,routeX=75;var points=[s.fromPos];if(s.from===0){points.push(new T.Vector3(routeX,-.32,routeZ),new T.Vector3(routeX,-.32,-43));}else if(s.to===0){points.push(new T.Vector3(routeX,-.32,-43),new T.Vector3(routeX,-.32,routeZ));}points.push(s.toPos);var lengths=[],total=0;for(var i=1;i<points.length;i++){total+=points[i].distanceTo(points[i-1]);lengths.push(total);}var dist=ease*total,k=lengths.findIndex(function(v){return v>=dist});if(k<0)k=lengths.length-1;var prev=k?lengths[k-1]:0;p.lerpVectors(points[k],points[k+1],(dist-prev)/Math.max(.001,lengths[k]-prev));p.y=-.32+Math.sin(now*.004)*.06;s.boat.position.copy(p);s.boat.rotation.y=Math.atan2(points[k+1].x-points[k].x,points[k+1].z-points[k].z);actor.g.position.set(p.x,p.y+.6,p.z);actor.g.visible=true;
+  if(mode!=='walk'||state.sailing){card.classList.remove('show');if(state.sailing){var s=state.sailing,t=Math.max(0,Math.min(1,(now-s.start)/s.duration)),ease=t*t*(3-2*t);var p=new T.Vector3(),points=s.points,lengths=s.lengths,total=s.total;var dist=ease*total,k=lengths.findIndex(function(v){return v>=dist});if(k<0)k=lengths.length-1;var prev=k?lengths[k-1]:0;p.lerpVectors(points[k],points[k+1],(dist-prev)/Math.max(.001,lengths[k]-prev));p.y=-.32+Math.sin(now*.004)*.06;s.boat.position.copy(p);s.boat.rotation.y=Math.atan2(points[k+1].x-points[k].x,points[k+1].z-points[k].z);actor.g.position.set(p.x,p.y+.6,p.z);actor.g.rotation.y=s.boat.rotation.y;actor.g.visible=true;
   if(t>=1){state.active=s.to;var dest=state.islands[s.to],dock=state.docks[s.to],old=state.docks[s.from];old.group.add(s.boat);s.boat.position.set(0,-.32,state.islands[s.from].end+3);s.boat.rotation.set(0,0,0);dock.boat.visible=true;var q=world(dest,0,dest.end-1);actor.g.position.set(q.x,.60,q.z);actor.g.rotation.y=dest.angle+Math.PI;camYaw=actor.g.rotation.y;state.sailing=null;state.nearDock=null;dismissedDock=s.to;caption.classList.remove('show');}
   }return;}
   var px=actor.g.position.x,pz=actor.g.position.z;if(window.__coinLandUpdate)window.__coinLandUpdate(px,pz);var idx=nearestDock(px,pz);state.nearDock=idx;if(idx===null)dismissedDock=null;

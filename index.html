@@ -37,7 +37,27 @@
 </div></div>
 <section id="metrics"><div class="w"><h2>지급결제 운영에서 만든 변화</h2><p class="lead">13개 민간 운영사의 원천데이터를 표준화해 오픈API로 제공하는 사업을 이끌었습니다. 2023년 상반기 만족도 조사에서 데이터품질 62.1%, 서버안정성 59.2%, 민원대응속도 56.3%였고, 이용자 240명 설문과 수십만 건의 거래 로그로 원인을 좁혔습니다.</p><div class="mt" id="mt"></div><p class="note">전후 비교만으로는 효과를 분리하기 어렵다는 한계가 있어, 어떤 메커니즘이 결과를 만들었는지를 연구로 묻고 있습니다.</p></div></section>
 <section id="projects"><div class="w"><h2>직접 만든 연구·서비스 플랫폼 15개</h2><p class="lead">위 마을의 건물이 하나씩 이 목록과 이어져 있습니다.</p><div id="pj"></div></div></section>
-<section id="plan"><div class="w"><h2>박사과정 연구 계획</h2><p class="lead">핵심 질문은 공공 지급결제에서 데이터 불확실성, 정보 지연, 인간의 AI 의존 행동이 알고리즘에 위임할 수 있는 경계를 어떻게 바꾸는가입니다.</p><div class="mt" id="pn"></div><p class="note">졸업 후에는 국고금·보조금 같은 공공 지급결제 현장에서 여기까지는 자동, 여기서부터는 사람이 검토라는 기준을 근거와 함께 제시하는 연구자가 되고자 합니다.</p></div></section>
+<section id="plan"><div class="w"><h2>박사과정 연구 계획</h2><p class="lead">핵심 질문은 공공 지급결제에서 데이터 불확실성, 정보 지연, 인간의 AI 의존 행동이 알고리즘에 위임할 수 있는 경계를 어떻게 바꾸는가입니다.</p><div class="mt" id="pn"></div><style>.research-gate{margin:28px 0;padding:clamp(18px,4vw,32px);border:1px solid #dce5e7;border-radius:22px;background:#fff;color:#142133;box-shadow:0 8px 30px #1232;--human:#b7430b;--auto:#08766d}.research-gate h3{font-size:clamp(20px,3vw,26px);line-height:1.5;margin:0 0 12px}.research-gate p,.research-note{color:#53616d;line-height:1.7}.research-row{display:grid;grid-template-columns:1fr 3ch;gap:12px;align-items:center;margin:18px 0}.research-row label{grid-column:1/-1;font-weight:700}.research-row input{width:100%;min-width:0;accent-color:#5142dd;margin:0}.research-row output{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}.research-bar{height:48px;border-radius:14px;position:relative;background:linear-gradient(90deg,var(--human) 0 var(--cut,50%),var(--auto) var(--cut,50%) 100%);color:white;font-size:13px;font-weight:800}.research-bar span{position:absolute;top:14px;z-index:1;text-shadow:0 1px 3px #0009}.research-bar i{position:absolute;top:-5px;bottom:-5px;width:4px;background:#142133;border-radius:3px;left:var(--cut,50%);transform:translateX(-50%)}.research-verdict{font-weight:800;font-size:18px;margin:18px 0;line-height:1.6}.research-note{font-size:14px}</style><div class="research-gate" aria-labelledby="research-gt">
+<h3 id="research-gt">위임 경계 체험: 이 판단을 자동으로 처리해도 될까요?</h3>
+<p>데이터 상태에 따라 자동 처리 구간이 달라집니다. 연구 질문을 보여 주는 단순화한 예시입니다.</p>
+<div class="research-row"><label for="research-q">데이터 정확도</label><input id="research-q" type="range" min="50" max="100" value="92"><output id="research-qo"></output></div>
+<div class="research-row"><label for="research-d">정보 지연</label><input id="research-d" type="range" min="0" max="100" value="20"><output id="research-do"></output></div>
+<div class="research-row"><label for="research-s">오류 시 영향</label><input id="research-s" type="range" min="0" max="100" value="60"><output id="research-so"></output></div>
+<div class="research-bar" id="research-bar" aria-hidden="true"><span style="left:14px">사람 검토</span><span style="right:14px">자동 처리</span><i></i></div>
+<div class="research-verdict" id="research-v" role="status"></div>
+<div class="research-note">경계는 정확도 하나가 아니라 데이터 품질, 시점, 오류 비용이 함께 정합니다.</div>
+</div><script>(function(){const $=id=>document.getElementById("research-"+id);function upd(){
+ const q=+$('q').value,d=+$('d').value,s=+$('s').value;
+ $('qo').textContent=q;$('do').textContent=d;$('so').textContent=s;
+ const score=(q-50)*2-d*0.4-s*0.3+20;
+ const cut=Math.max(5,Math.min(95,100-score));
+ $('bar').style.setProperty('--cut',cut+'%');
+ const auto=score>=50;
+ $('v').textContent=auto?'자동 처리 가능: 이상 징후만 사람이 확인합니다.':'사람 검토 필요: 이 조건에서는 최종 판단을 사람이 맡습니다.';
+ $('v').style.color=auto?'var(--auto)':'var(--human)';
+}
+['q','d','s'].forEach(i=>$(i).addEventListener('input',upd));upd();
+})();</script><p class="note">졸업 후에는 국고금·보조금 같은 공공 지급결제 현장에서 여기까지는 자동, 여기서부터는 사람이 검토라는 기준을 근거와 함께 제시하는 연구자가 되고자 합니다.</p></div></section>
 <section id="record"><div class="w"><h2>연구 실적</h2><p class="lead">학위논문과 학술 논문 9편, 특허 6건, 과제 수행 6건, 자격·수료 9건입니다.</p><div id="rc"></div></div></section>
 <section id="contact"><div class="w"><h2>연락</h2><p class="lead">공공 지급결제, 인간-AI 협력, 데이터 표준화에 대한 이야기를 환영합니다.</p><a href="mailto:cross@komsco.com">cross@komsco.com</a></div></section>
 <footer>© 2026 박찬혁 PARK CHAN HYUK</footer>
@@ -54,7 +74,7 @@
 <script src="./assets/js/ui-04.js"></script>
 <script src="./assets/js/ui-05.js"></script>
 <script src="./assets/js/ui-06.js"></script>
-<script src="./assets/js/ui-07.js"></script><div id="journey-layer" aria-label="지구에서 한반도와 세종을 거쳐 가상마을까지 이동하는 인트로">
+<script src="./assets/js/ui-07.js?v=132"></script><div id="journey-layer" aria-label="지구에서 한반도와 세종을 거쳐 가상마을까지 이동하는 인트로">
  <iframe id="journey-frame" title="지구에서 세종으로 우주 인트로" allow="autoplay" loading="eager"></iframe>
  <div id="journey-now">지구에서 세종으로 이동하는 화면을 준비 중입니다…</div>
  <button type="button" id="journey-skip">마을로 바로 이동</button>
