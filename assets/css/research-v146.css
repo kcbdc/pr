@@ -1,0 +1,14 @@
+#plan {--research-accent:#287b87;--research-line:#b9cbd6}
+#plan nav[aria-label="연구실 바로가기"] {gap:8px;flex-wrap:wrap}
+#plan .research-gate,#plan #r134-results>details {border:1px solid var(--research-line);border-radius:12px;box-sizing:border-box}
+#plan #r134-results>details {padding:0 12px;margin:10px 0}
+#plan #r134-results>details>summary {color:inherit;gap:8px}
+#plan #r134-results>details[open]>summary {border-bottom:1px solid var(--research-line)}
+#plan #r134-results section {max-width:100%;min-width:0;box-sizing:border-box}
+#plan #r142-sweep button,#plan #r142-sweep select {font:inherit;min-height:44px;border-radius:7px;padding:6px 10px;max-width:100%;box-sizing:border-box}
+#plan #r142-sweep [data-run] {background:var(--research-accent);color:#fff;border:1px solid var(--research-accent);font-weight:700}
+#plan #r142-sweep button:disabled {opacity:.55;cursor:not-allowed}
+#plan #r142-sweep label {display:flex;flex-direction:column;gap:4px;min-width:0}
+#plan #r142-sweep [role=status] {overflow-wrap:anywhere}
+#plan :is(button,select,a,summary):focus-visible {outline:2px solid var(--research-accent);outline-offset:3px}
+@media(max-width:600px){#plan #r142-sweep label{flex:1 1 130px}#plan #r142-sweep button{flex:1 1 120px}#plan #r142-sweep select{width:100%}#plan #r134-results>details{padding:0 8px}}
