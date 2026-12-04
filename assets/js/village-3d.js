@@ -1,6 +1,8 @@
 
 (function(){
 'use strict';
+// V150: do not initialize a late scene after the loader switched to fallback.
+if(window.__pr137Loader&&window.__pr137Loader.scene==='fallback')return;
 try{
 var T=window.THREE, $=function(id){return document.getElementById(id)},root=$('world'),cv=$('scene');
 var mobile=matchMedia('(max-width:670px)').matches,v114MobileSafe=mobile||(/Android|iPhone|iPad/i.test(navigator.userAgent||'')),lowMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1278,7 +1280,7 @@ function v30RecoverScene(reason){
 visible=true;if('IntersectionObserver' in window){new IntersectionObserver(function(entries){stage4InView=entries[0].isIntersecting;stage4Last=0;stage4Sample=0;},{threshold:0}).observe(cv);}
 document.addEventListener('visibilitychange',function(){stage4Last=0;stage4Sample=0;stage4Count=0;if(!document.hidden){setTimeout(function(){v30RecoverScene('tab-visible')},250)}});
 window.addEventListener('pageshow',function(){stage4Last=0;setTimeout(function(){v30RecoverScene('pageshow')},250)});
-window.stage4Diagnostics=function(){return {version:144,host:location.host,lastError:window.__v131LastError||null,pixelRatio:stage4Ratio,targetFPS:stage4FPS,actualFPS:v143Frames.length&&performance.now()-v143Last<1000?1000/(v143Frames.reduce(function(a,b){return a+b;},0)/v143Frames.length):null,frameMs:v143Frames.length&&performance.now()-v143Last<1000?v143Frames.reduce(function(a,b){return a+b;},0)/v143Frames.length:null,renderCpuMs:performance.now()-v143Last<1000?v143RenderMs:null,lowPower:stage4Low,mobileSafeMaterials:v114MobileSafe,shadows:renderer.shadowMap.enabled,inView:stage4InView,frames:v30FrameCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,recoveries:v30RecoveryCount,renderErrors:v30RenderErrors,npcRouteCount:v92NpcTick.routeCount||0,npcLastRouteMs:v92NpcTick.lastRouteMs||0};};
+window.stage4Diagnostics=function(){return {version:150,host:location.host,lastError:window.__v131LastError||null,pixelRatio:stage4Ratio,targetFPS:stage4FPS,actualFPS:v143Frames.length&&performance.now()-v143Last<1000?1000/(v143Frames.reduce(function(a,b){return a+b;},0)/v143Frames.length):null,frameMs:v143Frames.length&&performance.now()-v143Last<1000?v143Frames.reduce(function(a,b){return a+b;},0)/v143Frames.length:null,renderCpuMs:performance.now()-v143Last<1000?v143RenderMs:null,lowPower:stage4Low,mobileSafeMaterials:v114MobileSafe,shadows:renderer.shadowMap.enabled,inView:stage4InView,frames:v30FrameCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,recoveries:v30RecoveryCount,renderErrors:v30RenderErrors,npcRouteCount:v92NpcTick.routeCount||0,npcLastRouteMs:v92NpcTick.lastRouteMs||0};};
 cv.addEventListener('webglcontextcreationerror',function(e){console.warn('WebGL context creation error',e.statusMessage||'unknown')});
 cv.addEventListener('webglcontextlost',function(e){
  e.preventDefault();visible=false;v92Recovery.hidden=false;v30ContextLosses++;stage4Last=0;
