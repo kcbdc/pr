@@ -28,3 +28,15 @@
 @media(min-width:769px){#world #v153-dock .v153-utilities{justify-content:flex-end}#plan nav[aria-label="연구실 바로가기"]{grid-template-columns:repeat(6,minmax(0,1fr))}}
 #world #v153-dock .v153-island-name{display:block;margin-bottom:6px}#world #v153-dock .v153-panel button:disabled{opacity:.55;cursor:not-allowed}#world #v153-dock :is(button,summary,select):focus-visible{outline:2px solid #55d7eb;outline-offset:2px}
 @media(max-width:768px){#world #v153-dock .v153-utilities>details>summary,#world #v153-full{min-height:44px}#world #v153-dock .v153-panel summary,#world #v153-dock .v153-panel button{min-height:44px}}
+
+/* V154: single island-map trigger, compact top toolbar. */
+#world #v153-dock #v133-map{position:absolute!important;inset:0!important;width:100%;height:0;border:0!important;box-shadow:none!important;background:transparent!important;pointer-events:none!important}
+#world #v153-dock #v133-map>summary{display:none!important}
+#world #v153-dock #v133-map[open]>.v153-panel{top:6px;pointer-events:auto}
+#world #v153-dock .top-actions{justify-content:flex-start!important;flex:0 1 auto}
+#world #v153-dock #map-toggle{order:-1}
+#world #v153-dock #map-toggle[aria-expanded="true"]{background:#24667a!important;color:white!important}
+#world #map-toggle:disabled{opacity:.45;cursor:not-allowed}
+#world #v153-dock .hud-top .top-actions{order:-1;justify-self:start}
+#world #v153-dock .hud-top .counter{justify-self:end}
+@media(max-width:768px){#world #v153-dock .hud-top{grid-template-columns:minmax(0,1fr) auto}}
