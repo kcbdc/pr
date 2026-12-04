@@ -21,3 +21,11 @@
 #v136-exhibit-dialog .v156-ex-summary{grid-row:1}
 #v136-exhibit-dialog .v156-ex-media{grid-row:2}
 #v136-exhibit-dialog [data-interior] [aria-live]{background:#182e40;color:#e5f4ff;border-color:#50738a!important;line-height:1.65}
+
+/* V159: the native modal is the sole vertical scroll container. */
+#v136-exhibit-dialog{box-sizing:border-box!important;max-width:calc(100vw - 12px)!important;max-height:calc(100dvh - 24px)!important;overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#v136-exhibit-dialog .v156-ex-shell{display:block!important;min-height:0!important;height:auto!important;overflow:visible!important}
+#v136-exhibit-dialog .v156-ex-body{grid-template-columns:minmax(0,1fr)!important;min-height:0!important;height:auto!important;overflow:visible!important}
+#v136-exhibit-dialog [data-interior] canvas{touch-action:pan-y!important}
+#v136-exhibit-dialog [data-interior] button{touch-action:pan-y!important}
+#v136-exhibit-dialog [hidden]{display:none!important}
