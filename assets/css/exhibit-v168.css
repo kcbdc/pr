@@ -1,0 +1,13 @@
+/* Scoped to exhibit dialogs; retain world layout and 3D gesture rules. */
+#v136-exhibit-dialog .v163-hall{padding:clamp(10px,2.5vw,22px);gap:14px;overflow-wrap:anywhere;box-sizing:border-box;max-width:100%}
+#v136-exhibit-dialog .v163-hall section,#v136-exhibit-dialog .v165-game>*{min-width:0;max-width:100%;box-sizing:border-box}
+#v136-exhibit-dialog .v163-hall img{max-height:260px;object-fit:contain}
+#v136-exhibit-dialog .v163-hall button{min-height:48px;line-height:1.35;overflow-wrap:anywhere;box-sizing:border-box;touch-action:manipulation}
+#v136-exhibit-dialog .v163-hall button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#v136-exhibit-dialog .v165-game{padding:clamp(10px,2vw,20px);margin-top:22px}
+#v136-exhibit-dialog .v165-game input[type=range]{box-sizing:border-box;min-height:32px;touch-action:pan-y}
+#v136-exhibit-dialog .v166-stage svg{max-height:300px;aspect-ratio:320/155;height:auto}
+#v136-exhibit-dialog .v163-hall [role=status]{min-height:3em;margin:14px 0}
+#v136-exhibit-dialog .v167-progress{margin-top:18px}
+@media(max-width:420px){#v136-exhibit-dialog .v165-grid,#v136-exhibit-dialog .v163-steps{grid-template-columns:minmax(0,1fr)}#v136-exhibit-dialog .v163-hall img{max-height:180px}}
+@media(prefers-reduced-motion:reduce){#v136-exhibit-dialog .v163-hall *{scroll-behavior:auto!important;transition:none!important}}
