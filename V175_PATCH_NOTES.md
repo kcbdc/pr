@@ -1,0 +1,2 @@
+# V175 arcade shell
+Apply over V174. Only assets/coinland-arcade.html is a runtime replacement. Original 12 games, rules and coinland2 storage key retained. New responsive shell, scalable vector icon cards, DPR-aware canvas, pause/resume and visibility pause, validated stored values, fixed missing game query. The cards are procedural icon art, not concept-quality original illustrations. Chromium smoke test checks 12 games at 4 viewport sizes, not full game completion or real device/iframe integration. No exhibit files modified.
