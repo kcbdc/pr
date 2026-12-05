@@ -40,3 +40,24 @@
 #v136-exhibit-dialog [data-interior] canvas.v160-gesture{touch-action:none!important}
 #v136-exhibit-dialog .v160-viewbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 #v136-exhibit-dialog .v160-viewbar button:first-child{grid-column:1/-1}
+
+/* V197: outdoor attraction prompts match the colorful island palette. */
+#world #v136-exhibits:not([hidden]){background:linear-gradient(145deg,#07558c,#157eaf)!important;border:2px solid #ffd256!important;color:white!important}
+#world #v136-exhibits strong{color:#ffdc67!important}
+#world #v136-exhibits button{background:#ffdc67!important;color:#243b44!important;font-weight:800!important}
+#world #coinland-near{background:linear-gradient(145deg,#07558c,#166d95)!important;border:2px solid #ffd256!important;color:white!important}
+#world #coinland-start{background:#ffcf48!important;color:#263747!important;font-weight:800!important}
+#world #coinland-dismiss,#world #coinland-exit{background:#235b92!important;color:white!important;border:1px solid #a6ddff!important}
+#world #v153-coin-study{background:#116a56!important;border:2px solid #ffce4c!important;color:white!important}
+/* Shared exploration HUD: keep geometry, layout and state selectors unchanged. */
+#world #v153-dock #v51-nav-group #back,#world #v153-dock #v48-explore{background:#15558b!important;color:#fff!important;border:1px solid #82d9f2!important}
+#world #v48-explore button{color:#fff!important}
+#world #v48-explore button[aria-pressed=true]{background:#ffcf43!important;color:#3c310e!important}
+#world #v153-dock .hud-top .counter{background:#207943!important;color:#fff!important;border-color:#c5e86d!important}
+#world #v153-dock .top-actions .round,#world .zoom-tools button{background:#146dab!important;color:white!important;border-color:#a1dfff!important}
+#world #v153-dock #map-toggle[aria-expanded=true]{background:#ffd35c!important;color:#223b46!important}
+#world #v153-dock .v153-panel{background:#e6f5d5!important;border-color:#4c9a50!important;color:#24492c!important}
+#world #v153-dock .v153-panel details{background:#fff2c6!important;border-color:#c09a41!important}
+#world #v153-dock .v153-panel button:not(:disabled){background:#206c8d!important;color:white!important;border-color:#175676!important}
+#world .hero-bottom #tour{background:#ffc943!important;color:#3d310f!important}
+#world .hero-bottom #walk,#world .hero-bottom #map-start{background:#1673a8!important;color:white!important}

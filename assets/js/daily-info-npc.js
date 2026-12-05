@@ -39,19 +39,19 @@ var ICONS={
 };
 
 var TOPICS={
- hello:{key:'hello',label:'안내',accent:'#2f8f64',soft:'#edf8f2',deep:'#1f5d42',icon:'hello',guideName:'마을 주민 5',guideRole:'생활정보 컨시어지',specialty:'오늘의 생활 브리핑',bubble:'궁금한 주제를 고르면 알맞은 전문 캐릭터가 바로 안내해 드릴게요.'},
- brief:{key:'brief',label:'오늘 브리핑',accent:'#2f8f64',soft:'#edf8f2',deep:'#1f5d42',icon:'hello',guideName:'코인랜드 비서',guideRole:'AI 생활비서',specialty:'날씨 · 뉴스 · 오늘의 주요 정보',bubble:'안녕하세요! 오늘 꼭 알아두면 좋은 정보를 먼저 챙겨드릴게요.'},
- weather:{key:'weather',label:'오늘 날씨',accent:'#2e91c8',soft:'#edf7ff',deep:'#1b638f',icon:'weather',guideName:'하늘이',guideRole:'날씨 안내원',specialty:'세종 · 대전 · 오송 실시간 날씨',bubble:'오늘 외출 전에 기온과 강수확률부터 함께 확인해 볼까요?'},
- news:{key:'news',label:'오늘 뉴스',accent:'#546de5',soft:'#eff2ff',deep:'#3345a7',icon:'news',guideName:'소식이',guideRole:'뉴스 리포터',specialty:'오늘의 핵심 뉴스 브리핑',bubble:'국내 주요 뉴스를 빠르게 읽기 좋게 정리해 드릴게요.'},
- property:{key:'property',label:'지역 부동산',accent:'#2f9e7a',soft:'#eefaf5',deep:'#227258',icon:'property',guideName:'집박사',guideRole:'부동산 안내원',specialty:'오송 · 대전 · 세종 동향',bubble:'관심 지역의 부동산 흐름과 이슈를 차분하게 살펴보겠습니다.'},
- stocks:{key:'stocks',label:'오늘 증시',accent:'#f08b3e',soft:'#fff4ea',deep:'#b45d18',icon:'stocks',guideName:'마켓봇',guideRole:'증시 브리퍼',specialty:'코스피 · S&P 500 빠른 확인',bubble:'지수 흐름과 투자 참고 링크를 한 번에 정리해 드립니다.'},
- food:{key:'food',label:'맛집·카페',accent:'#d96b74',soft:'#fff1f3',deep:'#a54455',icon:'food',guideName:'미식이',guideRole:'맛집 큐레이터',specialty:'대전 · 세종 맛집과 카페',bubble:'오늘 분위기에 맞는 맛집과 카페를 찾아드릴게요.'},
- outing:{key:'outing',label:'주말 나들이',accent:'#7c8f2a',soft:'#f7faec',deep:'#5d6c20',icon:'outing',guideName:'나들이',guideRole:'여행 가이드',specialty:'주말 일정과 나들이 추천',bubble:'가볍게 떠날 수 있는 주말 코스를 함께 골라볼까요?'},
- bible:{key:'bible',label:'오늘의 말씀',accent:'#c89a2e',soft:'#fff8ea',deep:'#916f1d',icon:'bible',guideName:'은혜',guideRole:'말씀 안내자',specialty:'오늘의 성경 말씀과 묵상',bubble:'오늘 하루를 단단하게 붙들어 줄 말씀을 전해드릴게요.'},
- ai:{key:'ai',label:'AI 트렌드',accent:'#8b5cf6',soft:'#f5efff',deep:'#613cb1',icon:'ai',guideName:'에이든',guideRole:'AI 트렌드 분석가',specialty:'생성형 AI · 기술 트렌드',bubble:'지금 주목할 AI 흐름을 한눈에 정리해 드리겠습니다.'},
- humor:{key:'humor',label:'오늘의 유머',accent:'#ef5da8',soft:'#fff1f8',deep:'#b13a79',icon:'humor',guideName:'웃음이',guideRole:'유머 메이커',specialty:'오늘의 가벼운 웃음 한 스푼',bubble:'잠깐 웃고 다시 힘내실 수 있도록 가벼운 유머를 준비했어요.'},
- term:{key:'term',label:'시사용어',accent:'#0f766e',soft:'#eaf9f7',deep:'#0a5751',icon:'term',guideName:'지식이',guideRole:'시사 용어 해설가',specialty:'오늘의 시사용어 쉽게 이해하기',bubble:'복잡한 용어도 쉽게 풀어 설명해 드릴게요.'},
- english:{key:'english',label:'영어회화',accent:'#2563eb',soft:'#eef4ff',deep:'#1a49a7',icon:'english',guideName:'스피키',guideRole:'영어 코치',specialty:'오늘의 실전 영어회화',bubble:'짧고 자주 쓰는 표현부터 자신 있게 연습해 봅시다.'}
+ hello:{key:'hello',label:'안내',accent:'#138447',soft:'#e3f8c8',deep:'#176133',icon:'hello',guideName:'마을 주민 5',guideRole:'생활정보 컨시어지',specialty:'오늘의 생활 브리핑',bubble:'궁금한 주제를 고르면 알맞은 전문 캐릭터가 바로 안내해 드릴게요.'},
+ brief:{key:'brief',label:'오늘 브리핑',accent:'#138447',soft:'#e3f8c8',deep:'#176133',icon:'hello',guideName:'코인랜드 비서',guideRole:'AI 생활비서',specialty:'날씨 · 뉴스 · 오늘의 주요 정보',bubble:'안녕하세요! 오늘 꼭 알아두면 좋은 정보를 먼저 챙겨드릴게요.'},
+ weather:{key:'weather',label:'오늘 날씨',accent:'#0879ba',soft:'#d8f3ff',deep:'#075487',icon:'weather',guideName:'하늘이',guideRole:'날씨 안내원',specialty:'세종 · 대전 · 오송 실시간 날씨',bubble:'오늘 외출 전에 기온과 강수확률부터 함께 확인해 볼까요?'},
+ news:{key:'news',label:'오늘 뉴스',accent:'#444ed0',soft:'#e2e8ff',deep:'#303994',icon:'news',guideName:'소식이',guideRole:'뉴스 리포터',specialty:'오늘의 핵심 뉴스 브리핑',bubble:'국내 주요 뉴스를 빠르게 읽기 좋게 정리해 드릴게요.'},
+ property:{key:'property',label:'지역 부동산',accent:'#13866a',soft:'#d9f5d4',deep:'#09604c',icon:'property',guideName:'집박사',guideRole:'부동산 안내원',specialty:'오송 · 대전 · 세종 동향',bubble:'관심 지역의 부동산 흐름과 이슈를 차분하게 살펴보겠습니다.'},
+ stocks:{key:'stocks',label:'오늘 증시',accent:'#da7917',soft:'#ffe8b5',deep:'#994307',icon:'stocks',guideName:'마켓봇',guideRole:'증시 브리퍼',specialty:'코스피 · S&P 500 빠른 확인',bubble:'지수 흐름과 투자 참고 링크를 한 번에 정리해 드립니다.'},
+ food:{key:'food',label:'맛집·카페',accent:'#c93570',soft:'#ffe0ec',deep:'#97234d',icon:'food',guideName:'미식이',guideRole:'맛집 큐레이터',specialty:'대전 · 세종 맛집과 카페',bubble:'오늘 분위기에 맞는 맛집과 카페를 찾아드릴게요.'},
+ outing:{key:'outing',label:'주말 나들이',accent:'#568d1c',soft:'#e7f5b9',deep:'#41690f',icon:'outing',guideName:'나들이',guideRole:'여행 가이드',specialty:'주말 일정과 나들이 추천',bubble:'가볍게 떠날 수 있는 주말 코스를 함께 골라볼까요?'},
+ bible:{key:'bible',label:'오늘의 말씀',accent:'#b87912',soft:'#ffedb0',deep:'#795008',icon:'bible',guideName:'은혜',guideRole:'말씀 안내자',specialty:'오늘의 성경 말씀과 묵상',bubble:'오늘 하루를 단단하게 붙들어 줄 말씀을 전해드릴게요.'},
+ ai:{key:'ai',label:'AI 트렌드',accent:'#8050d2',soft:'#eee0ff',deep:'#5631a1',icon:'ai',guideName:'에이든',guideRole:'AI 트렌드 분석가',specialty:'생성형 AI · 기술 트렌드',bubble:'지금 주목할 AI 흐름을 한눈에 정리해 드리겠습니다.'},
+ humor:{key:'humor',label:'오늘의 유머',accent:'#d83c87',soft:'#ffdef0',deep:'#9d215c',icon:'humor',guideName:'웃음이',guideRole:'유머 메이커',specialty:'오늘의 가벼운 웃음 한 스푼',bubble:'잠깐 웃고 다시 힘내실 수 있도록 가벼운 유머를 준비했어요.'},
+ term:{key:'term',label:'시사용어',accent:'#078a8f',soft:'#d7f8f2',deep:'#075e66',icon:'term',guideName:'지식이',guideRole:'시사 용어 해설가',specialty:'오늘의 시사용어 쉽게 이해하기',bubble:'복잡한 용어도 쉽게 풀어 설명해 드릴게요.'},
+ english:{key:'english',label:'영어회화',accent:'#236bd5',soft:'#dcecff',deep:'#184c9d',icon:'english',guideName:'스피키',guideRole:'영어 코치',specialty:'오늘의 실전 영어회화',bubble:'짧고 자주 쓰는 표현부터 자신 있게 연습해 봅시다.'}
 };
 
 var current='brief',cache={},loading=false,chatHistory=[];

@@ -1,0 +1,6 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');const src=fs.readFileSync('assets/js/village-3d.js','utf8');
+class Obj{constructor(geo,mat){this.geometry=geo;this.material=mat;this.children=[];this.rotation={};this.position={set(){}}}add(o){this.children.push(o)}}
+class Shape{moveTo(){}lineTo(){}closePath(){}}class Geo{rotateX(){}}
+const T={Group:Obj,Mesh:Obj,Shape,ExtrudeGeometry:Geo,ShapeGeometry:Geo};const mat={land:{name:'central-land'},edge:{name:'central-edge'},grass:{name:'central-grass'}},turfMesh={material:{name:'central-turf'}},scene=new Obj();
+const ctx={T,mat,turfMesh,scene,M:c=>({color:c}),v96TreeModel(){},cone:()=>new Obj(),cyl:()=>new Obj()};vm.createContext(ctx);vm.runInContext(src.slice(src.indexOf(' function makeIsland('),src.indexOf(' function makeDock(')),ctx);
+for(let i=1;i<=5;i++){let it={x:i*10,z:0,rx:36,rz:26};ctx.makeIsland(it,i);const g=scene.children[i-1];assert.equal(g.children[0].material,mat.land);assert.equal(g.children[1].material,mat.edge);assert.equal(g.children[2].material,mat.grass);assert.equal(g.children[3].material,turfMesh.material);assert.equal(it.mountains.length,i===5?0:3);assert(it.props.length>0)}console.log('PASS 5 surrounding islands reuse central terrain materials; 12 mountains retained (mock geometry)');
