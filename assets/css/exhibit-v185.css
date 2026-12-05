@@ -236,3 +236,16 @@
   background:radial-gradient(circle at 50% 24%,#f3ede4,#e3d8ca 70%,#d7cab9);
 }
 #v136-exhibit-dialog .v185-fallback p{color:#5f6f7a}
+
+/* V203: restrained museum identity per gallery, strong readable controls. */
+#v136-exhibit-dialog.v185-simple[data-gallery="0"]{--gallery-ink:#654331;--gallery-tint:#f4eadc;--gallery-edge:#b18a54}
+#v136-exhibit-dialog.v185-simple[data-gallery="1"]{--gallery-ink:#28576c;--gallery-tint:#eaf2f3;--gallery-edge:#7297a0}
+#v136-exhibit-dialog.v185-simple[data-gallery="2"]{--gallery-ink:#3b4b80;--gallery-tint:#eeeff7;--gallery-edge:#9495bd}
+#v136-exhibit-dialog.v185-simple[data-gallery="3"]{--gallery-ink:#365f49;--gallery-tint:#edf3e9;--gallery-edge:#83a184}
+#v136-exhibit-dialog.v185-simple .v156-ex-hero{background:var(--gallery-tint);border-bottom:1px solid var(--gallery-edge)}
+#v136-exhibit-dialog.v185-simple .v185-hall{background:linear-gradient(165deg,var(--gallery-tint),#faf9f6 78%)}
+#v136-exhibit-dialog.v185-simple .v185-room canvas{background:var(--gallery-tint);box-shadow:0 8px 22px #342d241c}
+#v136-exhibit-dialog.v185-simple .v185-hall header small{color:var(--gallery-ink)!important}
+#v136-exhibit-dialog.v185-simple button[aria-pressed=true],#v136-exhibit-dialog.v185-simple button.v185-primary,#v136-exhibit-dialog.v185-simple button.v189-demo,#v136-exhibit-dialog.v185-simple button[data-close]{background:var(--gallery-ink)!important;color:#fff!important;border-color:var(--gallery-ink)!important}
+#v136-exhibit-dialog.v185-simple button:disabled{background:#e8e9e7!important;color:#505b5e!important;border-color:#c1c8c6!important}
+#v136-exhibit-dialog.v185-simple .v185-description{line-height:1.72;padding:14px 16px!important}
