@@ -3,7 +3,7 @@ const Arcade183=(()=>{
  const frames=8,cell=96,types=['🐰','☕','🐴','🎢','🛶','⛵','🚢','🛸','🚗','🚙','🚓','🪙','💎','💣','💰','⏰','🚧','🛡️','🪨','👾','🦠','⭐','🔍','☁️','⚫','🏴‍☠️','🔥','✨','👑','⏫'];
  const atlas=document.createElement('canvas');atlas.width=cell*frames;atlas.height=cell*types.length;const c=atlas.getContext('2d');
  const ellipse=(x,y,a,b,col)=>{c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fillStyle=col;c.fill()};
- const box=(x,y,w,h,r,col)=>{c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
+ const box=(x,y,w,h,r,col)=>{c.fillStyle=col;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.fill()};
  const poly=(pts,col)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=col;c.fill()};
  function metal(x,y,w,h,a,b){let g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,a);g.addColorStop(.42,'#fff0be');g.addColorStop(.7,b);g.addColorStop(1,a);return g}
  function sprite(type,k){const q=Math.sin(k*Math.PI/4),r=Math.cos(k*Math.PI/4),gold=metal(12,12,72,70,'#a96b1c','#e3a439');ellipse(48,82,28,5,'#0003');
