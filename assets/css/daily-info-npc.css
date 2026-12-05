@@ -406,3 +406,26 @@ body #world.focus:has(#v92-talk.v113-compact:not([hidden])){touch-action:pan-y!i
 #v92-talk #v108-guide h3{line-height:1.4!important}
 #v92-talk #v108-guide .v108-guide-role{padding:4px 10px!important;line-height:1.4!important}
 #v92-talk #v162-conversation{padding:12px!important;gap:9px!important}
+
+/* V200: restore layout spacing; keep the portal as the single scroll surface. */
+#v92-talk #v111-chat-dock:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr);gap:12px!important;padding:14px!important;background:#f5f9fc;border-color:#d5e2ec}
+#v92-talk #v111-chat-dock .v111-chat-head{gap:8px 10px;line-height:1.6}
+#v92-talk #v111-chat-dock .v111-chat-head strong{line-height:1.6}
+#v92-talk #v111-chat-dock .v111-chat-head small{line-height:1.6}
+#v92-talk #v111-chat-dock .v111-chat-log{gap:10px!important;max-height:none!important;overflow:visible!important}
+#v92-talk #v111-chat-dock .v111-chat-msg{padding:11px 13px!important;font-size:14px!important;line-height:1.75!important;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+#v92-talk #v111-chat-dock .v111-chat-form{gap:8px!important;margin:0!important;align-items:stretch}
+#v92-talk #v111-chat-dock .v111-chat-form input{box-sizing:border-box;min-height:46px!important;height:auto!important;padding:11px 12px!important;line-height:1.5!important;font-size:14px!important;background:#fff}
+#v92-talk #v111-chat-dock .v111-chat-form button{min-height:46px!important;padding:10px 15px!important;line-height:1.5!important;background:#28658d!important;color:#fff!important}
+#v92-talk #v111-chat-dock .v111-chat-hints{gap:8px!important;padding:2px 0 0!important;margin:0!important}
+#v92-talk #v111-chat-dock .v111-chat-hints button{min-height:40px!important;padding:8px 13px!important;line-height:1.5!important;font-size:13px!important;background:#fff!important;color:#285674!important;border:1px solid #cbdce8!important}
+#v92-talk #v162-conversation .v162-reply{line-height:1.75!important;padding:4px 0!important}
+#v92-talk #v162-conversation button{line-height:1.5!important;padding:10px!important}
+#v92-talk.v113-compact #v113-body{gap:14px!important}
+#v92-talk.v113-compact #v103-info-tabs{grid-template-rows:minmax(52px,auto) auto!important;height:auto!important;max-height:none!important;gap:8px!important;min-height:76px!important}
+#v92-talk.v113-compact #v103-info-tabs .v112-page-count{line-height:1.5!important;padding:2px 0!important}
+#v92-talk.v113-compact #v103-info-content{padding:16px!important}
+#v92-talk #v103-info-content p,#v92-talk #v103-info-content .v103-feed b{line-height:1.75!important}
+#v92-talk #v103-info-content .v103-feed{gap:12px!important}
+#v92-talk #v103-info-content .v103-feed small{line-height:1.6!important;margin-top:8px!important}
+@media(max-width:420px){#v92-talk #v111-chat-dock:not([hidden]){padding:12px!important;gap:12px!important}#v92-talk #v103-info-content{padding:12px!important}#v92-talk #v111-chat-dock .v111-chat-hints button{padding:8px 10px!important}}
