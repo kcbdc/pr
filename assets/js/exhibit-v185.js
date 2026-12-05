@@ -3,10 +3,10 @@ const roomAPI=window.CoinExhibitRoom,gameAPI=window.CoinExhibitGame,legacy=windo
 if(!roomAPI||!gameAPI)return;
 const base=new URL('../images/exhibits/',document.currentScript.src);
 const halls=[
-['화폐 역사관','HERITAGE GALLERY','#edc684','화폐가 어떻게 발전했을까요?',['물품화폐','주화','은행권'],['물품을 교환 수단으로 사용했습니다.','금속에 가치와 문양을 표시했습니다.','액면과 보안 요소를 갖춘 지급 수단입니다.'],'유물 찾기'],
-['제조·보안관','MINT & SECURITY','#83d7ee','화폐는 어떻게 만들어지고 보호될까요?',['금속 가공','압인','위조방지'],['금속 원판의 규격을 맞춥니다.','금형으로 원판에 문양을 형성합니다.','여러 보안 요소로 진위 확인을 돕습니다.'],'주화 제조·보안 검사'],
-['미래 금융관','FUTURE FINANCE','#9cbaff','디지털 화폐와 결제의 미래를 만나보세요.',['디지털 화폐','지급결제','접근성'],['CBDC는 중앙은행이 발행하는 디지털 형태의 화폐입니다.','거래 검증과 자금 이전을 통해 결제를 처리합니다.','모든 이용자가 접근할 수 있어야 합니다.'],'결제망 연결'],
-['AI 연구관','AI DECISION LAB','#8de5cb','AI와 사람의 판단은 어떻게 협력할까요?',['데이터 품질','정보 지연','위임 경계'],['정확하고 완전한 데이터가 판단의 출발점입니다.','오래된 데이터는 재검증이 필요합니다.','영향이 큰 판단은 사람 검토가 중요합니다.'],'데이터 정제·판단 실험']];
+['화폐 역사관','HERITAGE GALLERY','#edc684','화폐가 어떻게 발전했을까요?',['물품화폐','주화','은행권'],['물품을 교환 수단으로 사용했습니다.','금속에 가치와 문양을 표시했습니다.','액면과 보안 요소를 갖춘 지급 수단입니다.'],'시간 여행자의 보물'],
+['제조·보안관','MINT & SECURITY','#83d7ee','화폐는 어떻게 만들어지고 보호될까요?',['금속 가공','압인','위조방지'],['금속 원판의 규격을 맞춥니다.','금형으로 원판에 문양을 형성합니다.','여러 보안 요소로 진위 확인을 돕습니다.'],'나만의 기념주화'],
+['미래 금융관','FUTURE FINANCE','#9cbaff','디지털 화폐와 결제의 미래를 만나보세요.',['디지털 화폐','지급결제','접근성'],['CBDC는 중앙은행이 발행하는 디지털 형태의 화폐입니다.','거래 검증과 자금 이전을 통해 결제를 처리합니다.','모든 이용자가 접근할 수 있어야 합니다.'],'결제망 구조대'],
+['AI 연구관','AI DECISION LAB','#8de5cb','AI와 사람의 판단은 어떻게 협력할까요?',['데이터 품질','정보 지연','위임 경계'],['정확하고 완전한 데이터가 판단의 출발점입니다.','오래된 데이터는 재검증이 필요합니다.','영향이 큰 판단은 사람 검토가 중요합니다.'],'AI 판단 연구소']];
 let active=null;function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function close(){const a=active;active=null;if(a){a.observer?.disconnect();a.game?.disposeEffects?.();roomAPI.close();a.shell.remove();a.dialog?.classList.remove('v185-simple');}else legacy?.close();}
 function open(host,i){close();if(!host||!Number.isInteger(i)||!halls[i])return;const [title,english,accent,intro,topics,copy,mission]=halls[i];host.replaceChildren();const dialog=host.closest('dialog');dialog?.classList.add('v185-simple');const shell=el('section',undefined,'v163-hall v185-hall');shell.style.setProperty('--hall-accent',accent);const heading=el('header');heading.append(el('small',english),el('h3',title),el('p',intro));const room=el('section',undefined,'v185-room');const main=el('button','핵심 체험 · '+mission,'v185-primary');main.type='button';main.setAttribute('aria-expanded','false');const missionHost=el('section',undefined,'v185-mission');missionHost.hidden=true;const back=el('button','전시 관람으로 돌아가기','v185-back');back.type='button';back.hidden=true;const records=el('details',undefined,'v185-records');records.append(el('summary','나의 관람 기록'));shell.append(heading,room,main,missionHost,back,records);host.append(shell);active={shell,dialog,game:null,observer:null};const a=active;
