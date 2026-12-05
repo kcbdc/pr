@@ -138,14 +138,16 @@ function islandShape(f){var q=new T.Shape();islandPts.forEach(function(v,k){var 
 function islandLayer(f,height,y,ma){var g=new T.ExtrudeGeometry(islandShape(f),{depth:height,bevelEnabled:true,bevelThickness:f===.98?.025:.13,bevelSize:f===.98?.035:.17,bevelSegments:1,curveSegments:10});g.rotateX(Math.PI/2); // y extrusion points negative
 return add(scene,g,ma,0,y,0)}
 islandLayer(1.02,.9,.1,mat.land);islandLayer(1.0,.22,.25,mat.edge);islandLayer(.98,.2,.52,mat.grass);
-// V15: textured grassy island surface instead of a flat, washed-out plane.
-var turfMesh=new T.Mesh(new T.ShapeGeometry(islandShape(.98)),new T.MeshBasicMaterial({color:'#67a938',side:T.DoubleSide,toneMapped:false}));
+// V201: r128 expects linear RGB for material colors with sRGB output.
+function v201TurfMaterial(){return new T.MeshBasicMaterial({color:new T.Color('#67a938').convertSRGBToLinear(),side:T.DoubleSide,toneMapped:false});}
+// Keep the GPU-safe solid ground, with the original saturated green.
+var turfMesh=new T.Mesh(new T.ShapeGeometry(islandShape(.98)),v201TurfMaterial());
 turfMesh.material.userData.v61Keep=true;
 turfMesh.rotation.x=Math.PI/2;turfMesh.position.y=.561;turfMesh.receiveShadow=!mobile;scene.add(turfMesh);
 
 // Visible routes that wind through the island. Thick curved strips with outlines and moving guide dots.
 var guideRoutes=[],guideDots=[];
-mat.path.color.set('#caa574');mat.path.map=null;mat.path.bumpMap=null;mat.path.bumpScale=0;mat.path.roughness=.92;mat.path.userData.v61Keep=true;
+mat.path.color.set('#ba9b67').convertSRGBToLinear();mat.path.map=null;mat.path.bumpMap=null;mat.path.bumpScale=0;mat.path.roughness=.92;mat.path.userData.v61Keep=true;
 
 function path(points,w){var pts=points.map(function(p){return new T.Vector3(p[0],.55,p[1])});var c=new T.CatmullRomCurve3(pts);c.roadWidth=w;guideRoutes.push(c);for(var border=0;border<2;border++){var ma=border?mat.path:mat.pathBorder,wide=w+(border?0:.28),geo=new T.BufferGeometry(),vs=[],ix=[],N=Math.max(40,pts.length*15);for(var k=0;k<=N;k++){var t=k/N,pos=c.getPoint(t),v=c.getTangent(t).normalize(),px=-v.z,pz=v.x;vs.push(pos.x+px*wide/2,.575+(border?.034:0),pos.z+pz*wide/2,pos.x-px*wide/2,.575+(border?.034:0),pos.z-pz*wide/2);if(k<N){var b=k*2;ix.push(b,b+2,b+1,b+1,b+2,b+3)}}geo.setAttribute('position',new T.Float32BufferAttribute(vs,3));var v90uv=[];for(var k=0;k<vs.length;k+=3)v90uv.push(vs[k]/3.2,vs[k+2]/3.2);geo.setAttribute('uv',new T.Float32BufferAttribute(v90uv,2));geo.setIndex(ix);geo.computeVertexNormals();ma.side=T.DoubleSide;var mesh=new T.Mesh(geo,ma);mesh.receiveShadow=false;scene.add(mesh)}}
 path([[-17,2],[-12,1],[-7,0],[-2,1],[4,0],[9,1],[16,2]],1.5);
@@ -1059,8 +1061,8 @@ try{v19ApplyFullPalette()}catch(e){console.warn("palette fallback",e)}
 // Stage 27: explicit scenery colors in linear-light workflow, with local contact shadows.
 mat.grass.color.set('#5ca52a');mat.land.color.set('#356f20');if(v114MobileSafe){
  // Mobile-safe mode keeps a stronger village green and visible paving pattern.
- mat.path.color.set('#caa574').convertSRGBToLinear();
- turfMesh.material.color.set('#6cab38');
+ mat.path.color.set('#ba9b67').convertSRGBToLinear();
+ turfMesh.material.color.set('#67a938').convertSRGBToLinear();
  mat.grass.color.set('#5ca52a').convertSRGBToLinear();
  mat.land.color.set('#356f20').convertSRGBToLinear();
 }
@@ -1075,11 +1077,11 @@ stage27Targets.forEach(function(o){stage27Bounds.setFromObject(o);stage27Bounds.
 
 
 // V198: restore central terrain palette independently of surrounding islands.
-mat.land.color.set('#827e73');mat.edge.color.set('#e4cd94');mat.path.color.set('#caa574');mat.pathBorder.color.set('#94774e');
+mat.land.color.set('#827e73');mat.edge.color.set('#e4cd94');mat.path.color.set('#ba9b67').convertSRGBToLinear();mat.pathBorder.color.set('#94774e').convertSRGBToLinear();
 // Stage 28: ocean, moving clouds, coastal wildlife and gesture camera.
 mat.water.color.set('#087eb9');mat.water.roughness=.65;
 mat.grass.color.set('#4f9829');
-if(turfMesh&&turfMesh.material&&turfMesh.material.color)turfMesh.material.color.set('#67a938');
+if(turfMesh&&turfMesh.material&&turfMesh.material.color)turfMesh.material.color.set('#67a938').convertSRGBToLinear();
 var oceanMat=new T.ShaderMaterial({uniforms:{uTime:{value:0},uNight:{value:0}},vertexShader:`varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec3 wp;uniform float uTime,uNight;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float shore(vec2 p,vec2 c,vec2 sz){vec2 q=(p-c)/sz;float a=atan(q.y,q.x);return (length(q)-1.-.022*sin(a*5.)-.017*cos(a*9.))*min(sz.x,sz.y);}
@@ -1258,7 +1260,7 @@ function v30RecoverScene(reason){
 visible=true;if('IntersectionObserver' in window){new IntersectionObserver(function(entries){stage4InView=entries[0].isIntersecting;stage4Last=0;stage4Sample=0;},{threshold:0}).observe(cv);}
 document.addEventListener('visibilitychange',function(){stage4Last=0;stage4Sample=0;stage4Count=0;if(!document.hidden){setTimeout(function(){v30RecoverScene('tab-visible')},250)}});
 window.addEventListener('pageshow',function(){stage4Last=0;setTimeout(function(){v30RecoverScene('pageshow')},250)});
-window.stage4Diagnostics=function(){return {version:199,host:location.host,lastError:window.__v131LastError||null,pixelRatio:stage4Ratio,targetFPS:stage4FPS,actualFPS:v143Frames.length&&performance.now()-v143Last<1000?1000/(v143Frames.reduce(function(a,b){return a+b;},0)/v143Frames.length):null,frameMs:v143Frames.length&&performance.now()-v143Last<1000?v143Frames.reduce(function(a,b){return a+b;},0)/v143Frames.length:null,renderCpuMs:performance.now()-v143Last<1000?v143RenderMs:null,lowPower:stage4Low,mobileSafeMaterials:v114MobileSafe,shadows:renderer.shadowMap.enabled,inView:stage4InView,frames:v30FrameCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,recoveries:v30RecoveryCount,renderErrors:v30RenderErrors,npcRouteCount:v92NpcTick.routeCount||0,npcLastRouteMs:v92NpcTick.lastRouteMs||0};};
+window.stage4Diagnostics=function(){return {version:201,host:location.host,lastError:window.__v131LastError||null,pixelRatio:stage4Ratio,targetFPS:stage4FPS,actualFPS:v143Frames.length&&performance.now()-v143Last<1000?1000/(v143Frames.reduce(function(a,b){return a+b;},0)/v143Frames.length):null,frameMs:v143Frames.length&&performance.now()-v143Last<1000?v143Frames.reduce(function(a,b){return a+b;},0)/v143Frames.length:null,renderCpuMs:performance.now()-v143Last<1000?v143RenderMs:null,lowPower:stage4Low,mobileSafeMaterials:v114MobileSafe,shadows:renderer.shadowMap.enabled,inView:stage4InView,frames:v30FrameCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,recoveries:v30RecoveryCount,renderErrors:v30RenderErrors,npcRouteCount:v92NpcTick.routeCount||0,npcLastRouteMs:v92NpcTick.lastRouteMs||0};};
 cv.addEventListener('webglcontextcreationerror',function(e){console.warn('WebGL context creation error',e.statusMessage||'unknown')});
 cv.addEventListener('webglcontextlost',function(e){
  e.preventDefault();visible=false;v92Recovery.hidden=false;v30ContextLosses++;stage4Last=0;
@@ -1299,7 +1301,7 @@ var v62OriginalChildren=new Set(scene.children);try{(function(){
  window.__v91Route=function(x,z,tx,tz,idx){idx=idx===undefined?state.active:idx;var a=recover(x,z,idx),b=recover(tx,tz,idx);if(a.blocked||b.blocked)return [];if(segment(a.x,a.z,b.x,b.z,idx))return [b];var step=.65,it=state.islands[idx],key=(i,j)=>i+','+j,ix=Math.round((a.x-it.x)/step),iz=Math.round((a.z-it.z)/step),gx=Math.round((b.x-it.x)/step),gz=Math.round((b.z-it.z)/step),open=[],best=new Map(),root={i:ix,j:iz,g:0,f:0,p:null};open.push(root);best.set(key(ix,iz),0);var dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];function pos(n){return {x:it.x+n.i*step,z:it.z+n.j*step}};for(var k=0;open.length&&k<24000;k++){var at=0;for(var i=1;i<open.length;i++)if(open[i].f<open[at].f)at=i;var n=open.splice(at,1)[0],p=pos(n);if(n.g!==best.get(key(n.i,n.j)))continue;if((Math.abs(n.i-gx)<=2&&Math.abs(n.j-gz)<=2)&&segment(p.x,p.z,b.x,b.z,idx)){var route=[b];while(n.p){route.unshift(pos(n));n=n.p;}var out=[],cur=a;while(route.length){var far=-1;for(var j=route.length-1;j>=0;j--)if(segment(cur.x,cur.z,route[j].x,route[j].z,idx)){far=j;break;}if(far<0)return [];cur=route[far];out.push(cur);route.splice(0,far+1);}return out;}for(var d of dirs){var ni=n.i+d[0],nj=n.j+d[1],q={x:it.x+ni*step,z:it.z+nj*step},np=n.p?p:a;if(!segment(np.x,np.z,q.x,q.z,idx))continue;var g=n.g+Math.hypot(d[0],d[1]),id=key(ni,nj);if(g>=(best.get(id)??Infinity))continue;best.set(id,g);open.push({i:ni,j:nj,g:g,f:g+Math.hypot(ni-gx,nj-gz),p:n});}}return [];};
  window.__v91Navigation={allowed:allowed,recover:recover,segment:segment};
  function makeIsland(it,idx){var g=new T.Group();g.position.set(it.x,0,it.z);scene.add(g);it.props=[];it.mountains=[];
- function terrain(f,h,y,color){var sh=new T.Shape();for(var j=0;j<40;j++){var a=j*Math.PI/20,r=1+.035*Math.sin(a*5+idx);var x=Math.cos(a)*it.rx*f*r,z=Math.sin(a)*it.rz*f*r;j?sh.lineTo(x,z):sh.moveTo(x,z);}sh.closePath();var geo=new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});geo.rotateX(Math.PI/2);var mesh=new T.Mesh(geo,typeof color==='string'?M(color):color);mesh.position.y=y;g.add(mesh);if(f===.96){var turf=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshBasicMaterial({color:'#67a938',side:T.DoubleSide,toneMapped:false}));turf.rotation.x=Math.PI/2;turf.position.y=y+.004;g.add(turf);}}
+ function terrain(f,h,y,color){var sh=new T.Shape();for(var j=0;j<40;j++){var a=j*Math.PI/20,r=1+.035*Math.sin(a*5+idx);var x=Math.cos(a)*it.rx*f*r,z=Math.sin(a)*it.rz*f*r;j?sh.lineTo(x,z):sh.moveTo(x,z);}sh.closePath();var geo=new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});geo.rotateX(Math.PI/2);var mesh=new T.Mesh(geo,typeof color==='string'?M(color):color);mesh.position.y=y;g.add(mesh);if(f===.96){var turf=new T.Mesh(new T.ShapeGeometry(sh),v201TurfMaterial());turf.rotation.x=Math.PI/2;turf.position.y=y+.004;g.add(turf);}}
  terrain(1.04,1.25,.05,'#827e73');terrain(1,.28,.32,'#e4cd94');terrain(.96,.24,.58,'#5ca52a');
  if(idx===5){
   // COIN LAND: remove the oversized mountain cones and replace them with a landscaped tree belt.
