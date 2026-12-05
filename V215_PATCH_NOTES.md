@@ -1,0 +1,7 @@
+# V215 local gallery assets update (V211 base)
+- Four original procedural GLB 2.0 guide variants, 48 meshes each; shoulder-centered greeting movement, overlapping neck/hips/wrists/ankles.
+- Twelve generated 1024×1024 JPEG PBR maps (base color, normal, roughness for walnut, oak, stone, brushed metal); floor and trim configured per hall. These are synthetic, not photographic scans.
+- Local GLB decoder restricted to bundled uncompressed triangle primitives with baked positions; not a general GLTFLoader or skinning implementation. Optional external loader remains supported by V211 adapter. No third-party assets were downloaded (DNS blocked).
+- Local models load asynchronously, existing guide remains on error. Existing world files unchanged. No user-uploaded or third-party asset license claimed.
+- Tests: four model decoder tests (48 meshes/6 right-arm parts each), 12 texture map dimensions and decode, V211 adapter error/texture swap tests, 16 existing gallery UI conditions with mock renderer (new asset integration not exercised by that regression), syntax check and zip integrity.
+- BLOCKED: Chromium WebGL context creation failed even with SwiftShader; actual render quality, live GLB replacement in Three.js, PBR appearance, GPU performance and deployed-site/mobile validation remain unverified. This is not a professional artist-authored or photo-scanned asset pack. No claim of complete V212–V215 goals.

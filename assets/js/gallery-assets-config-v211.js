@@ -1,2 +1,2 @@
-/* Enable only after installing licensed local assets. See V211_ASSET_GUIDE.md. */
-window.CoinGalleryAssetConfig={halls:[{},{},{},{}]};
+/* V215 bundled original procedural assets; local only. */
+(function(){const base=new URL('../gallery-v215/',document.currentScript.src);const url=n=>new URL(n,base).href;const mat=(name,repeat,metalness=0)=>({map:url(name+'-color.jpg'),normalMap:url(name+'-normal.jpg'),roughnessMap:url(name+'-rough.jpg'),repeat,metalness,roughness:1});window.CoinGalleryAssetConfig={halls:['heritage','mint','finance','ai'].map((name,i)=>({guide:{url:url(name+'.glb'),local:true},materials:{floor:mat(i===0?'walnut':i===3?'oak':'stone',3),trim:mat(i===0||i===3?'oak':'metal',2,i===0||i===3?0:.65)}}))};})();
