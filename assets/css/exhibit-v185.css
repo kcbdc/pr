@@ -85,3 +85,6 @@
 #v136-exhibit-dialog.v185-simple .v167-metrics{color:var(--gallery-ink)!important}
 #v136-exhibit-dialog.v185-simple .v167-progress li{background:var(--gallery-tint)!important;color:#20384a!important}
 #v136-exhibit-dialog.v185-simple .v185-description{border-left-color:var(--gallery-edge)!important}
+
+/* V195 additional controls, isolated to gallery. */
+#v136-exhibit-dialog .v195-extras{border-top:1px solid #b0c2cf;padding:8px 0;color:#23394b}#v136-exhibit-dialog .v195-extras summary{cursor:pointer;font-weight:700;padding:10px}#v136-exhibit-dialog .v195-extras button,#v136-exhibit-dialog button[data-souvenir]{background:#fff!important;color:#17354c!important;border:1px solid #7892a4!important;min-height:44px;font-weight:700;opacity:1}#v136-exhibit-dialog .v195-extras button:disabled{background:#e4e9ed!important;color:#526171!important}
