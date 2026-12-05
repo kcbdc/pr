@@ -249,3 +249,12 @@
 #v136-exhibit-dialog.v185-simple button[aria-pressed=true],#v136-exhibit-dialog.v185-simple button.v185-primary,#v136-exhibit-dialog.v185-simple button.v189-demo,#v136-exhibit-dialog.v185-simple button[data-close]{background:var(--gallery-ink)!important;color:#fff!important;border-color:var(--gallery-ink)!important}
 #v136-exhibit-dialog.v185-simple button:disabled{background:#e8e9e7!important;color:#505b5e!important;border-color:#c1c8c6!important}
 #v136-exhibit-dialog.v185-simple .v185-description{line-height:1.72;padding:14px 16px!important}
+
+/* V209: canvas-first, museum spacing and restrained finishes. */
+#v136-exhibit-dialog.v185-simple .v185-hall{padding:clamp(12px,2vw,22px);gap:14px}
+#v136-exhibit-dialog.v185-simple .v185-room{margin:0;gap:12px}
+#v136-exhibit-dialog.v185-simple .v185-room canvas{height:clamp(280px,58dvh,650px)!important;box-shadow:0 6px 22px #201a1926;border-radius:8px!important}
+#v136-exhibit-dialog.v185-simple .v185-description{line-height:1.75;padding:14px 16px!important}
+#v136-exhibit-dialog.v185-simple .v185-hall header{margin:0;padding:0}
+@media(max-width:420px){#v136-exhibit-dialog.v185-simple .v185-room canvas{height:clamp(230px,45dvh,390px)!important}}
+@media(max-height:480px){#v136-exhibit-dialog.v185-simple .v185-room canvas{height:245px!important}}

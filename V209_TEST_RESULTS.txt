@@ -1,0 +1,4 @@
+320x640: 4 halls, 3D mock (including extrusion and environment branches), topics, mission, records, fallback, close passed
+390x844: 4 halls, 3D mock (including extrusion and environment branches), topics, mission, records, fallback, close passed
+844x390: 4 halls, 3D mock (including extrusion and environment branches), topics, mission, records, fallback, close passed
+1280x800: 4 halls, 3D mock (including extrusion and environment branches), topics, mission, records, fallback, close passed
