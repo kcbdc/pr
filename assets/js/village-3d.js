@@ -1232,7 +1232,7 @@ function v30RestoreTextures(){
  }catch(e){console.warn('Texture restoration skipped',e)}
 }
 var v30LastGoodFrame=performance.now(),v30RenderErrors=0,v30StallTicks=0,v30RecoveryCount=0;
-window.__villageBuild=136;var v92Recovery=document.createElement("div");v92Recovery.id="v92-recovery";v92Recovery.hidden=true;v92Recovery.innerHTML="<strong>3D 마을 화면 복구 중</strong><span>그래픽 연결을 다시 확인하고 있습니다.</span><button type=button>다시 시도</button>";root.appendChild(v92Recovery);v92Recovery.querySelector("button").onclick=function(){
+window.__villageBuild=216;var v92Recovery=document.createElement("div");v92Recovery.id="v92-recovery";v92Recovery.hidden=true;v92Recovery.innerHTML="<strong>3D 마을 화면 복구 중</strong><span>그래픽 연결을 다시 확인하고 있습니다.</span><button type=button>다시 시도</button>";root.appendChild(v92Recovery);v92Recovery.querySelector("button").onclick=function(){
  try{
   var gl=renderer.getContext(),ext=gl&&gl.getExtension("WEBGL_lose_context");
   if(gl&&gl.isContextLost()&&ext&&ext.restoreContext){ext.restoreContext();}
@@ -1260,7 +1260,7 @@ function v30RecoverScene(reason){
 visible=true;if('IntersectionObserver' in window){new IntersectionObserver(function(entries){stage4InView=entries[0].isIntersecting;stage4Last=0;stage4Sample=0;},{threshold:0}).observe(cv);}
 document.addEventListener('visibilitychange',function(){stage4Last=0;stage4Sample=0;stage4Count=0;if(!document.hidden){setTimeout(function(){v30RecoverScene('tab-visible')},250)}});
 window.addEventListener('pageshow',function(){stage4Last=0;setTimeout(function(){v30RecoverScene('pageshow')},250)});
-window.stage4Diagnostics=function(){return {version:201,host:location.host,lastError:window.__v131LastError||null,pixelRatio:stage4Ratio,targetFPS:stage4FPS,actualFPS:v143Frames.length&&performance.now()-v143Last<1000?1000/(v143Frames.reduce(function(a,b){return a+b;},0)/v143Frames.length):null,frameMs:v143Frames.length&&performance.now()-v143Last<1000?v143Frames.reduce(function(a,b){return a+b;},0)/v143Frames.length:null,renderCpuMs:performance.now()-v143Last<1000?v143RenderMs:null,lowPower:stage4Low,mobileSafeMaterials:v114MobileSafe,shadows:renderer.shadowMap.enabled,inView:stage4InView,frames:v30FrameCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,recoveries:v30RecoveryCount,renderErrors:v30RenderErrors,npcRouteCount:v92NpcTick.routeCount||0,npcLastRouteMs:v92NpcTick.lastRouteMs||0};};
+window.stage4Diagnostics=function(){return {version:216,host:location.host,lastError:window.__v131LastError||null,pixelRatio:stage4Ratio,targetFPS:stage4FPS,actualFPS:v143Frames.length&&performance.now()-v143Last<1000?1000/(v143Frames.reduce(function(a,b){return a+b;},0)/v143Frames.length):null,frameMs:v143Frames.length&&performance.now()-v143Last<1000?v143Frames.reduce(function(a,b){return a+b;},0)/v143Frames.length:null,renderCpuMs:performance.now()-v143Last<1000?v143RenderMs:null,lowPower:stage4Low,mobileSafeMaterials:v114MobileSafe,shadows:renderer.shadowMap.enabled,inView:stage4InView,frames:v30FrameCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,recoveries:v30RecoveryCount,renderErrors:v30RenderErrors,npcRouteCount:v92NpcTick.routeCount||0,npcLastRouteMs:v92NpcTick.lastRouteMs||0};};
 cv.addEventListener('webglcontextcreationerror',function(e){console.warn('WebGL context creation error',e.statusMessage||'unknown')});
 cv.addEventListener('webglcontextlost',function(e){
  e.preventDefault();visible=false;v92Recovery.hidden=false;v30ContextLosses++;stage4Last=0;
@@ -1277,7 +1277,7 @@ var v62OriginalChildren=new Set(scene.children);try{(function(){
  'use strict';
  var state={active:0,sailing:null,nearDock:null,clones:[],islands:[
  {name:'중앙섬',x:0,z:0,rx:53,rz:34.6,dx:31,dz:18,angle:.65},
- {name:'바람섬',x:-92,z:-73,rx:24,rz:17,dx:0,dz:12,angle:0},
+ {name:'게임랜드',x:-92,z:-73,rx:24,rz:17,dx:0,dz:12,angle:0},
  {name:'달빛섬',x:-34,z:-104,rx:19,rz:14,dx:0,dz:9,angle:0},
  {name:'푸른산섬',x:35,z:-108,rx:27,rz:18,dx:0,dz:13,angle:0},
  {name:'등대섬',x:101,z:-72,rx:23,rz:16,dx:0,dz:11,angle:0},
@@ -1319,6 +1319,49 @@ var v62OriginalChildren=new Set(scene.children);try{(function(){
    v96TreeModel(g,x,z,scale,j+idx*40,j%5===0?0:(j%5===1?2:1),.58);
    it.props.push({x:x,z:z,r:.55});
   });
+ }else if(idx===1){
+  // V216: convert the former mountain island into a vivid game-land zone with four buildings.
+  var arcadePalette=[
+   {name:'아케이드',x:-8.4,z:-5.6,body:'#f6fbff',accent:'#ff7d5f',roof:'#324d8e',sign:'#fff5de'},
+   {name:'레이싱',x:8.3,z:-5.2,body:'#fff8f0',accent:'#53b4ff',roof:'#214a7b',sign:'#fef6c8'},
+   {name:'리듬',x:-8.1,z:6.4,body:'#fffdf6',accent:'#74d64c',roof:'#4d3fa3',sign:'#fef6c8'},
+   {name:'VR',x:8.6,z:6.7,body:'#f9fbff',accent:'#ffb447',roof:'#177e78',sign:'#fff5de'}
+  ];
+  function v216SignTexture(label,bg,fg){var c=document.createElement('canvas');c.width=256;c.height=96;var x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.fillStyle='rgba(255,255,255,.92)';x.fillRect(6,6,c.width-12,c.height-12);x.strokeStyle=bg;x.lineWidth=6;x.strokeRect(9,9,c.width-18,c.height-18);x.font='700 38px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=fg;x.fillText(label,c.width/2,c.height/2+2);var t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.needsUpdate=true;return t;}
+  function v216GameBuilding(cfg,i){
+   var b=new T.Group();b.position.set(cfg.x,.58,cfg.z);g.add(b);
+   var base=box(b,7.8,.34,5.8,M('#efe5bf'),0,.17,0);base.castShadow=base.receiveShadow=!mobile;
+   var body=box(b,5.6,2.7,4.0,M(cfg.body),0,1.62,0);
+   var trim=box(b,5.95,.22,4.28,M(cfg.accent),0,2.96,0);
+   var roof=box(b,6.3,.75,4.6,M(cfg.roof),0,3.42,0);
+   body.castShadow=trim.castShadow=roof.castShadow=!mobile;body.receiveShadow=trim.receiveShadow=roof.receiveShadow=!mobile;
+   for(var wx=-1;wx<=1;wx++){for(var wz=-1;wz<=1;wz+=2){var win=box(b,.84,.84,.14,M('#9fe2ff'),wx*1.48,1.76,wz*2.06);win.material.emissive=new T.Color('#2a5f8d').convertSRGBToLinear();win.material.emissiveIntensity=.18;}}
+   var door=box(b,1.12,1.52,.18,M('#3b5572'),0,.93,2.1);door.material.roughness=.42;
+   var canopy=box(b,2.1,.18,1.1,M(cfg.sign),0,2.58,2.38);
+   var signMat=new T.MeshBasicMaterial({map:v216SignTexture(cfg.name,cfg.accent,cfg.roof),transparent:false,toneMapped:false});
+   var sign=new T.Mesh(new T.PlaneGeometry(2.35,.72),signMat);sign.position.set(0,2.58,2.95);b.add(sign);
+   var poleL=cyl(b,.07,.07,.82,8,M(cfg.accent),-1.05,.56,2.42),poleR=cyl(b,.07,.07,.82,8,M(cfg.accent),1.05,.56,2.42);
+   var badge=new T.Group();badge.position.set(-2.25,2.18,2.18);b.add(badge);
+   cyl(badge,.42,.42,.08,20,M(cfg.accent),0,0,0);
+   if(i===0){for(var k=0;k<8;k++){var a=k*Math.PI/4;box(badge,.08,.26,.08,M('#fff8ea'),Math.cos(a)*.22,0,Math.sin(a)*.22);}cyl(badge,.16,.16,.09,16,M('#fff8ea'),0,.02,0);}
+   if(i===1){var ring=new T.Mesh(new T.TorusGeometry(.22,.06,12,18),M('#fff8ea'));ring.rotation.x=Math.PI/2;badge.add(ring);var pointer=box(badge,.08,.32,.08,M('#fff8ea'),.08,0,0);pointer.rotation.z=.55;}
+   if(i===2){for(var n=0;n<4;n++){var note=box(badge,.11,.36,.08,M('#fff8ea'),-.16+n*.11,0,0);note.rotation.z=-.35+n*.18;}}
+   if(i===3){box(badge,.38,.24,.08,M('#fff8ea'),0,0,0);box(badge,.28,.08,.09,M(cfg.accent),0,0,.01);for(var l=0;l<2;l++){var lens=cyl(badge,.055,.055,.1,14,M('#2f4f65'),(l?1:-1)*.08,0,.02);lens.rotation.x=Math.PI/2;}}
+   var shrubs=[[-2.4,-1.8],[2.4,-1.7],[-2.2,2.1],[2.2,2.0]];
+   shrubs.forEach(function(p,j){cyl(b,.18,.18,.4,12,M('#96d85e'),p[0],.4,p[1]);cyl(b,.42,.46,.52,12,M(j%2?'#85cb55':'#9adf65'),p[0],.83,p[1]);});
+   it.props.push({x:cfg.x,z:cfg.z,w:3.15,d:2.45,a:0});
+  }
+  // Cross plaza and central fun landmark.
+  path([[it.x-16,it.z],[it.x-4.2,it.z],[it.x+4.2,it.z],[it.x+16,it.z]],1.12);
+  path([[it.x,it.z-12.4],[it.x,it.z-2.5],[it.x,it.z+2.5],[it.x,it.z+12.8]],1.02);
+  path([[it.x-8,it.z-5.6],[it.x,it.z],[it.x+8.1,it.z+6.6]],.92);
+  path([[it.x+8.3,it.z-5.2],[it.x,it.z],[it.x-8.1,it.z+6.4]],.92);
+  arcadePalette.forEach(v216GameBuilding);
+  var plaza=new T.Group();plaza.position.set(0,.58,0);g.add(plaza);
+  cyl(plaza,1.65,1.78,.32,24,M('#fff6dc'),0,.16,0);
+  cyl(plaza,1.05,1.05,.26,20,M('#61c7d8'),0,.34,0);
+  for(var arm=0;arm<6;arm++){var a=arm*Math.PI/3;var beam=box(plaza,.2,2.3,.2,M('#ffb447'),Math.cos(a)*.88,1.58,Math.sin(a)*.88);beam.rotation.z=Math.cos(a)*.1;var top=new T.Mesh(new T.SphereGeometry(.26,14,12),M(['#ff7d5f','#53b4ff','#74d64c','#ffb447','#9b7cff','#ff6ec7'][arm]));top.position.set(Math.cos(a)*1.12,2.78,Math.sin(a)*1.12);plaza.add(top);}
+  for(var j=0;j<10;j++){var ang=j*Math.PI*2/10,x=Math.cos(ang)*it.rx*.68,z=Math.sin(ang)*it.rz*.66;if(z>7&&Math.abs(x)<7)continue;v96TreeModel(g,x,z,.92+(j%3)*.08,j+idx*20,j%4===0?0:(j%4===1?2:1),.58);it.props.push({x:x,z:z,r:.43});}
  }else{
   for(var j=0;j<3;j++){var x=(j-1)*it.rx*.38,z=-it.rz*.32,h=(idx===3?13:8)+j*2;var m=cone(g,5+j*1.1,h,M(j%2?'#79b941':'#418f36'),x,.58+h/2,z,7);m.rotation.y=j;var cap=cone(g,2.4,h*.35,M('#acd34d'),x,.58+h*.82,z,7);it.mountains.push({x:it.x+x,z:it.z+z,r:5+j*1.1,h:h,meshes:[m,cap]});}
   for(var j=0;j<6;j++){var a=j*2.4,x=Math.cos(a)*it.rx*.68,z=Math.sin(a)*it.rz*.65;if(z>5&&Math.abs(x)<4)continue;v96TreeModel(g,x,z,1.05,j+idx*6,j%4===0?0:(j%4===1?2:1),.58);it.props.push({x:x,z:z,r:.43});}
@@ -1397,7 +1440,7 @@ state.islands.forEach(function(it,i){if(i)makeIsland(it,i)});state.docks=state.i
  // COIN LAND interaction panel and embedded arcade launcher.
  var clUi=document.createElement('div');clUi.id='coinland-ui';
  clUi.innerHTML='<div id="coinland-near" aria-live="polite"><span class="cl-kicker">COIN LAND · ARCADE</span><b id="coinland-ride-name">놀이기구</b><span>가까이 다가가 E 키 또는 버튼을 눌러 게임을 시작하세요.</span><div class="cl-near-actions"><button id="coinland-start" type="button">🎮 게임 시작하기</button><button id="coinland-dismiss" type="button">닫기</button></div></div><div id="coinland-game"><div class="cl-game-head"><b>COIN LAND ARCADE</b><button id="coinland-exit" type="button">✕ 나가기</button></div><iframe id="coinland-frame" title="COIN LAND 아케이드 게임" allow="autoplay"></iframe></div>';
- root.appendChild(clUi);var coinStudy=document.createElement('details');coinStudy.id='v153-coin-study';coinStudy.hidden=true;coinStudy.style.cssText='position:absolute;left:12px;top:108px;z-index:78;max-width:170px;max-height:45%;overflow:auto;background:#102f2bee;color:white;border-radius:12px;padding:10px;font-size:12px;pointer-events:auto';coinStudy.innerHTML='<summary>코인랜드 안내</summary><div class="v153-panel"><b>화폐와 미래 금융</b><details><summary>화폐 역사</summary><p>물품화폐에서 주화·은행권으로 발전하며 교환과 가치 저장을 지원해 왔습니다.</p></details><details><summary>제조 및 보안</summary><p>주화는 금속 가공과 압인, 은행권은 인쇄와 위조방지 요소를 결합합니다.</p></details><details><summary>디지털 지급결제</summary><p>CBDC는 중앙은행이 발행하는 디지털 형태의 화폐입니다. 지급결제의 안전성과 접근성을 함께 검토합니다.</p></details><details><summary>인간과 AI 협력</summary><p>데이터 품질과 오류 영향을 고려해 자동 처리와 사람 검토의 경계를 탐구합니다.</p></details><button type="button" style="padding:8px;border-radius:8px">박사과정 연구실 열기</button></div>';root.appendChild(coinStudy);coinStudy.addEventListener('toggle',function(){if(coinStudy.open&&exhibitCurrent){dismissedExhibit=exhibitCurrent;exhibitPanel.hidden=true;}});coinStudy.querySelector('button').onclick=function(){if(state.sailing)return;switchMode('overview');var plan=document.getElementById('plan');if(plan)plan.scrollIntoView({behavior:'smooth'});};
+ root.appendChild(clUi);var coinStudyStyle=document.createElement('style');coinStudyStyle.textContent='#v153-coin-study{position:absolute;left:12px;top:108px;z-index:78;max-width:min(300px,78vw);max-height:54%;overflow:auto;background:#f7fbfe;color:#17384c;border-radius:18px;padding:10px 10px 12px;border:1px solid rgba(23,90,127,.14);box-shadow:0 18px 36px rgba(8,28,44,.18);font-size:13px;line-height:1.65;pointer-events:auto}#v153-coin-study>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#1a6c88,#215c8e);color:#fff;font-weight:800;font-size:14px;letter-spacing:-.02em}#v153-coin-study>summary::-webkit-details-marker{display:none}#v153-coin-study .v153-panel{display:grid;gap:10px;padding-top:10px}#v153-coin-study .v153-head{font-size:22px;line-height:1.2;color:#5db6de;font-weight:900;letter-spacing:-.04em}#v153-coin-study .v153-item{background:#fff8e6;border:1px solid rgba(187,154,62,.42);border-radius:14px;padding:0;overflow:hidden}#v153-coin-study .v153-item>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:800;color:#1a3850;background:rgba(255,255,255,.52)}#v153-coin-study .v153-item>summary::-webkit-details-marker{display:none}#v153-coin-study .v153-item p{margin:0;padding:0 16px 14px;color:#42586a}#v153-coin-study .v153-open-plan{margin-top:2px;min-height:54px;border:0;border-radius:12px;background:linear-gradient(135deg,#0d6f9d,#1c5f8c);color:#fff;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 10px 24px rgba(18,83,121,.22)}';document.head.appendChild(coinStudyStyle);var coinStudy=document.createElement('details');coinStudy.id='v153-coin-study';coinStudy.hidden=true;coinStudy.innerHTML='<summary>코인랜드 안내 <span aria-hidden="true">▾</span></summary><div class="v153-panel"><b class="v153-head">화폐와 미래 금융</b><details class="v153-item"><summary>화폐 역사</summary><p>물품화폐에서 주화·은행권으로 발전하며 교환과 가치 저장을 지원해 왔습니다.</p></details><details class="v153-item"><summary>제조 및 보안</summary><p>주화는 금속 가공과 압인, 은행권은 인쇄와 위조방지 요소를 결합합니다.</p></details><details class="v153-item"><summary>디지털 지급결제</summary><p>CBDC는 중앙은행이 발행하는 디지털 형태의 화폐입니다. 지급결제의 안전성과 접근성을 함께 검토합니다.</p></details><details class="v153-item"><summary>인간과 AI 협력</summary><p>데이터 품질과 오류 영향을 고려해 자동 처리와 사람 검토의 경계를 탐구합니다.</p></details><button class="v153-open-plan" type="button">박사과정 연구실 열기</button></div>';root.appendChild(coinStudy);coinStudy.addEventListener('toggle',function(){if(coinStudy.open&&exhibitCurrent){dismissedExhibit=exhibitCurrent;exhibitPanel.hidden=true;}});coinStudy.querySelector('button').onclick=function(){if(state.sailing)return;switchMode('overview');var plan=document.getElementById('plan');if(plan)plan.scrollIntoView({behavior:'smooth'});};
  var clStyle=document.createElement('style');clStyle.textContent='#coinland-ui{position:absolute;inset:0;z-index:95;pointer-events:none;font-family:inherit}#coinland-near{display:none;position:absolute;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(340px,calc(100% - 24px));padding:15px 17px 16px;border:2px solid #f7ce55;border-radius:19px;background:linear-gradient(145deg,#24165feF,#4b2678f2);color:#fff;box-shadow:0 12px 35px #0007;text-align:center;pointer-events:auto}#coinland-near.show{display:grid;gap:5px}#coinland-near .cl-kicker{font-size:10px;letter-spacing:.15em;color:#ffe18b}#coinland-near b{font-size:21px;color:#ffd43b}#coinland-near span:not(.cl-kicker){font-size:12px;color:#f8e9c5}#coinland-near .cl-near-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px}#coinland-start,#coinland-exit{border:0;border-radius:24px;padding:11px 18px;background:#ffd43b;color:#352052;font-weight:900;font-size:15px}#coinland-dismiss{border:1px solid #a594cf;border-radius:24px;padding:8px 12px;min-height:44px;min-width:54px;align-self:center;background:#ffffff14;color:#fff;font-weight:700;font-size:13px}#coinland-near-close{position:absolute;right:10px;top:10px;width:32px;height:32px;border:1px solid #a594cf;border-radius:999px;background:#ffffff16;color:#fff;font-weight:900;font-size:15px;display:grid;place-items:center;padding:0}#coinland-game{display:none;position:absolute;inset:0;background:#120c2b;pointer-events:auto}#coinland-game.show{display:flex;flex-direction:column}.cl-game-head{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:5px 12px;background:#24165f;color:#ffd43b}.cl-game-head button{margin:0;padding:7px 14px}#coinland-frame{border:0;display:block;width:100%;height:calc(100% - 48px);background:#21154e}';
  document.head.appendChild(clStyle);
  var clNear=clUi.querySelector('#coinland-near'),clName=clUi.querySelector('#coinland-ride-name'),clStart=clUi.querySelector('#coinland-start'),clDismissBtn=clUi.querySelector('#coinland-dismiss'),clGame=clUi.querySelector('#coinland-game'),clFrame=clUi.querySelector('#coinland-frame'),clExit=clUi.querySelector('#coinland-exit'),clCurrent=-1,clDismiss=-1;
