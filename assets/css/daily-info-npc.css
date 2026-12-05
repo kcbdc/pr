@@ -429,3 +429,24 @@ body #world.focus:has(#v92-talk.v113-compact:not([hidden])){touch-action:pan-y!i
 #v92-talk #v103-info-content .v103-feed{gap:12px!important}
 #v92-talk #v103-info-content .v103-feed small{line-height:1.6!important;margin-top:8px!important}
 @media(max-width:420px){#v92-talk #v111-chat-dock:not([hidden]){padding:12px!important;gap:12px!important}#v92-talk #v103-info-content{padding:12px!important}#v92-talk #v111-chat-dock .v111-chat-hints button{padding:8px 10px!important}}
+
+/* V210: opaque, crisp portal; preserve V200 spacing and native scrolling. */
+#v92-talk,#v92-talk.v113-compact,#v92-talk.v119-portal{background:#fff!important;opacity:1!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid #d9dfe3!important;color:#202428!important;box-shadow:0 12px 32px #182a3826!important;gap:14px!important;padding:18px!important}
+#v92-talk::before,#v92-talk::after{display:none!important;content:none!important}
+#v92-talk.v113-compact>strong{font-size:21px!important;line-height:1.45!important;color:#202428!important;font-weight:700!important}
+#v92-talk #v108-guide{background:#f5f8f6!important;border-color:#e0e6e2!important;padding:14px!important}
+#v92-talk #v108-guide h3,#v92-talk #v103-info-content h4{color:#202428!important;font-weight:700!important;line-height:1.5!important}
+#v92-talk #v103-info-content{background:#fff!important;border-color:#e1e5e8!important;color:#25282b!important}
+#v92-talk #v103-info-content p,#v92-talk #v103-info-content .v103-feed b,#v92-talk #v103-info-content .v103-link-title{color:#25282b!important;line-height:1.75!important}
+#v92-talk #v103-info-content .v103-feed a,#v92-talk #v103-info-content .v103-link-card{background:#fff!important;border-color:#e1e5e8!important;box-shadow:none!important}
+#v92-talk #v103-info-content small,#v92-talk #v103-info-content .v103-source{color:#596168!important;line-height:1.6!important}
+#v92-talk #v103-info-tabs .v112-page-card{background:#f0f8f3!important;border-color:#cce2d4!important;color:#185d36!important}
+#v92-talk #v103-info-tabs .v112-page-count{color:#596168!important}
+#v92-talk #v111-chat-dock:not([hidden]){background:#f6f8fa!important;border-color:#dce3e8!important}
+#v92-talk #v111-chat-dock .v111-chat-msg.assistant{background:#fff!important;color:#25282b!important;border-color:#dce3e8!important}
+#v92-talk #v111-chat-dock .v111-chat-msg.user{background:#e7f4eb!important;color:#234c32!important}
+#v92-talk #v111-chat-dock input{background:#fff!important;color:#202428!important;border-color:#aab9b0!important}
+#v92-talk #v111-chat-dock input::placeholder{color:#68736d!important;opacity:1}
+#v92-talk #v111-chat-dock .v111-chat-form button{background:#087c42!important;color:#fff!important}
+#v92-talk button:focus-visible,#v92-talk a:focus-visible,#v92-talk input:focus-visible{outline:2px solid #087c42!important;outline-offset:2px}
+@media(max-width:420px){#v92-talk.v113-compact,#v92-talk.v119-portal{padding:13px!important;gap:12px!important}}
