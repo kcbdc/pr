@@ -1160,7 +1160,7 @@ if(!window.__v109DailyInfoLoaded){
  v109InfoCss.onerror=function(){console.error('[COIN LAND] Daily info CSS failed:',v109InfoCss.href);};
  document.head.appendChild(v109InfoCss);
  var v109InfoScript=document.createElement('script');
- v109InfoScript.src=new URL('assets/js/daily-info-npc.js?v=120',v109AppBase).href;
+ v109InfoScript.src=new URL('assets/js/daily-info-npc.js?v=161',v109AppBase).href;
  v109InfoScript.async=false;
  v109InfoScript.onerror=function(){
   console.error('[COIN LAND] Daily info JS failed:',v109InfoScript.src);
@@ -1200,7 +1200,7 @@ var traveled=Math.hypot(actor.g.position.x-lastActorX,actor.g.position.z-lastAct
 var motion=Math.min(1,traveled/Math.max(.001,dt*4));gait+=dt*(2+motion*10);
 if(window.__v48HeroBillboard){var hero=window.__v48HeroBillboard;hero.center.set(.5,0);hero.position.y=.13+Math.abs(Math.sin(gait))*.025*motion;hero.material.rotation=Math.sin(gait*.5)*.035*motion;hero.material.depthTest=true;}
 // Keep wheels on the ground; animate only the articulated rider.
-if(!(window.__vIslands&&window.__vIslands.sailing))actor.g.position.y=.60+v80BridgeLift(actor.g.position.x,actor.g.position.z);rig.position.y=.22;rig.rotation.x=-.035*motion;rig.rotation.z=Math.sin(gait*.5)*.025*motion;head9.rotation.y=Math.sin(gait*.22)*.08*(1-motion);head9.rotation.z=Math.sin(gait*.4)*.035;
+var mountainInfo=window.__v161Mountain?window.__v161Mountain(actor.g.position.x,actor.g.position.z):{height:0,peak:false};if(!(window.__vIslands&&window.__vIslands.sailing)){actor.g.position.y=.60+Math.max(v80BridgeLift(actor.g.position.x,actor.g.position.z),mountainInfo.height);if(mode==='walk'){desiredPos.y+=mountainInfo.height;desiredLook.y+=mountainInfo.height;}}if(window.__v161SummitUI)window.__v161SummitUI(mountainInfo);rig.position.y=.22;rig.rotation.x=-.035*motion;rig.rotation.z=Math.sin(gait*.5)*.025*motion;head9.rotation.y=Math.sin(gait*.22)*.08*(1-motion);head9.rotation.z=Math.sin(gait*.4)*.035;
 for(var j9=0;j9<2;j9++){arms9[j9].rotation.x=Math.sin(gait+j9*Math.PI)*.22*motion;arms9[j9].rotation.z=(j9?1:-1)*(.18+.12*motion);legs9[j9].rotation.x=0;}wheels9.forEach(function(w){w.rotateX(traveled/.085);});
 if(false&&mode==='walk'&&cinematic>=0){var booth=S[cinematic],dx=1.35-booth.x,dz=-1.45-booth.z,len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;desiredPos.set(booth.x+dx*10.8+dz*1.35,6.2,booth.z+dz*10.8-dx*1.35);desiredLook.set((booth.x+actor.g.position.x)*.5,1.82,(booth.z+actor.g.position.z)*.5);}
 cinematicBlend+=( (false?1:0)-cinematicBlend)*(1-Math.exp(-dt*2.2));var baseFov=viewW<680?57:50,newFov=baseFov-4.2*cinematicBlend;if(Math.abs(cam.fov-newFov)>.05){cam.fov=newFov;cam.updateProjectionMatrix();}
@@ -1321,7 +1321,7 @@ var v62OriginalChildren=new Set(scene.children);try{(function(){
  window.__vIslandStep=function(x,z){var px=actor.g.position.x,pz=actor.g.position.z,p=recover(px,pz);if(p.blocked)return {x:px,z:pz};var ox=p.x,oz=p.z,n=Math.max(1,Math.ceil(Math.hypot(x-px,z-pz)/.10)),dx=(x-px)/n,dz=(z-pz)/n;for(var i=0;i<n;i++){if(allowed(ox+dx,oz+dz)){ox+=dx;oz+=dz;}else{if(allowed(ox+dx,oz))ox+=dx;if(allowed(ox,oz+dz))oz+=dz;}}return {x:ox,z:oz};};
  window.__v91Route=function(x,z,tx,tz,idx){idx=idx===undefined?state.active:idx;var a=recover(x,z,idx),b=recover(tx,tz,idx);if(a.blocked||b.blocked)return [];if(segment(a.x,a.z,b.x,b.z,idx))return [b];var step=.65,it=state.islands[idx],key=(i,j)=>i+','+j,ix=Math.round((a.x-it.x)/step),iz=Math.round((a.z-it.z)/step),gx=Math.round((b.x-it.x)/step),gz=Math.round((b.z-it.z)/step),open=[],best=new Map(),root={i:ix,j:iz,g:0,f:0,p:null};open.push(root);best.set(key(ix,iz),0);var dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];function pos(n){return {x:it.x+n.i*step,z:it.z+n.j*step}};for(var k=0;open.length&&k<24000;k++){var at=0;for(var i=1;i<open.length;i++)if(open[i].f<open[at].f)at=i;var n=open.splice(at,1)[0],p=pos(n);if(n.g!==best.get(key(n.i,n.j)))continue;if((Math.abs(n.i-gx)<=2&&Math.abs(n.j-gz)<=2)&&segment(p.x,p.z,b.x,b.z,idx)){var route=[b];while(n.p){route.unshift(pos(n));n=n.p;}var out=[],cur=a;while(route.length){var far=-1;for(var j=route.length-1;j>=0;j--)if(segment(cur.x,cur.z,route[j].x,route[j].z,idx)){far=j;break;}if(far<0)return [];cur=route[far];out.push(cur);route.splice(0,far+1);}return out;}for(var d of dirs){var ni=n.i+d[0],nj=n.j+d[1],q={x:it.x+ni*step,z:it.z+nj*step},np=n.p?p:a;if(!segment(np.x,np.z,q.x,q.z,idx))continue;var g=n.g+Math.hypot(d[0],d[1]),id=key(ni,nj);if(g>=(best.get(id)??Infinity))continue;best.set(id,g);open.push({i:ni,j:nj,g:g,f:g+Math.hypot(ni-gx,nj-gz),p:n});}}return [];};
  window.__v91Navigation={allowed:allowed,recover:recover,segment:segment};
- function makeIsland(it,idx){var g=new T.Group();g.position.set(it.x,0,it.z);scene.add(g);it.props=[];
+ function makeIsland(it,idx){var g=new T.Group();g.position.set(it.x,0,it.z);scene.add(g);it.props=[];it.mountains=[];
  function terrain(f,h,y,color){var sh=new T.Shape();for(var j=0;j<40;j++){var a=j*Math.PI/20,r=1+.035*Math.sin(a*5+idx);var x=Math.cos(a)*it.rx*f*r,z=Math.sin(a)*it.rz*f*r;j?sh.lineTo(x,z):sh.moveTo(x,z);}sh.closePath();var geo=new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});geo.rotateX(Math.PI/2);var mesh=new T.Mesh(geo,M(color));mesh.position.y=y;g.add(mesh);}
  terrain(1.04,1.25,.05,'#687d79');terrain(1,.28,.32,'#efd8a0');terrain(.96,.24,.58,'#70b94b');
  if(idx===5){
@@ -1341,7 +1341,7 @@ var v62OriginalChildren=new Set(scene.children);try{(function(){
    it.props.push({x:x,z:z,r:.55});
   });
  }else{
-  for(var j=0;j<3;j++){var x=(j-1)*it.rx*.38,z=-it.rz*.32,h=(idx===3?13:8)+j*2;var m=cone(g,5+j*1.1,h,M(j%2?'#648b69':'#4d805a'),x,.58+h/2,z,7);m.rotation.y=j;cone(g,2.4,h*.35,M('#a8b6a8'),x,.58+h*.82,z,7);it.props.push({x:x,z:z,r:5+j*1.1});}
+  for(var j=0;j<3;j++){var x=(j-1)*it.rx*.38,z=-it.rz*.32,h=(idx===3?13:8)+j*2;var m=cone(g,5+j*1.1,h,M(j%2?'#648b69':'#4d805a'),x,.58+h/2,z,7);m.rotation.y=j;var cap=cone(g,2.4,h*.35,M('#a8b6a8'),x,.58+h*.82,z,7);it.mountains.push({x:it.x+x,z:it.z+z,r:5+j*1.1,h:h,meshes:[m,cap]});}
   for(var j=0;j<6;j++){var a=j*2.4,x=Math.cos(a)*it.rx*.68,z=Math.sin(a)*it.rz*.65;if(z>5&&Math.abs(x)<4)continue;v96TreeModel(g,x,z,1.05,j+idx*6,j%4===0?0:(j%4===1?2:1),.58);it.props.push({x:x,z:z,r:.43});}
  }
  if(idx===4){var x=8,z=0;for(var j=0;j<6;j++)cyl(g,1.1-j*.07,1.17-j*.07,1.15,20,M(j%2?'#cf443b':'#fff5df'),x,1.15+j*1.15,z);cyl(g,1.05,1.05,.9,16,M('#f6cc6c'),x,7.9,z);cone(g,1.4,1.15,M('#bb332d'),x,8.9,z,20);it.props.push({x:x,z:z,r:1.4});}
@@ -1352,6 +1352,11 @@ var v62OriginalChildren=new Set(scene.children);try{(function(){
  var boat=new T.Group();g.add(boat);boat.position.set(0,-.32,it.end+3);var hull=sphere(boat,1,M('#b23c30'),0,.1,0);hull.scale.set(1.25,.48,2.65);var deck=sphere(boat,1,M('#f6e0b5'),0,.49,0);deck.scale.set(1.08,.14,2.35);box(boat,1.5,.9,1.5,M('#fff4df'),0,1.02,-.75);box(boat,1.7,.12,1.7,M('#287caa'),0,1.55,-.75);box(boat,1.25,.35,.04,M('#387c9b'),0,1.18,.02);return {group:g,boat:boat,deck:deck};}
  
 state.islands.forEach(function(it,i){if(i)makeIsland(it,i)});state.docks=state.islands.map(makeDock);
+ var summitRay=new T.Raycaster(),summitDown=new T.Vector3(0,-1,0),summitOrigin=new T.Vector3();
+ window.__v161Mountain=function(x,z){var it=state.islands[state.active],height=0,peak=false; if(state.sailing)return {height:0,peak:false};(it.mountains||[]).forEach(function(m){if(Math.hypot(x-m.x,z-m.z)>m.r)return;summitOrigin.set(x,50,z);summitRay.set(summitOrigin,summitDown);var hits=summitRay.intersectObjects(m.meshes,false);if(hits.length){var h=Math.max(0,hits[0].point.y-.58);if(h>height){height=h;peak=h>=m.h*.82;}}});return {height:height,peak:peak};};
+ var summitButton=document.createElement('button');summitButton.type='button';summitButton.textContent='정상 기념촬영';summitButton.hidden=true;summitButton.style.cssText='position:absolute;bottom:112px;left:50%;transform:translateX(-50%);z-index:97;min-height:44px;padding:10px 18px;border:1px solid #8dd9eb;border-radius:14px;background:#143d55;color:#fff;font-weight:700';root.appendChild(summitButton);summitButton.onclick=function(){try{renderer.render(scene,cam);cv.toBlob(function(blob){if(!blob){summitButton.textContent='촬영 실패 · 다시 시도';return;}var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='COIN-LAND-summit-'+Date.now()+'.png';a.click();setTimeout(function(){URL.revokeObjectURL(url);},30000);},'image/png');}catch(e){summitButton.textContent='촬영 실패 · 다시 시도';}};
+ window.__v161SummitUI=function(info){summitButton.hidden=mode!=='walk'||!!state.sailing||!info.peak;};
+
 // COIN LAND: a dedicated sixth island with twelve walk-up arcade attractions.
 (function(){
  var it=state.islands[5],rides=[],park=new T.Group();park.position.set(it.x,0,it.z);scene.add(park);

@@ -69,7 +69,7 @@ var carouselIndex=0;
 function renderCarousel(){
  var key=carouselKeys[carouselIndex]||'weather',meta=TOPICS[key];
  tabs.innerHTML='<button type="button" class="v112-page-arrow" data-carousel="prev" aria-label="이전 메뉴"><svg class="v116-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
-  +'<button type="button" class="v112-page-card active" data-carousel-topic="'+key+'"><span class="v108-chip-icon" aria-hidden="true">'+ICONS[meta.icon]+'</span><span class="v108-chip-copy"><strong>'+meta.label+'</strong><small>'+meta.guideRole+'</small></span><span class="v112-card-hint">선택하기</span></button>'
+  +'<button type="button" class="v112-page-card active" data-carousel-topic="'+key+'"><span class="v108-chip-icon" aria-hidden="true">'+ICONS[meta.icon]+'</span><span class="v108-chip-copy"><strong>'+meta.label+'</strong><small>'+meta.guideRole+'</small></span><span class="v112-card-hint">보기</span></button>'
   +'<button type="button" class="v112-page-arrow" data-carousel="next" aria-label="다음 메뉴"><svg class="v116-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
   +'<div class="v112-page-count"><span>'+String(carouselIndex+1).padStart(2,'0')+'</span> / '+String(carouselKeys.length).padStart(2,'0')+' · 좌우로 넘겨보세요</div>';
 }
@@ -77,16 +77,16 @@ tabs.addEventListener('click',function(e){
  var page=e.target.closest('[data-carousel]');
  if(page){
   carouselIndex=(carouselIndex+(page.dataset.carousel==='next'?1:-1)+carouselKeys.length)%carouselKeys.length;
-  renderCarousel();
+  activateTopic(carouselKeys[carouselIndex]);
   return;
  }
  var card=e.target.closest('[data-carousel-topic]');
  if(card){
-  current=card.dataset.carouselTopic;
-  render();
-  if(current==='weather')loadWeather();
+  activateTopic(card.dataset.carouselTopic);
  }
 });
+function activateTopic(key){current=key;render();if(current==='weather')loadWeather();}
+var swipeStart=null;tabs.style.touchAction='pan-y';tabs.addEventListener('touchstart',function(e){swipeStart=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});tabs.addEventListener('touchend',function(e){if(!swipeStart)return;var t=e.changedTouches[0],dx=t.clientX-swipeStart.x,dy=t.clientY-swipeStart.y;swipeStart=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){carouselIndex=(carouselIndex+(dx<0?1:-1)+carouselKeys.length)%carouselKeys.length;activateTopic(carouselKeys[carouselIndex]);}},{passive:true});tabs.addEventListener('touchcancel',function(){swipeStart=null;},{passive:true});
 renderCarousel();
 
 actions.innerHTML='';
@@ -95,6 +95,7 @@ actions.innerHTML='';
 });
 
 panel.appendChild(guide);
+var greetings=document.createElement('div');greetings.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:10px 0';var reply=document.createElement('p');reply.setAttribute('role','status');reply.style.cssText='flex-basis:100%;margin:4px 0;color:inherit';[['안녕하세요!','만나서 반가워요.'],['잘 지내세요?','네, 잘 지내고 있어요! 즐거운 탐방 되세요.']].forEach(function(pair){var b=document.createElement('button');b.type='button';b.textContent=pair[0];b.style.cssText='min-height:44px;padding:8px 12px;border:1px solid #9ab8ad;border-radius:12px;background:#f3faf6;color:#204c3d';b.onclick=function(){reply.textContent=currentMeta().guideName+' · '+pair[1];};greetings.appendChild(b);});greetings.appendChild(reply);panel.appendChild(greetings);
 panel.appendChild(tabs);
 var body=document.createElement('div');body.id='v113-body';body.tabIndex=0;body.setAttribute('aria-label','생활정보 및 대화 내용');
 body.appendChild(content);body.appendChild(chatDock);panel.appendChild(body);
