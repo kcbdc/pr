@@ -1,0 +1,36 @@
+/* V185: gallery-first layout. Only applies to the exhibit dialog. */
+#v136-exhibit-dialog.v185-simple{width:min(1000px,calc(100vw - 12px));background:#101d28;border-color:#526372;border-radius:18px;color:#f1f4f5;max-height:calc(100dvh - 16px)!important}
+#v136-exhibit-dialog.v185-simple .v156-ex-hero{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 16px;background:#101d28;border-bottom:1px solid #ffffff20}
+#v136-exhibit-dialog.v185-simple .v156-ex-kicker,#v136-exhibit-dialog.v185-simple .v156-ex-desc,#v136-exhibit-dialog.v185-simple .v156-ex-media,#v136-exhibit-dialog.v185-simple [data-chips],#v136-exhibit-dialog.v185-simple [data-highlights],#v136-exhibit-dialog.v185-simple [data-expand]{display:none!important}
+#v136-exhibit-dialog.v185-simple .v156-ex-hero h2{font-size:clamp(19px,3vw,25px);margin:0;line-height:1.25}
+#v136-exhibit-dialog.v185-simple .v156-ex-actions{margin:0;gap:6px}
+#v136-exhibit-dialog.v185-simple .v156-ex-actions button{min-height:40px;padding:0 12px;border-radius:8px;font-size:13px}
+#v136-exhibit-dialog.v185-simple .v156-ex-body{padding:0;gap:0}
+#v136-exhibit-dialog.v185-simple [data-interior]{border:0;border-radius:0;padding:0;background:transparent}
+#v136-exhibit-dialog .v185-hall{background:linear-gradient(165deg,#1c2d39,#101d28 65%);padding:clamp(12px,2vw,24px);gap:12px;border-radius:0;box-sizing:border-box;min-width:0}
+#v136-exhibit-dialog .v185-hall header{padding:0}
+#v136-exhibit-dialog .v185-hall header small{color:var(--hall-accent);font-weight:700;letter-spacing:.15em;font-size:11px}
+#v136-exhibit-dialog.v185-simple .v156-ex-shell .v185-hall header h3{display:none}
+#v136-exhibit-dialog .v185-hall header p{margin:4px 0 0;font-size:clamp(14px,2vw,18px);font-weight:600;color:#edf4f8;line-height:1.45}
+#v136-exhibit-dialog .v185-room{min-width:0;display:grid;gap:10px}
+#v136-exhibit-dialog .v185-room canvas{height:clamp(230px,44dvh,520px)!important;width:100%!important;box-shadow:0 10px 30px #0005;border:1px solid #a9c5d63b!important;border-radius:12px!important}
+#v136-exhibit-dialog .v185-hall .v185-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+#v136-exhibit-dialog .v185-hall .v185-topics button{background:#253746;border:1px solid #70889a66;min-height:46px;padding:8px 4px;font-size:clamp(12px,2vw,15px)}
+#v136-exhibit-dialog .v185-hall .v185-topics button[aria-pressed=true]{background:var(--hall-accent);color:#122330;border-color:var(--hall-accent)}
+#v136-exhibit-dialog .v185-hall .v185-description{background:#253440!important;border:0!important;border-left:3px solid var(--hall-accent)!important;color:#eaf3f7;line-height:1.55;font-size:15px;margin:0!important;padding:12px 14px!important;border-radius:6px;min-height:0}
+#v136-exhibit-dialog .v185-hall .v185-room-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#v136-exhibit-dialog .v185-hall .v185-room-actions button,#v136-exhibit-dialog .v185-hall .v185-back{background:#263845;border:1px solid #657b8b66;min-height:44px;color:#edf5fa}
+#v136-exhibit-dialog .v185-hall .v185-primary{background:var(--hall-accent);border:0;color:#102331;min-height:52px;font-size:16px;box-shadow:0 4px 16px #0003;letter-spacing:-.02em}
+#v136-exhibit-dialog .v185-advanced{order:9}
+#v136-exhibit-dialog .v185-advanced,#v136-exhibit-dialog .v185-records{border-top:1px solid #ffffff21;padding:8px 0 0;color:#c4d5df;font-size:13px}
+#v136-exhibit-dialog .v185-hall summary{cursor:pointer;padding:7px 2px;min-height:30px;box-sizing:border-box;line-height:1.3;font-weight:600}
+#v136-exhibit-dialog .v185-hall .v165-game{margin:0;border:0;background:#182b3a;padding:clamp(10px,2vw,18px);box-shadow:none}
+#v136-exhibit-dialog .v185-hall .v166-stage{margin:8px 0 12px;padding:10px;border-radius:12px;background:radial-gradient(ellipse,#25445a,#0e2030)}
+#v136-exhibit-dialog .v185-hall .v166-stage svg{max-height:clamp(120px,27dvh,300px)}
+#v136-exhibit-dialog .v185-hall .v166-guide{display:none}
+#v136-exhibit-dialog .v185-hall .v165-game [role=status]{margin:8px 0;min-height:0}
+#v136-exhibit-dialog .v185-hall .v167-progress{margin:8px 0 0;border:0;background:#1c2d39;padding:12px}
+#v136-exhibit-dialog .v185-hall .v185-fallback img{aspect-ratio:16/9;object-fit:contain;width:100%;max-height:330px;background:#101c27}
+#v136-exhibit-dialog .v185-fallback p{margin:8px 0}
+@media(max-width:420px){#v136-exhibit-dialog.v185-simple .v156-ex-hero{padding:8px 12px}#v136-exhibit-dialog .v185-hall{padding:10px;gap:9px}#v136-exhibit-dialog .v185-room canvas{height:clamp(220px,39dvh,380px)!important}}
+@media(max-height:480px){#v136-exhibit-dialog .v185-room canvas{height:230px!important}}
