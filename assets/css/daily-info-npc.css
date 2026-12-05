@@ -342,3 +342,6 @@ body #world.focus:has(#v92-talk.v113-compact:not([hidden])){touch-action:pan-y!i
 #v92-talk.v119-portal #v113-body,#v92-talk.v119-portal #v103-info-content,#v92-talk.v119-portal #v111-chat-dock{overflow:visible!important;min-height:0!important;flex:none!important;}
 #v92-talk.v119-portal #v103-info-tabs .v112-page-arrow{display:grid!important;place-items:center!important;}
 #v92-talk.v119-portal #v103-info-tabs .v112-page-arrow svg{position:static!important;transform:none!important;inset:auto!important;}
+
+/* V162 visible resident conversation */
+#v92-talk #v162-conversation{display:grid!important;gap:10px;padding:12px;border:1px solid #cbded6;border-radius:16px;background:#f4faf7;color:#204c3d}#v162-conversation .v162-head{display:flex;align-items:center;justify-content:space-between;gap:8px}#v162-conversation .v162-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#v162-conversation button{min-height:44px;border:1px solid #b6d4c7;border-radius:10px;background:white;color:#204c3d;padding:8px;font-weight:700}#v162-conversation .v162-reply{margin:0;line-height:1.6;color:#204c3d}#v92-talk #v111-chat-dock:not([hidden]){display:block!important}#v92-talk #v111-chat-dock[hidden]{display:none!important}
