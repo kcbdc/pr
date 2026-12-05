@@ -60,37 +60,82 @@
 #v136-exhibit-dialog .v185-hall .v166-stage{background:radial-gradient(circle at 50% 18%,#f9fdff,#dcecf7 72%,#cfdfeb)}
 #v136-exhibit-dialog .v185-hall .v167-progress{background:#ffffff;box-shadow:0 10px 24px rgba(37,73,99,.08)}
 #v136-exhibit-dialog .v185-fallback p{color:#34526a}
-/* V188 hands-on experience */
-#v136-exhibit-dialog .v188-game{color:#23465f!important;display:grid;gap:10px}#v136-exhibit-dialog .v188-game h4{font-size:20px;color:#17354c}#v136-exhibit-dialog .v188-game p{color:#23465f;line-height:1.6}#v136-exhibit-dialog .v188-game [role=status]{background:#eaf3f8;color:#23465f;border:1px solid #c4d9e5}#v136-exhibit-dialog .v188-game .v165-grid button{background:#f5f9fc;color:#17354c;border:1px solid #a8c4d8;border-radius:12px;min-height:56px;font-weight:600}#v136-exhibit-dialog .v188-game .v165-grid button[aria-pressed=true]{background:#d5e8f4}#v136-exhibit-dialog .v188-game button:disabled{opacity:.55}#v136-exhibit-dialog .v188-game .v188-coin{width:100px;height:100px;border-radius:50%;margin:12px auto;display:grid;place-items:center;font-size:48px;color:#79531c;background:linear-gradient(135deg,#fff2b0,#c99135);border:5px double #b48339;box-shadow:0 8px 14px #9a763344}#v136-exhibit-dialog .v188-game .v188-note,#v136-exhibit-dialog .v188-game .v188-path{padding:18px;border-radius:10px;background:#e1edf2;color:#23465f;text-align:center;font-weight:600;overflow-wrap:anywhere}#v136-exhibit-dialog .v188-note[data-scan="1"]{background:linear-gradient(110deg,#e5d4f8,#c4f1f3,#fce8ac)}#v136-exhibit-dialog .v188-note[data-scan="2"]{letter-spacing:.12em}#v136-exhibit-dialog .v188-game .v166-stage{display:block}
 
-/* V189 gallery experience */
-#v136-exhibit-dialog .v185-hall .v189-demo{background:#194b63;color:#fff;border-color:#194b63;font-weight:700}
-#v136-exhibit-dialog .v185-hall .v185-room-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
-#v136-exhibit-dialog .v185-hall .v185-room-actions button{white-space:normal;line-height:1.3}
 
-/* V190: readable controls and cohesive gallery color systems. */
-#v136-exhibit-dialog.v185-simple{--gallery-ink:#702c3b;--gallery-tint:#fff1de;--gallery-edge:#c68d3c}
-#v136-exhibit-dialog[data-gallery="1"]{--gallery-ink:#125d84;--gallery-tint:#e4f5ff;--gallery-edge:#e6a044}
-#v136-exhibit-dialog[data-gallery="2"]{--gallery-ink:#42368e;--gallery-tint:#eeebff;--gallery-edge:#9a70d7}
-#v136-exhibit-dialog[data-gallery="3"]{--gallery-ink:#086b62;--gallery-tint:#e0f9ef;--gallery-edge:#36a991}
-#v136-exhibit-dialog.v185-simple .v156-ex-hero{background:var(--gallery-tint);border-bottom:3px solid var(--gallery-edge)}
-#v136-exhibit-dialog.v185-simple .v185-hall{background:linear-gradient(160deg,var(--gallery-tint),#fff 75%)}
-#v136-exhibit-dialog.v185-simple .v185-hall header small{color:var(--gallery-ink)!important}
-#v136-exhibit-dialog.v185-simple button{background:#fff!important;color:#20384a!important;border:1px solid #8398aa!important;opacity:1!important;text-shadow:none!important;filter:none!important;font-weight:650!important;white-space:normal;line-height:1.4;overflow-wrap:anywhere;min-height:44px}
-#v136-exhibit-dialog.v185-simple button[aria-pressed=true],#v136-exhibit-dialog.v185-simple button.v185-primary,#v136-exhibit-dialog.v185-simple button.v189-demo,#v136-exhibit-dialog.v185-simple button[data-close]{background:var(--gallery-ink)!important;color:#fff!important;border-color:var(--gallery-ink)!important}
-#v136-exhibit-dialog.v185-simple button:disabled{background:#e2e8ee!important;color:#46596a!important;border-color:#a4b1bd!important;cursor:default}
-#v136-exhibit-dialog.v185-simple button:focus-visible{outline:3px solid #172b40!important;outline-offset:2px}
-#v136-exhibit-dialog.v185-simple .v185-hall summary{background:#fff!important;color:#20384a!important}
-#v136-exhibit-dialog.v185-simple .v165-game label,#v136-exhibit-dialog.v185-simple .v165-game output,#v136-exhibit-dialog.v185-simple .v167-progress h4,#v136-exhibit-dialog.v185-simple .v167-progress p,#v136-exhibit-dialog.v185-simple .v167-progress small{color:#20384a!important}
-#v136-exhibit-dialog.v185-simple .v167-metrics{color:var(--gallery-ink)!important}
-#v136-exhibit-dialog.v185-simple .v167-progress li{background:var(--gallery-tint)!important;color:#20384a!important}
-#v136-exhibit-dialog.v185-simple .v185-description{border-left-color:var(--gallery-edge)!important}
-
-/* V195 additional controls, isolated to gallery. */
-#v136-exhibit-dialog .v195-extras{border-top:1px solid #b0c2cf;padding:8px 0;color:#23394b}#v136-exhibit-dialog .v195-extras summary{cursor:pointer;font-weight:700;padding:10px}#v136-exhibit-dialog .v195-extras button,#v136-exhibit-dialog button[data-souvenir]{background:#fff!important;color:#17354c!important;border:1px solid #7892a4!important;min-height:44px;font-weight:700;opacity:1}#v136-exhibit-dialog .v195-extras button:disabled{background:#e4e9ed!important;color:#526171!important}
-/* V196: shared island palette, scoped to exhibit. */
-#v136-exhibit-dialog.v185-simple{--gallery-ink:#245b86;--gallery-tint:#fff0d5;--gallery-edge:#dda52b}
-#v136-exhibit-dialog[data-gallery="1"]{--gallery-ink:#17648e;--gallery-tint:#e1f6ff;--gallery-edge:#e9ab30}
-#v136-exhibit-dialog[data-gallery="2"]{--gallery-ink:#3153a0;--gallery-tint:#e5efff;--gallery-edge:#e1ad32}
-#v136-exhibit-dialog[data-gallery="3"]{--gallery-ink:#286b42;--gallery-tint:#eaf8d8;--gallery-edge:#d4a52c}
-#v136-exhibit-dialog.v185-simple .v185-hall{background:linear-gradient(155deg,var(--gallery-tint),#fff8e9 90%)}
+/* V198: natural museum tone, softer color balance, comfortable contrast */
+#v136-exhibit-dialog.v185-simple{
+  background:#f5efe5;
+  border-color:#d8cdbd;
+  color:#243443;
+  box-shadow:0 20px 56px rgba(52,43,28,.16);
+}
+#v136-exhibit-dialog.v185-simple .v156-ex-hero{
+  background:linear-gradient(180deg,#f7f1e7,#efe5d5);
+  border-bottom:1px solid rgba(126,104,75,.18);
+}
+#v136-exhibit-dialog.v185-simple .v156-ex-hero h2{color:#1f3347;line-height:1.28}
+#v136-exhibit-dialog.v185-simple .v156-ex-actions button{
+  border-radius:12px;
+  min-height:42px;
+  font-weight:800;
+}
+#v136-exhibit-dialog .v185-hall{
+  background:linear-gradient(180deg,#f8f3ea 0%,#f1eadf 52%,#ebe4d6 100%);
+  color:#253749;
+}
+#v136-exhibit-dialog .v185-hall header p{color:#435a6d}
+#v136-exhibit-dialog .v185-room canvas{
+  border:1px solid rgba(141,126,104,.28)!important;
+  box-shadow:0 12px 30px rgba(58,45,28,.12);
+  background:linear-gradient(180deg,#f8f4ee,#efe8dd);
+}
+#v136-exhibit-dialog .v185-hall .v185-topics button{
+  background:#fffdfa;
+  border:1px solid rgba(157,141,119,.38);
+  color:#30465a;
+  box-shadow:0 4px 10px rgba(74,58,39,.05);
+  border-radius:14px;
+  font-weight:700;
+  line-height:1.35;
+}
+#v136-exhibit-dialog .v185-hall .v185-topics button[aria-pressed=true]{
+  background:linear-gradient(180deg,#e7eef8,#dde7f4);
+  color:#1e3650;
+  border-color:rgba(80,111,143,.34);
+  box-shadow:0 8px 18px rgba(72,91,117,.12);
+}
+#v136-exhibit-dialog .v185-hall .v185-description{
+  background:#fffdfa!important;
+  border-left:4px solid var(--hall-accent)!important;
+  color:#415261;
+  box-shadow:0 6px 16px rgba(77,63,42,.08);
+  border-radius:12px;
+  line-height:1.72;
+}
+#v136-exhibit-dialog .v185-hall .v185-room-actions button,
+#v136-exhibit-dialog .v185-hall .v185-back,
+#v136-exhibit-dialog .v185-hall summary{
+  background:#fffdfa;
+  color:#294154;
+  border:1px solid rgba(145,129,106,.26);
+  border-radius:12px;
+}
+#v136-exhibit-dialog .v185-hall .v185-primary{
+  background:linear-gradient(180deg,#3d6f9f,#315c83);
+  color:#ffffff;
+  box-shadow:0 10px 22px rgba(49,92,131,.18);
+}
+#v136-exhibit-dialog .v185-advanced,
+#v136-exhibit-dialog .v185-records{
+  border-top:1px solid rgba(139,121,95,.14);
+  color:#66798b;
+}
+#v136-exhibit-dialog .v185-hall .v165-game,
+#v136-exhibit-dialog .v185-hall .v167-progress{
+  background:#fffdfa;
+  box-shadow:0 10px 24px rgba(79,64,44,.08);
+}
+#v136-exhibit-dialog .v185-hall .v166-stage{
+  background:radial-gradient(circle at 50% 20%,#f5f1eb,#e6dfd3 70%,#dbd2c4);
+}
+#v136-exhibit-dialog .v185-fallback p{color:#56697b}
