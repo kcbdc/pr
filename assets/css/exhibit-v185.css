@@ -88,3 +88,9 @@
 
 /* V195 additional controls, isolated to gallery. */
 #v136-exhibit-dialog .v195-extras{border-top:1px solid #b0c2cf;padding:8px 0;color:#23394b}#v136-exhibit-dialog .v195-extras summary{cursor:pointer;font-weight:700;padding:10px}#v136-exhibit-dialog .v195-extras button,#v136-exhibit-dialog button[data-souvenir]{background:#fff!important;color:#17354c!important;border:1px solid #7892a4!important;min-height:44px;font-weight:700;opacity:1}#v136-exhibit-dialog .v195-extras button:disabled{background:#e4e9ed!important;color:#526171!important}
+/* V196: shared island palette, scoped to exhibit. */
+#v136-exhibit-dialog.v185-simple{--gallery-ink:#245b86;--gallery-tint:#fff0d5;--gallery-edge:#dda52b}
+#v136-exhibit-dialog[data-gallery="1"]{--gallery-ink:#17648e;--gallery-tint:#e1f6ff;--gallery-edge:#e9ab30}
+#v136-exhibit-dialog[data-gallery="2"]{--gallery-ink:#3153a0;--gallery-tint:#e5efff;--gallery-edge:#e1ad32}
+#v136-exhibit-dialog[data-gallery="3"]{--gallery-ink:#286b42;--gallery-tint:#eaf8d8;--gallery-edge:#d4a52c}
+#v136-exhibit-dialog.v185-simple .v185-hall{background:linear-gradient(155deg,var(--gallery-tint),#fff8e9 90%)}
