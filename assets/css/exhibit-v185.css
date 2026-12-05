@@ -42,3 +42,21 @@
 #v136-exhibit-dialog .v185-hall .v185-description{background:#1e303b!important;font-size:14px;line-height:1.6}
 @media(max-width:420px){#v136-exhibit-dialog .v185-room canvas{height:clamp(260px,45dvh,420px)!important}}
 @media(max-height:480px){#v136-exhibit-dialog .v185-room canvas{height:245px!important}}
+
+/* V187: brighter premium gallery and refined guide-focused atmosphere. */
+#v136-exhibit-dialog.v185-simple{background:#f4f7fa;border-color:#b9c8d4;color:#163046;box-shadow:0 24px 80px rgba(10,30,46,.18)}
+#v136-exhibit-dialog.v185-simple .v156-ex-hero{background:linear-gradient(180deg,#f8fbfd,#edf4f8);border-bottom:1px solid rgba(73,103,126,.18)}
+#v136-exhibit-dialog.v185-simple .v156-ex-hero h2{color:#17354c}
+#v136-exhibit-dialog .v185-hall{background:linear-gradient(180deg,#f8fbfd,#eef4f8 46%,#e6eef4);color:#17354c;border-radius:0}
+#v136-exhibit-dialog .v185-hall header p{color:#23465f}
+#v136-exhibit-dialog .v185-room canvas{border:1px solid rgba(132,163,186,.45)!important;box-shadow:0 16px 38px rgba(33,60,86,.16);background:linear-gradient(180deg,#edf3f7,#e4edf4)}
+#v136-exhibit-dialog .v185-hall .v185-topics button{background:#ffffff;border:1px solid rgba(116,146,168,.34);color:#1e425a;box-shadow:0 6px 14px rgba(37,73,99,.06)}
+#v136-exhibit-dialog .v185-hall .v185-topics button[aria-pressed=true]{box-shadow:0 10px 22px rgba(35,83,115,.18)}
+#v136-exhibit-dialog .v185-hall .v185-description{background:#ffffff!important;border-left:4px solid var(--hall-accent)!important;color:#27475f;box-shadow:0 8px 20px rgba(37,73,99,.08)}
+#v136-exhibit-dialog .v185-hall .v185-room-actions button,#v136-exhibit-dialog .v185-hall .v185-back,#v136-exhibit-dialog .v185-hall summary{background:#fff;color:#1b3b52;border:1px solid rgba(116,146,168,.28)}
+#v136-exhibit-dialog .v185-hall .v185-primary{box-shadow:0 12px 24px rgba(48,121,171,.18)}
+#v136-exhibit-dialog .v185-advanced,#v136-exhibit-dialog .v185-records{border-top:1px solid rgba(103,134,157,.18);color:#47667e}
+#v136-exhibit-dialog .v185-hall .v165-game{background:#ffffff;box-shadow:0 12px 28px rgba(37,73,99,.08)}
+#v136-exhibit-dialog .v185-hall .v166-stage{background:radial-gradient(circle at 50% 18%,#f9fdff,#dcecf7 72%,#cfdfeb)}
+#v136-exhibit-dialog .v185-hall .v167-progress{background:#ffffff;box-shadow:0 10px 24px rgba(37,73,99,.08)}
+#v136-exhibit-dialog .v185-fallback p{color:#34526a}
