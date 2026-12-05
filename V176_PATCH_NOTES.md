@@ -1,0 +1,2 @@
+V176 — overlay on V175.
+12 original procedural vector illustrations rendered to 1200x675 WebP; card and intro integration, lazy loading and fallback. Gameplay functions and localStorage schema unchanged. Artwork is stylized 2D, not AAA 3D. Chromium isolated UI test uses intercepted local assets; 48 cases passed. Live server and physical mobile not tested. Build script requires Pillow and CairoSVG; not required for deployment.
