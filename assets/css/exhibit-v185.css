@@ -172,3 +172,67 @@
   background:radial-gradient(circle at 50% 20%,#f5f1eb,#e6dfd3 70%,#dbd2c4);
 }
 #v136-exhibit-dialog .v185-fallback p{color:#56697b}
+
+
+/* V202: reference-inspired natural museum tone, warm wood + stone palette */
+#v136-exhibit-dialog.v185-simple{
+  --gallery-ink:#394652;
+  --gallery-tint:#f3ece2;
+  --gallery-edge:#b79262;
+  background:#efe6d9;
+  border-color:#ccb69b;
+  color:#283542;
+  box-shadow:0 22px 60px rgba(67,47,24,.16);
+}
+#v136-exhibit-dialog[data-gallery="0"]{--gallery-ink:#4f5f6d;--gallery-tint:#f2e7d9;--gallery-edge:#b68a58}
+#v136-exhibit-dialog[data-gallery="1"]{--gallery-ink:#596978;--gallery-tint:#efe6db;--gallery-edge:#a98658}
+#v136-exhibit-dialog[data-gallery="2"]{--gallery-ink:#556272;--gallery-tint:#ece5db;--gallery-edge:#ab9168}
+#v136-exhibit-dialog[data-gallery="3"]{--gallery-ink:#5e695f;--gallery-tint:#ece7de;--gallery-edge:#a08a63}
+#v136-exhibit-dialog.v185-simple .v156-ex-hero{
+  background:linear-gradient(180deg,#f4ebde,#ebdfcf);
+  border-bottom:1px solid rgba(123,95,63,.18);
+}
+#v136-exhibit-dialog.v185-simple .v156-ex-hero h2{color:#223748;line-height:1.3}
+#v136-exhibit-dialog .v185-hall{
+  background:linear-gradient(180deg,#f5efe6 0%,#eee6da 52%,#e7decf 100%);
+  color:#2e3f4a;
+}
+#v136-exhibit-dialog .v185-room canvas{
+  border:1px solid rgba(148,124,94,.24)!important;
+  box-shadow:0 14px 28px rgba(73,55,32,.10);
+  background:linear-gradient(180deg,#f1ebe3,#e9dfd0);
+}
+#v136-exhibit-dialog .v185-hall header small{color:#9a7a50!important}
+#v136-exhibit-dialog .v185-hall header p{color:#576874}
+#v136-exhibit-dialog .v185-hall .v185-topics button,
+#v136-exhibit-dialog .v185-hall .v185-room-actions button,
+#v136-exhibit-dialog .v185-hall .v185-back,
+#v136-exhibit-dialog .v185-hall summary,
+#v136-exhibit-dialog .v195-extras button,
+#v136-exhibit-dialog button[data-souvenir]{
+  background:#fcfaf7!important;
+  color:#304251!important;
+  border:1px solid rgba(151,129,97,.28)!important;
+  box-shadow:0 5px 12px rgba(84,64,36,.05);
+}
+#v136-exhibit-dialog .v185-hall .v185-topics button[aria-pressed=true],
+#v136-exhibit-dialog .v185-hall .v185-primary,
+#v136-exhibit-dialog .v185-hall .v189-demo,
+#v136-exhibit-dialog.v185-simple button[data-close]{
+  background:linear-gradient(180deg,var(--gallery-edge),color-mix(in srgb,var(--gallery-edge) 84%, #8b6842))!important;
+  color:#fffdf8!important;
+  border-color:color-mix(in srgb,var(--gallery-edge) 82%, #8b6842)!important;
+  box-shadow:0 10px 18px rgba(115,83,45,.18);
+}
+#v136-exhibit-dialog .v185-hall .v185-description,
+#v136-exhibit-dialog .v185-hall .v165-game,
+#v136-exhibit-dialog .v185-hall .v167-progress{
+  background:#fcfaf7!important;
+  color:#42525f!important;
+  border-left-color:var(--gallery-edge)!important;
+  box-shadow:0 8px 18px rgba(84,64,36,.06);
+}
+#v136-exhibit-dialog .v185-hall .v166-stage{
+  background:radial-gradient(circle at 50% 24%,#f3ede4,#e3d8ca 70%,#d7cab9);
+}
+#v136-exhibit-dialog .v185-fallback p{color:#5f6f7a}
