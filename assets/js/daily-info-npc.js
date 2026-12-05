@@ -95,11 +95,14 @@ actions.innerHTML='';
 });
 
 panel.appendChild(guide);
-var greetings=document.createElement('div');greetings.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:10px 0';var reply=document.createElement('p');reply.setAttribute('role','status');reply.style.cssText='flex-basis:100%;margin:4px 0;color:inherit';[['안녕하세요!','만나서 반가워요.'],['잘 지내세요?','네, 잘 지내고 있어요! 즐거운 탐방 되세요.']].forEach(function(pair){var b=document.createElement('button');b.type='button';b.textContent=pair[0];b.style.cssText='min-height:44px;padding:8px 12px;border:1px solid #9ab8ad;border-radius:12px;background:#f3faf6;color:#204c3d';b.onclick=function(){reply.textContent=currentMeta().guideName+' · '+pair[1];};greetings.appendChild(b);});greetings.appendChild(reply);panel.appendChild(greetings);
+var greetings=document.createElement('section');greetings.id='v162-conversation';greetings.innerHTML='<div class="v162-head"><strong>주민과 대화</strong><button type="button" data-msg="bye" aria-label="대화 닫기">닫기 ×</button></div><p role="status" class="v162-reply">안녕하세요! 만나서 반가워요.</p><div class="v162-quick"></div>';panel.appendChild(greetings);
+var reply=greetings.querySelector('.v162-reply');
+function localReply(q){if(/안녕|반가워/.test(q))return '안녕하세요! 만나서 반가워요. 즐거운 탐방 되세요!';if(/잘 지내|안부|기분|어떻게 지내/.test(q))return '잘 지내고 있어요. 오늘은 어떤 섬을 둘러보실 건가요?';if(/선착장|배 타|섬 이동/.test(q))return '상단 섬 지도에서 목적지를 선택하면 선착장으로 이동할 수 있어요.';if(/산 정상|등반|산에|기념촬영/.test(q))return '산이 있는 섬에서 정상으로 올라가면 기념촬영 기능을 이용할 수 있어요.';if(/전시관|코인랜드/.test(q))return '코인랜드에서 화폐 역사관, 제조·보안관, 미래 금융관, AI 연구관을 만나보세요.';if(/고마워|감사/.test(q))return '천만에요! 즐거운 탐방 되세요.';return null;}
+['안녕하세요!','잘 지내세요?','선착장 안내','코인랜드 안내','산 정상 기념촬영','고마워요'].forEach(function(q){var b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=function(){reply.textContent=localReply(q);addChatMessage('user',q);addChatMessage('assistant',localReply(q));};greetings.querySelector('.v162-quick').appendChild(b);});
 panel.appendChild(tabs);
 var body=document.createElement('div');body.id='v113-body';body.tabIndex=0;body.setAttribute('aria-label','생활정보 및 대화 내용');
-body.appendChild(content);body.appendChild(chatDock);panel.appendChild(body);
-var chatToggle=document.createElement('button');chatToggle.type='button';chatToggle.className='v113-chat-toggle';chatToggle.textContent='대화하기';chatToggle.setAttribute('aria-expanded','false');chatDock.hidden=true;
+body.appendChild(content);greetings.after(chatDock);panel.appendChild(body);
+var chatToggle=document.createElement('button');chatToggle.type='button';chatToggle.className='v113-chat-toggle';chatToggle.textContent='대화하기';chatToggle.setAttribute('aria-expanded','true');chatDock.hidden=false;
 chatToggle.addEventListener('click',function(){chatDock.hidden=!chatDock.hidden;chatToggle.setAttribute('aria-expanded',String(!chatDock.hidden));if(!chatDock.hidden){panel.scrollTop=Math.max(0,chatDock.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop-12);}});
 var briefButton=document.createElement('button');briefButton.type='button';briefButton.textContent='오늘 브리핑';briefButton.addEventListener('click',function(){current='brief';render();});
 var dismiss=document.createElement('button');dismiss.type='button';dismiss.textContent='닫기';dismiss.dataset.msg='bye';
@@ -246,6 +249,7 @@ async function sendChatQuestion(q){
  q=(q||'').trim();if(!q)return;
  var input=document.getElementById('v111-chat-input');if(input)input.value='';
  addChatMessage('user',q);
+ var local=localReply(q);if(local){addChatMessage('assistant',local);reply.textContent=local;return;}
  var endpoint=window.COINLAND_ASSISTANT_ENDPOINT||'/api/assistant';
  try{
   var response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,history:chatHistory.slice(-6),locale:'ko-KR',context:'COIN LAND 생활정보 비서. 최신 정보는 확인 가능한 출처와 시점을 명시하고 모르는 정보는 추측하지 않는다.'})});
@@ -366,7 +370,7 @@ actions.addEventListener('click',function(e){
  else if(e.target.dataset.msg==='well'){current='weather';render();loadWeather();}
  else if(e.target.dataset.msg==='bye'){current='humor';render();}
 });
-new MutationObserver(function(){updatePanelBounds();}).observe(panel,{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(function(){if(!panel.hidden){reply.textContent='안녕하세요! 무엇을 도와드릴까요?';panel.scrollTop=0;}updatePanelBounds();}).observe(panel,{attributes:true,attributeFilter:['hidden']});
 if(window.visualViewport){window.visualViewport.addEventListener('resize',updatePanelBounds);window.visualViewport.addEventListener('scroll',updatePanelBounds);}
 render();
 })();
